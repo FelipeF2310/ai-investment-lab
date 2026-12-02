@@ -420,6 +420,20 @@ for (const { packet, review, action } of cases) {
     await capture(page, testInfo, `${packet.packet_id}-narrow-overview`);
     await view(page, "Evidence");
     await noPageOverflow(page);
+    for (const coverage of await page.locator("td.journey-coverage").all()) {
+      await expect(
+        coverage.getByText("Outcome coverage", { exact: true }),
+      ).toBeVisible();
+    }
+    expect(
+      await page
+        .locator(".journey-count, .journey-coverage small")
+        .evaluateAll((nodes) =>
+          nodes.every(
+            (node) => parseFloat(getComputedStyle(node).fontSize) >= 14,
+          ),
+        ),
+    ).toBe(true);
     await capture(page, testInfo, `${packet.packet_id}-narrow-evidence`);
     const source = page
       .getByRole("button", { name: "View source pilot-data / m4", exact: true })

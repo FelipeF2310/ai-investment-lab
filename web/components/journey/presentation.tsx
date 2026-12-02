@@ -394,6 +394,9 @@ export function JourneyEvidence({
                       : `${delta > 0 ? "+" : ""}${number(delta, 1)} pp`}
                   </td>
                   <td className="journey-coverage">
+                    <span className="journey-mobile-label journey-coverage-label">
+                      Outcome coverage
+                    </span>
                     <div>
                       <span>Baseline</span>
                       <strong>{percent(baseline?.coverage_rate)}</strong>

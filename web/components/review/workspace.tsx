@@ -1322,25 +1322,31 @@ export function Workspace({
                     <div className="brief-guidance">
                       <h3>Your decision</h3>
                       <p>
-                        Choose an action, explain why it fits this scope, state
-                        what would change your decision, and name the next
-                        review owner and date.
+                        Choose an action, explain why it fits this scope, then
+                        add a reconsideration condition, owner and review date.
                       </p>
                       <p>
-                        Your action, rationale, condition, owner and date update
-                        the brief as you type. The scenario follows your current
-                        assumptions. Typing does not run an AI review or adopt
-                        the assessment.
+                        Your fields update the brief as you type; scenario edits
+                        update its value summary. Typing does not run an AI
+                        review or adopt the assessment.
                       </p>
                       <p>
-                        Edits stay in this tab across views and cases.{" "}
                         <strong>Save local draft</strong> stores a valid record
-                        in this browser; <strong>Export JSON record</strong>{" "}
-                        downloads that prepared record, including evidence,
-                        inputs and history. Edit again and re-save before
-                        exporting. If storage fails, the prepared export remains
-                        available; no browser save is claimed.
+                        in this browser. <strong>Export JSON record</strong>{" "}
+                        downloads the prepared record. Re-save after edits.
                       </p>
+                      <details className="brief-save-help">
+                        <summary>How saving and exporting work</summary>
+                        <p>
+                          Unsaved edits stay in this tab across views and cases.
+                          Export includes evidence, assumptions, your decision
+                          and retained local history. If browser storage fails,
+                          the prepared export remains available and the failure
+                          is shown. Reloading requires explicit restore of a
+                          matching saved draft, followed by review and re-save
+                          before export.
+                        </p>
+                      </details>
                       <button
                         type="button"
                         onClick={() => {
