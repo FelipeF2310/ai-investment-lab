@@ -81,10 +81,10 @@ For the guided build sequence, start with [START_HERE.md](START_HERE.md).
 - Reusable quality, coverage, human-work, and scenario-economics calculations.
 - Versioned demonstration gates and checks for recommendations that conflict with them.
 - An interactive evidence view, source drawer, scenario inputs, and local decision drafts with JSON export.
-- Scoped review and targeted-correction prompts for a future model adapter.
+- Server-side review adapter with exact campaign input counting, strict validation and at most one targeted correction.
 - Eighteen development cases, twelve candidate acceptance cases, separate evaluator expectations, and result-capture templates.
 
-Authored mode makes no model call. An opt-in server adapter can request a live review of the approved packet; no real provider run has been measured in this slice. The application does not connect to enterprise systems or execute an investment decision. The [verification record](docs/09_verification.md) distinguishes application/browser checks from outstanding live-model and human usability evaluation.
+Authored mode makes no model call. The explicit campaign runner has captured one genuine Sol smoke and 16 valid development reviews; browser live mode remains disabled. The application does not connect to enterprise systems or execute an investment decision. The [verification record](docs/09_verification.md) separates software checks, actual captures and limited developer claim inspection from unfinished formal scoring and human usability evaluation.
 
 The [design reference](DESIGN.md) links semantic tokens and reusable controls to the existing experience specification. Draft saves preserve prior records and reject cross-tab overwrite conflicts; storage failures retain work and permit export.
 
@@ -123,7 +123,7 @@ The dependency-free modules in `core/` return explicit available, partial, unava
 
 ## Next build and extension points
 
-B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 now adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses, not real model evidence. The [B04/B05 task brief](tasks/B04-B05_live_review.md) records software verification and the outstanding authorized live smoke run. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The current slice adds Sol exact counting and bounded CLI continuation to the implemented genuine capture and native document extraction. Retrieval integration and fair document comparison follow; deployment remains outside the assignment. The selected-model campaign has explicit cumulative $10/200-call authorization, with accounting/credential/smoke gates.
+B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses. The [B04/B05 task brief](tasks/B04-B05_live_review.md) now also records an actual Sol smoke with cited-claim inspection. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The [Sol/CLI task](tasks/B09_sol_cli_continuation.md) records exact input counting, exercised native continuation and 16 genuine development captures at frozen `7c50ae8`, plus two invalid inputs rejected locally. Formal scoring and human walkthroughs remain open. Retrieval integration and fair document comparison follow; deployment remains outside the assignment. The selected-model campaign has explicit cumulative $10/200-total-request authorization, including free counts.
 
 ## Develop with agents
 
@@ -138,7 +138,7 @@ This foundation was created with **AI-assisted research, documentation, and impl
 
 ## B09 preparation: local assets and controlled mechanics
 
-Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). Continue with [Sol execution and CLI continuation](tasks/B09_sol_cli_continuation.md). B09 remains **not evaluated**; B04/B05 actual-provider acceptance stays open until a real smoke and cited-claim inspection. The separate cumulative campaign is now explicitly authorized.
+Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). The subsequent [Sol execution and CLI continuation](tasks/B09_sol_cli_continuation.md) completed its actual smoke and development captures. B09 remains **open for formal scoring and human walkthroughs**. Cumulative activity: 17 counts plus 17 generations, $0.832152 retained reservations and $0.375252 usage-derived estimate (not invoice-confirmed charges). Do not replay the already-claimed smoke/development groups; use their preserved results for scoring.
 
 With the existing locked web dependencies installed, run from the repository root:
 

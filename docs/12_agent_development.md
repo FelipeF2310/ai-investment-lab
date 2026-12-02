@@ -30,7 +30,7 @@ The scope syntax in the table lists alternatives; use one value, for example `np
 
 Use a task file for a multi-session change, coordination or a consequential boundary. A typo or small local correction can carry the same essentials in the prompt and completion message. There is no need to create a planning file for every edit.
 
-The current slice is [Sol execution and bounded CLI continuation](../tasks/B09_sol_cli_continuation.md). Capture/extraction remains preserved. Provider-readiness and CLI-continuation workers own disjoint paths; the lead integrates accounting/contracts, verifies and owns dispatch. The existing $10/200-total-request authorization includes free counting and generation. Exact counts replace the old unverified byte bound. Missing credentials block live execution; B09 actual evaluation remains open.
+The [Sol execution and bounded CLI continuation slice](../tasks/B09_sol_cli_continuation.md) is implemented and exercised, including a supported actual smoke inspection and 16 development captures at frozen `7c50ae8`. Capture/extraction remains preserved. Provider-readiness and CLI-continuation workers owned disjoint paths; the lead integrated accounting/contracts, verified and dispatched. The existing $10/200-total-request authorization includes free counting and generation; preserve its ledger and claimed groups. Exact counts replace the old unverified byte bound. B09 formal scoring and human walkthroughs remain open. The trusted native hooks were exercised; the separate GPT-6 Pro cross-session connection remains unconfigured.
 
 ## Delegate by work product
 

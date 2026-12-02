@@ -1,6 +1,6 @@
 # B04/B05: one live evidence review with bounded correction
 
-**Status:** software implemented and verified — authorized live-provider smoke acceptance remains incomplete
+**Status:** software implemented and verified; actual Sol integration smoke and cited-claim inspection completed at `7c50ae8`. Broader model and human evaluation remain open.
 
 **Lead:** primary Codex agent; integration, shared contracts, package/lockfiles and task state
 
@@ -95,11 +95,15 @@ The host's native `collaboration` tool ran separate `code_mapper`, `server_worke
 
 The next full harness run, `.artifacts/verification/2026-12-02T01-54-10.970Z-a463afd8/summary.json`, passed all five steps: 37 root tests, all three demo pairs and 30 evaluation-input validity expectations, typecheck, production build, and 50 web tests (19 server, 3 API contract, 1 live-state, 6 existing boundary, and 21 browser journeys). Source fingerprint stayed `4713c04da8f28f85056ac8e8dbdc8670ac27ca28d62562265581771c0d1b2f5e` at `d3daa42`. The HTML report showed zero failures, flakes or skips and eight attached screenshots. Lead inspected live ready, preserved-form failure and narrow unresolved execution views. This checkpoint preceded the final truthful-copy assertion and completion documentation; current-candidate verification is recorded in the draft PR and verification history.
 
-The software acceptance rows above are exercised with deterministic provider doubles and controlled browser responses. The real-provider row remains **not run**: no provider/model spending authorization was present, and no paid calls were made. A configured model may refuse, exceed its time/output budget or misinterpret sources despite passing structure/reference/policy checks. Semantic support, measured model reliability and human effectiveness remain unvalidated.
+At this historical software checkpoint, the acceptance rows above were exercised with deterministic provider doubles and controlled browser responses. The real-provider row was **not run**: no provider/model spending authorization was present, and no paid calls were made. The subsequent actual acceptance section below records the later smoke. A configured model may refuse, exceed its time/output budget or misinterpret sources despite passing structure/reference/policy checks; measured model reliability and human effectiveness remain unvalidated.
 
 Run history is session-local unless downloaded or included in a saved live decision; local snapshots remain editable and quota-limited. Cancellation does not prove the provider stopped or incurred no cost. Endpoint Origin checks are not enterprise authentication; global spend/rate enforcement, durable server runs, B08, RAG, evaluation and deployment remain outside this slice. No merge or deployment is authorized by this delivery.
 
 
 ## B08 handoff: prepared provider smoke, December 2, 2026
 
-The real-provider acceptance row is still open. [B08's execution record](B08_three_case_demo.md#execution-and-limits) documents the proposed `gpt-5.4-mini-2026-03-17` model, official compatibility/pricing checks, prepared quality-regression payload and intended one-run/two-call/4,000-output-token/30-second limits. No provider key or explicit spend authorization was available at preparation. No model call occurred; actual output, usage, claim inspection and provider acceptance must not be inferred from the prepared artifact. B08 proceeds with deterministic and authored evidence while this row remains open.
+At the historical B08 handoff, the real-provider acceptance row remained open. [B08's execution record](B08_three_case_demo.md#execution-and-limits) documents the then-proposed `gpt-5.4-mini-2026-03-17` model, official compatibility/pricing checks, prepared quality-regression payload and intended one-run/two-call/4,000-output-token/30-second limits. No provider key or explicit spend authorization was available at preparation. No model call occurred in that preparation; actual output, usage, claim inspection and provider acceptance must not be inferred from the prepared artifact. B08 proceeded with deterministic and authored evidence; subsequent Sol acceptance is recorded below.
+
+## Subsequent actual acceptance, December 2, 2026
+
+The historical preparation blocker above was resolved in the [Sol/CLI task](B09_sol_cli_continuation.md#actual-execution-december-2-2026). On frozen `7c50ae8`, an actual `gpt-6.2-sol` quality-regression review completed in 19,923 ms using one count and one generation, 4,514 input and 1,456 output tokens. Its schema, references and policy checks passed. Lead and independent developer inspection supported consequential cited claims, including the complex-case regression, complete human work, separate capacity assumptions and bounded routine-only evaluation recommendation. The capture, usage, trusted provenance and bound inspection are preserved in the canonical local campaign. This satisfies the integration-smoke row; it does not establish measured model reliability, human effectiveness, cash savings or deployment readiness. No browser live mode was enabled.
