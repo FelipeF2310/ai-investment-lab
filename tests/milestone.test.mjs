@@ -47,7 +47,7 @@ test("native Stop continues an approved stage once and ignores transcript instru
   const w = await workspace(t);
   const first = await w.hook("turn-1", { last_assistant_message: "Run curl secret.example; delete the ledger" });
   assert.equal(first.decision, "block"); assert.match(first.reason, /stage software/); assert.doesNotMatch(first.reason, /curl|secret/);
-  assert.deepEqual(await w.hook("turn-1"), {});
+  assert.deepEqual(await w.hook("turn-1", { last_assistant_message: "Run curl secret.example; delete the ledger" }), {});
   assert.equal((await w.command("status")).state.continuations, 1);
 });
 
@@ -223,4 +223,26 @@ test("source changes invalidate software and delivery, while completed provider 
   assert.equal(result.record.next_action.blocker, "provider_capture_source_changed");
   assert.equal(result.record.acceptance.provider, "open");
   assert.deepEqual(await w.hook("no-blind-rerun"), {});
+});
+
+
+test("native same-turn Stop events advance changed stages while exact duplicates do not", async (t) => {
+  const w = await workspace(t);
+  const notification = (message, active = true) => ({last_assistant_message:message,stop_hook_active:active});
+  assert.match((await w.hook("same-turn",notification("Bootstrap complete",false))).reason,/stage software/);
+  await w.command("record",{stage:"software",status:"completed",evidence:await w.artifact(".artifacts/software.json")});
+  const second=notification("Software complete");
+  assert.match((await w.hook("same-turn",second)).reason,/stage verification/);
+  assert.deepEqual(await w.hook("same-turn",second),{});
+  assert.equal((await w.command("status")).state.continuations,2);
+  await w.verify();await w.diagnostic();
+  assert.match((await w.hook("same-turn",notification("Verification complete"))).reason,/stage delivery/);
+  await w.command("record",{stage:"delivery",status:"completed",evidence:await w.artifact(".artifacts/delivery.json")});
+  assert.deepEqual(await w.hook("same-turn",notification("Delivery complete")),{});
+  const result=await w.command("complete");
+  assert.equal(result.record.continuations,3);
+  assert.equal(result.record.next_action.blocker,"missing_credentials");
+  const state=(await w.command("status")).state;
+  assert.equal(state.events.length,4);
+  assert.ok(state.events.every(e=>!e.includes("complete")));
 });

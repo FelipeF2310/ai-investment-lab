@@ -264,8 +264,13 @@ export async function handleHook(input) {
   try {
     return await locked(input.cwd, input.session_id, async (context) => {
       const { state, config } = context;
-      const event = `${input.hook_event_name}:${input.turn_id}`;
-      if (state.events.includes(event)) return {};
+      const legacyEvent = `${input.hook_event_name}:${input.turn_id}`;
+      // The native CLI can issue multiple Stop events inside one turn. Hash
+      // the notification content, never execute or retain assistant prose.
+      const event = input.hook_event_name === "Stop"
+        ? `${legacyEvent}:${hash(canonical({ active: input.stop_hook_active, message: input.last_assistant_message ?? null }))}`
+        : legacyEvent;
+      if (state.events.includes(event) || state.events.includes(legacyEvent)) return {};
       if (state.events.length >= 256) { state.stopped = "event_limit"; await completion(context); return {}; }
       state.events.push(event);
       if (input.hook_event_name === "Interrupt") { state.stopped = "user_interrupted"; state.updated_at = new Date().toISOString(); await atomicJson(resolve(context.directory, "state.json"), seal(state)); await completion(context); return {}; }
