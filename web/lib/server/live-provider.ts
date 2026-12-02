@@ -13,6 +13,12 @@ import {
 } from "./provider-diagnostics";
 import type { ApprovedPacket } from "./approved-packet";
 import type { LiveConfig } from "./live-config";
+import type { DocumentContext } from "./document-retrieval";
+import {
+  documentProviderContext,
+  DOCUMENT_INSTRUCTIONS,
+  DOCUMENT_CORRECTION_INSTRUCTIONS,
+} from "./document-context";
 
 const draftFields = [
   "findings",
@@ -54,6 +60,7 @@ export type ProviderInput = {
   config: LiveConfig;
   signal: AbortSignal;
   correction?: { original_output: string; errors: CheckIssue[] };
+  documentContext?: DocumentContext;
 };
 export type ReviewProvider = (input: ProviderInput) => Promise<ProviderOutput>;
 
@@ -61,6 +68,7 @@ export function providerPayload({
   approved,
   config,
   correction,
+  documentContext,
 }: ProviderInput) {
   return {
     model: config.model,
@@ -70,25 +78,31 @@ export function providerPayload({
       ? { reasoning: { effort: config.reasoningEffort } }
       : {}),
     max_output_tokens: config.maxOutputTokens,
-    instructions: correction
-      ? `${config.instructions}\n\n${config.correctionInstructions}`
-      : config.instructions,
+    instructions: documentContext
+      ? `${DOCUMENT_INSTRUCTIONS}${correction ? `\n${DOCUMENT_CORRECTION_INSTRUCTIONS}` : ""}`
+      : correction
+        ? `${config.instructions}\n\n${config.correctionInstructions}`
+        : config.instructions,
     input: [
       {
         role: "user",
         content: [
           {
             type: "input_text",
-            text: JSON.stringify({
-              evidence_packet: approved.packet,
-              trusted_calculations: {
-                quality: approved.quality,
-                human_work: approved.work,
-                economics: computeEconomics(approved.packet.economics),
-              },
-              trusted_policy_checks: approved.checks,
-              ...(correction ? { correction } : {}),
-            }),
+            text: JSON.stringify(
+              documentContext
+                ? documentProviderContext(documentContext, correction)
+                : {
+                    evidence_packet: approved.packet,
+                    trusted_calculations: {
+                      quality: approved.quality,
+                      human_work: approved.work,
+                      economics: computeEconomics(approved.packet.economics),
+                    },
+                    trusted_policy_checks: approved.checks,
+                    ...(correction ? { correction } : {}),
+                  },
+            ),
           },
         ],
       },

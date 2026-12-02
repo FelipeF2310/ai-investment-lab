@@ -22,6 +22,7 @@ import {
 import { liveTransition, type LiveState } from "@/lib/domain/live-state";
 import { parseLiveResult } from "@/lib/domain/live-response";
 import { LiveControls } from "./live-controls";
+import { DocumentRecord } from "./document-record";
 import {
   computeEconomics,
   type Economics,
@@ -737,6 +738,13 @@ export function Workspace({
             )}
             {connected && stage === 0 && (
               <JourneyEvidence data={data} onSource={setReference} />
+            )}
+            {connected && authored.liveBinding && (
+              <DocumentRecord
+                caseId={authored.packet.packet_id}
+                caseDigest={authored.liveBinding.evidence_digest}
+                active={active && stage === 0}
+              />
             )}
             {presentation && stage > 0 && (
               <p className="inherited-notice">

@@ -203,3 +203,18 @@ REVIEW_LIVE_ENABLED=false npm run start --prefix web -- --port 3212
 ```
 
 Open `http://127.0.0.1:3212/`. The case selector preserves each case’s in-tab work; save before closing. These commands make no application-provider requests. Do not run a build concurrently with a preview using the same worktree. Felipe approved and closed this design on December 2. Continue [Thursday delivery](tasks/THURSDAY_DELIVERY_2026_12_03.md) while preserving B09's exact historical bookmark, campaign and open scoring/walkthrough requirements. The additive [supervisor commands](docs/12_agent_development.md#thursday-supervisor) do not reset the completed Sol milestone.
+
+### Thursday document work (local development)
+
+The current draft work is tracked in [Thursday delivery](tasks/THURSDAY_DELIVERY_2026_12_03.md), stacked on the accepted connected design. Keep ordinary application runs at `REVIEW_LIVE_ENABLED=false`.
+
+```sh
+# Read-only accounting/credential-presence check; zero provider requests:
+node scripts/evaluate-documents.mjs preflight
+# Full software checks before any actual document execution:
+CORPUS_PYTHON=/path/to/prepared/venv/bin/python npm run verify -- --scope full
+```
+
+The document commands `smoke`, `development`, `ablation` and `assessment` are explicit paid entry points using the existing canonical campaign. They require the integration owner's frozen ignored plan, current full verification and the applicable actual-output inspection gates. Do not use them to replay completed groups. Local credentials remain in the original checkout's ignored `.env.local`; they are never copied into captures or chat.
+
+The supplemental recorded-document panel makes no model requests. By default its route has no available recording. A local integration owner can select verified private captures in the fixed ignored recording manifest and launch a loopback preview with `AIL_LOCAL_DOCUMENT_RECORDINGS=true`; this is a recorded fallback, not a new live review. Do not publish that manifest, private sources or captures. The usual human decision/export path stays separate.

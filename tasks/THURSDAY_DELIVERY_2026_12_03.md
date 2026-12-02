@@ -1,6 +1,6 @@
 # Thursday delivery — December 3, 2026, 5 p.m. Eastern
 
-Status: implementation in progress; new native supervision **unverified**. The fixed acceptance contract is `thursday-delivery-2026-12-03.json`; ignored runtime reports hold actual checkpoints. This record is a readable handoff, not a second mutable control state.
+Status: implementation in progress; isolated native canary **verified**, delivery-root native activation **pending**. The fixed acceptance contract is `thursday-delivery-2026-12-03.json`; ignored runtime reports hold actual checkpoints. This record is a readable handoff, not a second mutable control state.
 
 ## Preserved candidate and direction
 
@@ -37,3 +37,25 @@ Canonical root: `/Users/felipefurtado/Projects/ai-investment-lab`. Ledger: `eval
 Track G01–G08 against actual identities. Report implementation, mechanics, context/citations, semantic review, human walkthrough, design acceptance, comparison, supervision and delivery separately. Design acceptance is `accepted_by_felipe`; native supervision, new document semantics and actual walkthrough remain unverified. Retain failed observations, source-bound checks and exact remaining denominators. No merge, deployment or private publication.
 
 Applied local `project-harness-setup` skill: preserve repository structure, smallest useful additive mechanism, existing verification reuse, and evidence-based status. No framework/dependency installation is implied.
+
+## December 2 continuation checkpoint
+
+Groundwork `836f82c062cddaa2ebf6803eab13659fd7d55b63` is preserved in draft [PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9), stacked on #8. Its clean full harness passed 74 root tests, fixtures, TypeScript, production build and 135 web/browser tests. Evidence: `.artifacts/verification/2026-12-02T18-15-35.355Z-381f3c99/summary.json`. Later document-generation changes need their own integrated verification.
+
+Felipe trusted all four exact hook definitions and explicitly said “Resume the canary.” The original isolated canary continued from its sticky stop, retained counter 1, issued continuation 2, recorded both validated checkpoints and stopped at its limit. Actual root audit context, preserved benign tool output, validated audit, helper PostToolUse separation, compaction and stopped recovery were observed. The final phase-change audit remained pending at the cap; no further continuation was issued. There were zero application-provider requests. The observer first timed out waiting for recovery context immediately after metadata operations; the host emitted that context at the next actual turn. Those observations remain retained.
+
+Native receipts are in `.artifacts/thursday/native-observation/`; the validated receipt is `native-activation.normalized.json`. Raw events remain unchanged. Hook-definition IDs repeat across turns and contain filesystem paths, so a lossless projection retains each native ID while assigning a bounded receipt ID; actual `thread/read` metadata supplies the explicitly labeled helper-parent linkage. Independent agent review is `.artifacts/thursday/review/native-review.json`. The production state is **canary_verified**, not native_verified: the existing owner session was opened at `/Users/felipefurtado`, where project hooks do not load. Its Thursday state/selection is initialized with zero continuations and the same actual owner/transcript, ready for a real worktree SessionStart. No competing coordinator or trust bypass was started. Original checkout now also holds the intentionally installed trusted dispatcher/hooks, separately from the preserved next-env edit. The GPT-6 Pro connection remains unconfigured.
+
+Reused worker slots, with exclusive ownership recorded before edits:
+
+- `deadline_engine`: document executor and ten controlled tests; then additive private corpus construction; then the supplemental recorded-document presentation and browser tests. Each file set was frozen/released before reassignment.
+- `document_retrieval`: independent source review, historical developer scoring, native evidence review, campaign boundary review and independent corpus reconciliation. No paid dispatch or shared-source edits.
+- Lead: shared document/record contracts, request projection, campaign accounting reuse and canonical routing, execution/inspection gates, recording loader, application integration, verification and Git.
+
+Historical scoring is additive under `.artifacts/thursday/historical-scoring/`: 16 actual outputs reviewed and two zero-call rejections retained. It found citation-locality gaps and a D16 omitted same-population pilot alternative. The provisional sentence-unit numerator is not a reliability rate; a second pass identified a scoring-method inconsistency involving supplied comparison metadata. Neither the same-agent second pass nor design acceptance closes independent semantic review or actual human walkthroughs. Historical captures and their original semantic flags remain untouched.
+
+Private asset construction now provides six development and two reserved packs, with distinct development-only and assessment-only indexes. Creator checks preserve all 15 original source files and 27 original passages. New asset extraction/render checks are not independent reconciliation; that gate is recorded separately. Reserved source contents and answers remain outside development/model context. The asset author has seen the reserved material; this is not a sealed external benchmark.
+
+The document executor supplies only selected passages plus trusted generic dimensions/policy, checks supplied-only references, retains original/corrected attempts, rejects changed inputs and permits one correction within the total deadline. Policy remains `not_checked` and semantics `not_evaluated`. Canonical and document runners share exact counting/reservation code and use the original ledger. Source-bound full verification, a frozen study plan, inspected smoke and per-output assessment gates precede paid expansion. A read-only local recording route/panel is separate from the canonical assessment and human decision; it cannot dispatch a model or silently adopt a recommendation.
+
+Latest read-only preflight: credentials present; 34/200 requests, $0.832152 reservations, $0.375252 usage estimate; no unresolved dispatch/accounting violation. No new application-provider calls yet. Next: finish integrated tests/rendered inspection and source reconciliation, freeze the candidate, execute the new document smoke once, inspect every consequential output, then continue the covered paired development comparison. Human walkthroughs, actual document observations, reserved assessment, presentation and final reconciliation remain open.

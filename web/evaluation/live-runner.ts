@@ -1,3 +1,9 @@
+import { createCampaignProvider } from "./campaign-provider";
+import {
+  campaignDirectory,
+  existingCampaignDirectory,
+} from "./campaign-location";
+export { campaignDirectory } from "./campaign-location";
 import { readFile, readdir, writeFile, lstat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
@@ -73,8 +79,6 @@ export async function loadCampaignConfig() {
     ),
   );
 }
-export const campaignDirectory = (config: CampaignConfig) =>
-  resolve(repositoryRoot, "evaluation/runs", `campaign-${config.campaign_id}`);
 const sanitizedConfig = (config: LiveConfig) => ({
   model: config.model,
   instructions: config.instructions,
@@ -208,6 +212,7 @@ export async function runLiveBatch(options: Options) {
     throw new Error(
       "Controlled execution requires both controlled generation and counting transports.",
     );
+  if (!options.controlledProvider) await existingCampaignDirectory(campaign);
   validateExecution(options.config, campaign);
   if (!campaign.token_accounting.verified)
     throw new Error(
@@ -235,7 +240,7 @@ export async function runLiveBatch(options: Options) {
     case_id,
     trial_id: `trial-${randomUUID()}`,
   }));
-  const pending = new Set<Promise<unknown>>();
+  const settlements: Array<() => Promise<void>> = [];
   const completed: string[] = [];
   let stopped: string | null = null;
   try {
@@ -321,127 +326,21 @@ export async function runLiveBatch(options: Options) {
           source: before,
         },
       );
-      const dispatchIds: string[] = [];
-      let call = 0;
 
-      const provider: ReviewProvider = (input) => {
-        const task = (async () => {
-          if (input.signal.aborted) throw new ProviderFault("cancelled");
-          const prepared = buildCountedRequest(input);
-          const payload = prepared.payload;
-          const attempt = ++call;
-          let reservation;
-          try {
-            const counting = await ledger.reserveCount(
-              trial.trial_id,
-              attempt,
-              payload,
-            );
-            dispatchIds.push(counting.dispatch_id);
-            try {
-              const count = await withAbort(input.signal, () =>
-                options.controlledCounter
-                  ? options.controlledCounter(prepared, input.signal)
-                  : countProviderInput(prepared, {
-                      apiKey: config.apiKey,
-                      signal: input.signal,
-                    }),
-              );
-              await ledger.observeCount(counting, count);
-            } catch (error) {
-              await ledger.observeCount(
-                counting,
-                null,
-                error instanceof CountProviderFault ? error.diagnostic : null,
-              );
-              throw error;
-            }
-            if (input.signal.aborted) throw new ProviderFault("cancelled");
-            reservation = await ledger.reserve(
-              trial.trial_id,
-              attempt,
-              payload,
-              counting.dispatch_id,
-            );
-          } catch (error) {
-            await writeExclusive(
-              resolve(directory, `${trial.trial_id}.blocked-${call}.json`),
-              {
-                trial_id: trial.trial_id,
-                attempt: call,
-                provider_dispatched: false,
-                reason:
-                  error instanceof CampaignRefusal ||
-                  error instanceof CountProviderFault
-                    ? error.code
-                    : "ledger_failure",
-                count_or_generation_blocked: true,
-                payload_digest: digest(payload),
-              },
-            );
-            throw new ProviderFault("provider_error");
-          }
-          dispatchIds.push(reservation.dispatch_id);
-          try {
-            const output = await withAbort(input.signal, () =>
-              (
-                options.controlledProvider ??
-                openAIProvider(fetch, prepared.payload)
-              )(input),
-            );
-            await ledger.observe(reservation, {
-              outcome: "completed",
-              usage: output.usage,
-              error_code: null,
-              output,
-            });
-            const accounting = await ledger.summary();
-            if (
-              accounting.accounting_violation_dispatch_ids.length ||
-              accounting.unresolved_dispatch_ids.length ||
-              output.model !== campaign.model
-            )
-              throw new ProviderFault("provider_error", output);
-            return output;
-          } catch (error) {
-            const observation =
-              error instanceof ProviderFault ? error.observation : undefined;
-            // Never copy arbitrary exception text: transport errors may contain credentials.
-            try {
-              await ledger.observe(reservation, {
-                outcome: "failed",
-                usage: observation?.usage ?? unknownUsage(),
-                error_code:
-                  error instanceof ProviderFault
-                    ? error.code
-                    : "provider_error",
-                diagnostic:
-                  error instanceof ProviderFault ? error.diagnostic : null,
-                output: observation
-                  ? {
-                      raw: observation.raw ?? null,
-                      model: observation.model ?? null,
-                      responseId: observation.responseId ?? null,
-                      usage: observation.usage ?? unknownUsage(),
-                    }
-                  : null,
-              });
-            } catch (writeError) {
-              if ((writeError as NodeJS.ErrnoException).code !== "EEXIST")
-                throw writeError;
-            }
-            throw error;
-          }
-        })();
-        pending.add(task);
-        void task.finally(() => pending.delete(task)).catch(() => {});
-        return task;
-      };
+      const counted = createCampaignProvider({
+        ledger,
+        trialId: trial.trial_id,
+        directory,
+        controlledProvider: options.controlledProvider,
+        controlledCounter: options.controlledCounter,
+      });
+      settlements.push(counted.settle);
+      const provider = counted.provider;
       const result = await executeValidatedReview(request, approved, {
         config,
         provider,
       });
-      await Promise.allSettled([...pending]);
+      await counted.settle();
       let after: SourceIdentity | null = null;
       try {
         after = await source();
@@ -465,7 +364,7 @@ export async function runLiveBatch(options: Options) {
         comparison_valid: comparisonValid,
         request,
         result,
-        dispatch_ids: dispatchIds,
+        dispatch_ids: counted.dispatchIds,
         semantic_support: "not_evaluated",
         human_approval: null,
       };
@@ -513,7 +412,7 @@ export async function runLiveBatch(options: Options) {
     }).catch(() => {});
     throw error;
   } finally {
-    await Promise.allSettled([...pending]);
+    await Promise.allSettled(settlements.map((settle) => settle()));
     await ledger.close();
   }
 }
@@ -524,6 +423,7 @@ export async function readinessCount() {
   const campaign = await loadCampaignConfig();
   const config = campaignExecutionConfig(campaign);
   validateExecution(config, campaign);
+  await existingCampaignDirectory(campaign);
   const ledger = await CampaignLedger.acquire(
     campaignDirectory(campaign),
     campaign,

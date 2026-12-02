@@ -96,7 +96,7 @@ Execution sequence:
 
 The one-repair limit is an initial budget to compare with a first-pass baseline. [RLEF](https://arxiv.org/abs/2410.02089) informs the separation of usable feedback from held-out success tests; its code-training results do not establish the optimal workflow for this product. Do not send evaluation answer keys to either model call.
 
-No open-web search, tool framework, vector database or multi-agent orchestration is necessary to inspect these short packets. Add a retrieval tool later only if the controlled packet becomes too large or a measured context-selection problem appears. The same schema and source-span contract should survive that change.
+No open-web search, tool framework, vector database or runtime agent hierarchy is necessary to inspect these short packets. Thursday's document comparison uses a bounded lexical retriever over a pinned local extraction index. This is an explicit experimental condition; it does not assume retrieval improves a small full-document context.
 
 ## Observable state and errors
 
@@ -169,3 +169,13 @@ Switching away cancels a pending review, invalidates waiting writes and closes t
 The current B09 slice reuses the existing engine/provider through an internal validated-input seam; the public endpoint's allowlist and browser workflow remain unchanged. One campaign process owns durable intent, pre-dispatch reservations, observations and an exclusive lock. Cumulative authorization is persisted separately from credentials. Unknown/interrupted attempts retain their reservations and cannot be blindly retried. Partial batches and changed-source observations are preserved; changed identity invalidates the comparison. Explicit default tier/reasoning configuration is frozen and included in identity.
 
 The extraction command uses Python's strict CSV parser and pinned pypdf already used for the local bundle. This single parser dependency addresses native PDF text extraction; synthetic parser fixtures exercise it in CI without distributing the bundle. Page-sized PDF passages preserve table context, while CSV records preserve typed counts and null work cells. Parser/configuration/document identities bind an ignored runtime index. A separate offline reconciliation report compares against canonical facts and known spans; it does not replace extraction or enter generation. No retrieval framework, embedding service or runtime agent hierarchy is added.
+
+## Thursday document execution boundary
+
+`document-retrieval.ts` validates the pinned extraction index, scopes selection to an approved pack and records query-time ranking and selected passage identities. `document-context.ts` is the only document evidence projection: selected passage text/locators, generic review dimensions and trusted policy. Canonical packet prose, authored answers, offline reconciliation and unselected passages are excluded, including during correction. The canonical packet contributes only a binding to the application case, never hidden document-mode facts.
+
+`document-execution.ts` validates document drafts, supplied-only references and trusted provenance. It preserves missing/conflicting evidence and original/revised attempts, rejects changed case/context/configuration and uses the existing total deadline plus one correction. Document readiness establishes schema/reference mechanics; document policy and semantic support remain explicitly unchecked. The separate envelope cannot inherit canonical policy compliance.
+
+`campaign-provider.ts` reuses exact count/reservation/observation mechanics for both runners. Real commands resolve the existing original-checkout ledger even when invoked in a linked worktree; absence, configuration mismatch or uncertain dispatch blocks execution. The document runner captures the same immutable serialized body sent to the provider, retains failed observations and binds paired runs to a frozen plan/current verification. No API credential enters captures.
+
+The supplemental `/api/document-recording` route is read-only, dynamic, local-only and disabled unless `AIL_LOCAL_DOCUMENT_RECORDINGS=true`. Its fixed ignored manifest pins selected capture hashes; the loader rechecks source, result, context, references and current case identity. The interface labels recorded/controlled output, supports source inspection and exports that document record separately. It does not replace the canonical assessment, alter a scenario or adopt a human decision. Private recordings are not shipped as browser assets or committed fixtures.
