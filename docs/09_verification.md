@@ -158,3 +158,12 @@ The [current task](../tasks/B09_sol_cli_continuation.md#actual-execution-decembe
 
 
 Native acceptance follow-up: installed CLI discovery confirmed the second session was opened from home, where no project hooks load. The repository path exposes both definitions without errors; the user trusted them through `/hooks`. An isolated native CLI exercised continuation and revealed multiple Stop notifications share a turn ID. The lead corrected over-deduplication to include a digest of notification content, added a same-turn multi-stage/duplicate regression, and required a fresh candidate gate. Final revision/CI/native-activation evidence is retained in the ignored completion package and PR description; previous results above remain evidence for their original revisions.
+
+
+## Connected design — December 2, 2026
+
+Clean `d038c134bec8b341c120dfe79f125ab9da05208a` passed `npm run verify -- --scope full` with the existing pinned parser selected through `CORPUS_PYTHON`: 53 root tests, fixtures, typecheck/build and 125 web/browser tests. Summary `.artifacts/verification/2026-12-02T17-26-06.281Z-22567ca0/summary.json` has identical clean before/after identities. Initial parser and browser-sandbox prerequisites were explicitly blocked, preserved and resolved; see [B11A](../tasks/B11A_design_directions.md) for exact commands/reports. No test weakening or provider dispatch.
+
+Twelve root-journey checks cover the new Overview/navigation, all three cases, canonical sources/focus, edited/unknown/invalid scenarios, local brief typing, protected adoption, in-tab drafts/history, bound exports/restore, stale queued save rejection and changed-binding protection. Retained legacy/provider tests use `/review`; they are supplemented, not treated as sole proof of the new root interface. The historical design checks still run on `/design/*`.
+
+Independent review inspected 24 rendered states at desktop/narrow sizes plus source interactions and six actual exported authored records, then repeated after coverage-label/text-size/header/helper corrections. Functional checks and rendered agent review pass within this scope. Human feedback, broad accessibility testing and measured user effectiveness remain pending. All review data is public synthetic material; B09/provider observations remain unchanged.
