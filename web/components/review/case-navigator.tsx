@@ -78,9 +78,7 @@ export function CaseNavigator({
           ))}
         </select>
       </div>
-      <p id="case-navigation-help" className="fine">
-        {presentation ? "Each case keeps its unsaved work in this tab. Save a local draft before closing." : "Switching keeps each case’s unsaved form and review history in this tab and cancels its pending live request. Save a local draft before reloading or closing; unsaved work is not automatically stored."}
-      </p>
+      {presentation ? <details className="design-draft-help"><summary>Drafts stay in this tab</summary><p id="case-navigation-help">Each case keeps its unsaved work in this tab. Save a local draft before closing; unsaved work is not automatically stored.</p></details> : <p id="case-navigation-help" className="fine">Switching keeps each case’s unsaved form and review history in this tab and cancels its pending live request. Save a local draft before reloading or closing; unsaved work is not automatically stored.</p>}
     </nav>
   );
 

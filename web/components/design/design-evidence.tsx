@@ -124,7 +124,7 @@ export function DesignEvidence({ data, direction, onSource, onContinue, headingR
   </div>;
   return <div className="design-investigation">
     <div className="design-investigation-header">{opening}</div>
-    <div className="design-investigation-grid"><aside className="design-decision-rail">{decision}<section><h3>Scope condition</h3><p>{scopeFinding?.explanation}</p></section>{next}</aside>
+    <div className="design-investigation-grid"><aside className="design-decision-rail">{decision}<details className="design-rail-detail"><summary>Scope condition</summary><p>{scopeFinding?.explanation}</p>{scopeFinding && <References refs={[...scopeFinding.contradicts, ...scopeFinding.supports]} onSource={open}/>}</details><details className="design-rail-detail"><summary>Next evidence to gather</summary><p>{data.review.next_evidence.evidence_needed}</p><p><strong>Owner</strong> {data.review.next_evidence.owner_role}</p><p><strong>What would change the action</strong> {data.review.next_evidence.decision_change_condition}</p></details></aside>
       <div className="design-evidence-column"><Comparison data={data} onSource={open} dense/><WorkEvidence data={data} onSource={open}/><FindingList data={data} onSource={open}/><Limits data={data} onSource={open}/></div>
       <SourcePane data={data} reference={reference} onClose={close} headingRef={sourceHeading}/>
     </div>
