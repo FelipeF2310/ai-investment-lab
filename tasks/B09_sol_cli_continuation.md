@@ -2,6 +2,8 @@
 
 Status: software verified, native CLI continuation exercised, genuine smoke inspected, and all 16 valid development captures completed. Formal scoring and human walkthroughs remain open; B09 is not complete. Model observations are frozen at `7c50ae8f115493e39fc1a41aad801df6c3ea5180`; the later documentation commit records their results without changing that execution identity.
 
+December 2 continuation note: Felipe has approved and closed the connected design. [Thursday delivery](THURSDAY_DELIVERY_2026_12_03.md) supersedes the former strict pause order and permits scoring these preserved captures, isolated retrieval and delivery preparation in parallel. The historical pause/resume bookmark and every original observation below remain unchanged. Design acceptance does not complete formal scoring or actual human walkthroughs. The completed Sol engine, configuration, counters and native evidence are not repurposed for the additive Thursday supervisor.
+
 Base: clean `90fb3b34c2ddbb0951b4c68430f6663df563577b`, descendant branch `codex/sol-cli-continuation`. Delivery: [draft PR #6](https://github.com/FelipeF2310/ai-investment-lab/pull/6), stacked on PR #5. All five draft parent PRs remain unmerged. Current authoritative assignment is the updated Downloads `AI_Investment_Lab_Next_Codex_Task (1).md` and execution plan `(1)`. Unsuffixed copies are older and were not used as the current assignment.
 
 ## Authority and shared boundary

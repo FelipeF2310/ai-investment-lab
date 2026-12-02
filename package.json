@@ -15,6 +15,7 @@
     "verify": "node scripts/verify.mjs",
     "prepare:evaluation": "npm run prepare:evaluation --prefix web",
     "evaluate:live": "node scripts/evaluate-live.mjs",
-    "milestone": "node scripts/milestone-cli.mjs"
+    "milestone": "node scripts/milestone-cli.mjs",
+    "deadline": "node scripts/deadline-cli.mjs"
   }
 }

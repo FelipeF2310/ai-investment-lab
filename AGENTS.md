@@ -4,7 +4,7 @@ This is an independent Humana interview prototype using synthetic evidence. Prod
 
 ## Start with the actual state
 
-Design is the active milestone: [B11A connected application](tasks/B11A_design_directions.md). The current handoff and user request supersede the rejected Phase A directions. Complete Overview → Evidence → Value scenario → Decision brief across all three public cases, then await design review before B09/retrieval resume. This slice makes zero application-provider requests; keep `REVIEW_LIVE_ENABLED=false`. Preserve the completed Sol checkpoint, canonical campaign and original checkout. Do not initialize or repurpose Sol-specific milestone state in design worktrees.
+The active task is [Thursday delivery](tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe approved and closed the connected design on December 2, 2026. Preserve it and use the approved brief/HTML as fixed references; address only concrete integration gaps or observed defects. The Thursday plan supersedes the former serial design/B09/retrieval order. Keep `REVIEW_LIVE_ENABLED=false` in ordinary UI/build/browser work. Authorized document evaluation uses the existing canonical campaign only, after its execution gates. Preserve the completed Sol checkpoint, original checkout and private assets; never initialize or repurpose Sol-specific state for Thursday. Design approval does not establish application checks, semantic evaluation or actual human walkthroughs.
 
 Inspect the branch, revision and working tree; preserve work already present. Read the selected task, [current backlog](docs/05_build_backlog.md), and only the specifications and code needed for that task. Use [the development workflow](docs/12_agent_development.md) for delegation and handoff.
 

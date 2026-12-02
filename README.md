@@ -202,4 +202,4 @@ REVIEW_LIVE_ENABLED=false npm run start --prefix web -- --port 3212
 # Stop the foreground preview with Ctrl-C.
 ```
 
-Open `http://127.0.0.1:3212/`. The case selector preserves each case’s in-tab work; save before closing. These commands make no application-provider requests. Do not run a build concurrently with a preview using the same worktree. B09 remains paused at the exact bookmark in its task until the design is completed and reviewed.
+Open `http://127.0.0.1:3212/`. The case selector preserves each case’s in-tab work; save before closing. These commands make no application-provider requests. Do not run a build concurrently with a preview using the same worktree. Felipe approved and closed this design on December 2. Continue [Thursday delivery](tasks/THURSDAY_DELIVERY_2026_12_03.md) while preserving B09's exact historical bookmark, campaign and open scoring/walkthrough requirements. The additive [supervisor commands](docs/12_agent_development.md#thursday-supervisor) do not reset the completed Sol milestone.

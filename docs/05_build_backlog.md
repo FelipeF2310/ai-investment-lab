@@ -7,7 +7,7 @@ The three-case authored application is implemented in `web/`, including shared c
 1. Read `AGENTS.md`, the selected task and the implementation-status table below. Inspect the relevant source before assuming a capability is absent.
 2. Run `npm run doctor` and the relevant scoped verification command. Record a blocked prerequisite separately from an application failure; use the [verification map](13_verification_map.md).
 3. Assign bounded work using [the agent development workflow](12_agent_development.md). Record exact file ownership and integration responsibilities before parallel edits.
-4. For the current design slice, use [tasks/B11A_design_directions.md](../tasks/B11A_design_directions.md). B08 remains the verified three-case foundation. Preserve the existing Next.js app and deterministic boundaries.
+4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
 ## Development groundwork
@@ -32,7 +32,7 @@ This slice addresses stale starting instructions, ambiguous agent handoffs and v
 
 ## Next product milestone
 
-**Design first:** integrate the superseding [B11A connected journey](../tasks/B11A_design_directions.md): Overview → Evidence → Value scenario → Decision brief. Felipe rejected the Phase A direction; the current reset handoff calls for product orientation and one coherent Ramp-inspired system in the actual application. B09 scoring/human walkthroughs and retrieval remain paused until the design milestone is completed and reviewed.
+**Thursday delivery:** the [B11A connected journey](../tasks/B11A_design_directions.md) is implemented, verified and accepted by Felipe. Preserve its approved design. Implement the additive supervisor and prove native operation; retrieval, scoring preserved captures and delivery preparation can proceed independently. Actual walkthroughs require the stable integrated interface; reserved assessment follows a frozen candidate. Native activation is required before claiming unattended readiness, not before useful isolated product work.
 
 The [Sol/CLI slice](../tasks/B09_sol_cli_continuation.md) captured and inspected its real smoke and completed all 16 valid development cases at frozen `7c50ae8`; D10/D18 rejected before dispatch. Native CLI continuation was exercised. Score the retained observations with the existing rubric and arrange actual human walkthroughs; neither structural validity nor the D01–D03 developer spot-check closes B09. The cumulative campaign used 34/200 total requests, $0.832152 retained reservations and $0.375252 estimated usage cost. Do not replay claimed groups. Next implement retrieval-dependent generation and a fair full-document comparison, then evidence-led B11 refinement and B10 frozen assessment. Preserve six-development/two-fresh-assessment document allocation from the supplied execution plan. No bundle publication, merge or deployment is included.
 
@@ -64,8 +64,8 @@ Use a simple board: Backlog → Ready → In progress → Review → Done. Keep 
 | B07 | Three-case example/live software implemented | Local human record, export/history and stale-draft checks; live records retain original/corrected run outputs. Actual provider evidence remains B04/B05 acceptance. |
 | B08 | Done for software demonstration | Three approved journeys, per-case preservation, scoped positive/missing-evidence presentation; [task](../tasks/B08_three_case_demo.md). No actual provider evidence claimed. |
 | B09 | Actual development captures complete; scoring and human evaluation OPEN | [Current task](../tasks/B09_sol_cli_continuation.md): 16 ready development reviews, two zero-request invalid inputs, supported smoke inspection and native hook exercise. 15 extracted files/27 passages preserved. No formal scores or participant observations; captures alone do not close B09. |
-| B11A | Connected software verified; human design review pending | [Draft PR #8](https://github.com/FelipeF2310/ai-investment-lab/pull/8): Overview, evidence, scenario and readable human brief across all cases. Full harness 53 root + 125 web tests; independent rendered fixes verified. Prior alternatives retained. |
-| B11 → B10 | Paused behind completed connected design and review | Refine from development/user evidence before frozen reserved assessment. |
+| B11A | Connected software verified; design accepted by Felipe | [Draft PR #8](https://github.com/FelipeF2310/ai-investment-lab/pull/8): Overview, evidence, scenario and readable human brief across all cases. Full harness 53 root + 125 web tests; independent rendered fixes verified. Prior alternatives retained. |
+| B11 → B10 | Proceed under Thursday delivery dependencies | Refine from development/user evidence before frozen reserved assessment. |
 
 This ordering brings the non-model economic/decision UI forward to satisfy the requested complete path. It increases persistence/validation work now while preserving a separate live adapter slice. The development agent/harness groundwork is separate from this product scope. Capture additional product ideas in feature intake.
 
