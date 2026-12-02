@@ -30,7 +30,7 @@ The scope syntax in the table lists alternatives; use one value, for example `np
 
 Use a task file for a multi-session change, coordination or a consequential boundary. A typo or small local correction can carry the same essentials in the prompt and completion message. There is no need to create a planning file for every edit.
 
-The current product slice is [B08: three-case demonstration](../tasks/B08_three_case_demo.md). [B04/B05](../tasks/B04-B05_live_review.md) retains the open real-provider smoke acceptance row. The lead owns the registry and identity contract; case presentation and corresponding browser/boundary coverage run as separable implementation assignments.
+The current slice is [B09 preparation](../tasks/B09_preparation.md), built on verified [B08](../tasks/B08_three_case_demo.md). [B04/B05](../tasks/B04-B05_live_review.md) retains the open real-provider smoke acceptance row. The lead owns shared capture/smoke interfaces and integration; a local asset worker and an evaluation-preparation worker run with disjoint paths. This task does not authorize provider execution or complete B09.
 
 ## Delegate by work product
 

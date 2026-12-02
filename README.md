@@ -131,3 +131,27 @@ Codex provides the agent execution environment. This repository provides task co
 Use [tasks/TEMPLATE.md](tasks/TEMPLATE.md) for new work and [prompts/BUILD_HANDOFF.md](prompts/BUILD_HANDOFF.md) to continue a selected task. Capture additional ideas through [feature intake](docs/11_feature_intake.md): identify the user decision, expected behavior, required evidence, and an acceptance case before expanding the interface. New workflows, evidence formats, review methods, and integrations should preserve the existing contracts or introduce an explicit version change.
 
 This foundation was created with **AI-assisted research, documentation, and implementation**. The portfolio should make product choices and verification evidence visible, distinguish generated examples from observed results, and describe subsequent contributions accurately. It does not imply that every line was manually authored or that the proposed business benefits have been demonstrated.
+
+
+## B09 preparation: local assets and controlled mechanics
+
+Continue with [tasks/B09_preparation.md](tasks/B09_preparation.md). B09 remains **prepared, not evaluated**; B04/B05's actual-provider acceptance also remains open. Preparation does not authorize provider spending.
+
+With the existing locked web dependencies installed, run from the repository root:
+
+```bash
+npm run prepare:evaluation
+npm run verify -- --scope full
+```
+
+The first command runs only controlled mechanics for the three approved public demonstrations, using the existing execution/checking engine. It launches no browser/server, uses no real provider or inherited credentials, and writes versioned captures under ignored `evaluation/runs/`. Captures keep attempts and identities; semantic judgments, real usage and cost remain unmeasured. See the [scoring sheet and walkthrough instructions](evaluation/preparation/README.md). Acceptance cases and evaluator labels are not inputs to this runner.
+
+The document bundle is separately staged at `fixtures/document-corpus/v0.1/`, outside public application paths and **Git-ignored because this repository is public**. It is not included in clones or PRs. Supply the extracted bundle locally on another machine. Its exact `corpus/manifest.json` source-file list is separate from evaluator/developer metadata; do not recursively ingest the directory. No retrieval is implemented.
+
+For this workstation's isolated verifier environment, from the repository root:
+
+```bash
+.artifacts/b09-assets/venv/bin/python fixtures/document-corpus/v0.1/tools/verify_documents.py --repo . --bundle fixtures/document-corpus/v0.1
+```
+
+The supplied verifier rewrites its generated `developer/verification.json`; preserve the original if release-manifest byte identity is needed. Our import procedure retains current verification evidence separately under `.artifacts/b09-assets/` and restores the release record. These local environments and assets are not installed by `npm ci` or the software harness. On another machine, create an isolated Python environment using the bundle's pinned `tools/requirements.txt`.

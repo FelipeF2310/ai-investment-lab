@@ -66,3 +66,10 @@ The production browser test server sets `REVIEW_LIVE_ENABLED=false`; the real un
 `case-boundary.spec.ts` checks all three approved provider payloads, distinct evidence digests, unknown IDs/versions, mutation isolation, cross-case binding rejection before calls, null work components and incompatible draft restore. Source/span IDs may repeat; packet identity may not be omitted.
 
 `cases.spec.ts` exercises supported-pilot scope/source/decision export, missing-evidence denominators and unknowns, case/back navigation with unsaved fields, separate saved histories/restores, delayed live output after A→B→A, and a waiting save invalidated by that same round trip. Exported live records must bind packet snapshot, review, request and run. Controlled live headings name demo criteria rather than declaring semantic support. Narrow screenshots and geometry checks include the unknown-status label. Native select type-ahead tests keyboard case navigation; macOS headless Chromium arrow-popup behavior is not claimed as verified. These checks supplement the preserved regression and live-boundary suites.
+
+
+## B09 preparation checks
+
+`web/tests/development-evaluation.spec.ts` verifies the controlled runner and versioned capture mechanics. The separate `npm run prepare:evaluation` command writes a bounded set of controlled captures through the existing execution/checking engine, with no network/provider calls. This command is not included in production app routes, does not score semantic quality and does not consume acceptance cases. It is separate from `npm run verify`, which checks software behavior.
+
+`preparation-boundary.spec.ts` verifies that the local document bundle is Git-ignored, has no tracked files, and that asset/evaluator/developer/result paths and neutral pack IDs cannot be requested through the Next.js application. The supplied Python document verifier is an independent local asset check, not a CI prerequisite: the non-public bundle is intentionally absent from fresh clones. Its actual hash/page/CSV and visual results are recorded in [B09 preparation](../tasks/B09_preparation.md).

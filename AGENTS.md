@@ -6,7 +6,7 @@ This is an independent Humana interview prototype using synthetic evidence. Prod
 
 Inspect the branch, revision and working tree; preserve work already present. Read the selected task, [current backlog](docs/05_build_backlog.md), and only the specifications and code needed for that task. Use [the development workflow](docs/12_agent_development.md) for delegation and handoff.
 
-The Next.js app already exists in `web/`. It serves three approved synthetic cases: quality-regression, supported-pilot and missing-evidence. Shared calculations, strict server validation, source inspection, economics, content-bound drafts and concurrent-save protection already work. Preserve them; do not scaffold again. The B04/B05 provider/UI lifecycle and one-correction path have deterministic tests; actual provider evidence remains outstanding in [the task](tasks/B04-B05_live_review.md). The current three-case slice is recorded in [B08](tasks/B08_three_case_demo.md). RAG and broad measured model/user evaluation remain outside it.
+The Next.js app already exists in `web/`. It serves three approved synthetic cases: quality-regression, supported-pilot and missing-evidence. Shared calculations, strict server validation, source inspection, economics, content-bound drafts and concurrent-save protection already work. Preserve them; do not scaffold again. The B04/B05 provider/UI lifecycle and one-correction path have deterministic tests; actual provider evidence remains outstanding in [the task](tasks/B04-B05_live_review.md). The verified three-case slice is recorded in [B08](tasks/B08_three_case_demo.md). Current work is [B09 preparation](tasks/B09_preparation.md), which does not complete evaluation or authorize model spending. RAG and broad measured model/user evaluation remain outside it.
 
 ## Delegate substantial implementation
 
@@ -53,6 +53,8 @@ Add meaningful checks for demonstrated defects or important invariants; confirm 
 `evaluation/expected.private.json` contains answer labels. It is never application input, model context, public fixture data, or a browser asset. Candidate acceptance cases should be withheld from prompt tuning by the person running evaluation. A coding assistant with file access is not a technical secrecy boundary; disclose reuse. If the repository is public, these files are public source material. Keep a future genuinely withheld assessment outside the public repository and do not describe published cases as a sealed benchmark.
 
 Use development cases while iterating. Keep changes auditable. Run meaningful domain and fixture checks after contract changes. Do not weaken expected outcomes to make failures disappear. Evaluate final useful outputs, false acceptance, premature abstention, all model costs, and human review time.
+
+The imported document bundle is local-only under Git-ignored `fixtures/document-corpus/`: this repository is public. Never force-add it or copy evaluator/developer files into public assets. The exact source-file allowlist in its `corpus/manifest.json` is separate from evaluator questions/answers and developer provenance; the manifest itself is metadata, not evidence. Preparing those assets does not implement retrieval or authorize corpus ingestion.
 
 ## Implementation organization
 

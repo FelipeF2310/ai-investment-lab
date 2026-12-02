@@ -12,6 +12,7 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "playwright test",
+    "prepare:evaluation": "playwright test --config evaluation/playwright.config.ts",
     "format": "prettier --write app components lib tests *.ts *.json"
   },
   "dependencies": {
