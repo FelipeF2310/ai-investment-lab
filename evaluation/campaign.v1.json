@@ -1,8 +1,8 @@
 {
   "campaign_id": "felipe-ail-2026-12-01",
   "authorized": true,
-  "authorization_basis": "Felipe explicitly authorized this cumulative campaign in the Codex session on December 1, 2026, superseding the supplied files' unapproved allowance statements.",
-  "model": "gpt-5.4-mini-2026-03-17",
+  "authorization_basis": "Felipe explicitly authorized this cumulative campaign in the Codex session on December 1, 2026, superseding the supplied files' unapproved allowance statements. Updated task authorizes Sol medium/default under the same cumulative allowance; no ledger existed at migration.",
+  "model": "gpt-6.2-sol",
   "service_tier": "default",
   "max_calls": 200,
   "budget_microusd": 10000000,
@@ -11,27 +11,63 @@
   "max_calls_per_review": 2,
   "timeout_ms": 30000,
   "pricing": {
-    "version": "openai-standard-gpt-5.4-mini-2026-12-02",
-    "input_usd_per_million": 0.75,
-    "output_usd_per_million": 4.5,
+    "version": "openai-standard-gpt-6.2-sol-2026-12-02",
+    "input_usd_per_million": 2,
+    "output_usd_per_million": 10,
     "verified_at": "2026-12-02",
-    "source_url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
     "basis": "Standard global endpoint, default service tier, no tools, cache discount ignored; estimates are not invoice-confirmed charges."
   },
   "token_accounting": {
-    "method": "utf8_bytes_plus_envelope",
-    "overhead_tokens": 1024,
-    "verified": false,
-    "reason": "Serialized UTF-8 bytes plus an envelope margin is a candidate bound, not a verified bound on provider-added schema/message framing. Fail closed until verified; do not turn this flag on merely because credentials exist.",
-    "source_url": "https://developers.openai.com/api/docs/guides/token-counting"
+    "method": "provider_input_tokens",
+    "verified": true,
+    "source_url": "https://developers.openai.com/api/reference/resources/responses/subresources/input_tokens/methods/count",
+    "reason": "Every generation requires a fresh persisted exact count of its immutable payload projection; actual usage mismatch stops the campaign."
   },
   "run_groups": [
-    { "id": "demo-integration", "reviews": 3, "max_calls": 6 },
-    { "id": "structured-development", "reviews": 16, "max_calls": 32 },
-    { "id": "document-development", "reviews": 24, "max_calls": 48 },
-    { "id": "targeted-reruns", "reviews": 6, "max_calls": 12 },
-    { "id": "structured-assessment", "reviews": 36, "max_calls": 72 },
-    { "id": "document-assessment", "reviews": 12, "max_calls": 24 },
-    { "id": "rehearsal", "reviews": 3, "max_calls": 6 }
-  ]
+    {
+      "id": "demo-integration",
+      "reviews": 3,
+      "max_calls": 6
+    },
+    {
+      "id": "structured-development",
+      "reviews": 16,
+      "max_calls": 32
+    },
+    {
+      "id": "document-development",
+      "reviews": 24,
+      "max_calls": 48
+    },
+    {
+      "id": "targeted-reruns",
+      "reviews": 6,
+      "max_calls": 12
+    },
+    {
+      "id": "structured-assessment",
+      "reviews": 36,
+      "max_calls": 72
+    },
+    {
+      "id": "document-assessment",
+      "reviews": 12,
+      "max_calls": 24
+    },
+    {
+      "id": "rehearsal",
+      "reviews": 3,
+      "max_calls": 6
+    }
+  ],
+  "reasoning_effort": "medium",
+  "returned_model_policy": {
+    "allowed": [
+      "gpt-6.2-sol"
+    ],
+    "unfamiliar": "preserve_observation_and_stop"
+  },
+  "request_accounting": "count_and_generation_share_max_calls",
+  "run_group_note": "Planning maxima are generation requests only. Count requests and readiness probes consume the same cumulative 200-request ceiling; not all groups necessarily fit."
 }

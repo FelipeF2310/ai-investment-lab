@@ -1,5 +1,7 @@
 # B09: genuine capture and extracted document evidence
 
+Continuation: the completed PR #5 implementation is preserved. Current Sol/counting/CLI work is tracked in [B09_sol_cli_continuation.md](B09_sol_cli_continuation.md); the mini/byte-bound observations below are historical.
+
 Status: software implemented and extraction verified; genuine smoke/development acceptance blocked. B09 actual evaluation remains OPEN.
 
 Base: clean `48bbd289320c42711654010cac25c099830e2bf3`, branch `codex/b09-live-capture-extraction`, stacked on draft PR #4. Preserve all four parent PRs; no merge, deployment or local document publication.

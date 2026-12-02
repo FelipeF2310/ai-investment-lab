@@ -17,7 +17,7 @@ export type LiveConfig = {
   timeoutMs: number;
   maxOutputTokens: number;
   serviceTier?: "default";
-  reasoningEffort?: "none";
+  reasoningEffort?: "none" | "medium";
 };
 
 export function loadLiveConfig(

@@ -90,7 +90,7 @@ The [design reference](DESIGN.md) links semantic tokens and reusable controls to
 
 ## Optional live review
 
-Authored mode remains the default and needs no credentials. For a separately authorized live run, copy `.env.example` to **`web/.env.local`** (ignored), set `REVIEW_LIVE_ENABLED=true`, an explicit `REVIEW_MODEL_ID` supporting structured outputs, and `REVIEW_MODEL_API_KEY`, then restart Next.js. Choose Live review and explicitly request a review. Missing configuration produces a visible error; it never substitutes an authored answer.
+Authored mode remains the default and needs no credentials. For the currently authorized campaign, keep `REVIEW_LIVE_ENABLED=false` and configure only the ignored **root `.env.local`** as described below. The explicit campaign command owns cumulative accounting. Interactive browser live execution is implemented for a separately scoped future integration; do not enable it to bypass this campaign's ledger.
 
 The single adapter uses the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with structured output and `store: false`. Each request allows at most two calls (one initial and one targeted correction), a shared 30-second server deadline and 4,000 output tokens per call, with no automatic network retries. These limits are not a dollar budget; cancellation/timeout may still incur provider charges. The current authorized campaign must use the offline ledger command below; leave browser live execution disabled so requests cannot bypass its cumulative accounting. No provider evidence is claimed without a retained actual run.
 
@@ -123,7 +123,7 @@ The dependency-free modules in `core/` return explicit available, partial, unava
 
 ## Next build and extension points
 
-B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 now adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses, not real model evidence. The [B04/B05 task brief](tasks/B04-B05_live_review.md) records software verification and the outstanding authorized live smoke run. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The current slice implements genuine capture and native document extraction. Retrieval integration and fair document comparison follow; deployment remains outside the assignment. The pinned-model campaign has explicit cumulative $10/200-call authorization, with accounting/credential/smoke gates.
+B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 now adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses, not real model evidence. The [B04/B05 task brief](tasks/B04-B05_live_review.md) records software verification and the outstanding authorized live smoke run. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The current slice adds Sol exact counting and bounded CLI continuation to the implemented genuine capture and native document extraction. Retrieval integration and fair document comparison follow; deployment remains outside the assignment. The selected-model campaign has explicit cumulative $10/200-call authorization, with accounting/credential/smoke gates.
 
 ## Develop with agents
 
@@ -138,7 +138,7 @@ This foundation was created with **AI-assisted research, documentation, and impl
 
 ## B09 preparation: local assets and controlled mechanics
 
-Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). Continue with [genuine capture and extraction](tasks/B09_live_capture_extraction.md). B09 remains **not evaluated**; B04/B05 actual-provider acceptance stays open until a real smoke and cited-claim inspection. The separate cumulative campaign is now explicitly authorized.
+Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). Continue with [Sol execution and CLI continuation](tasks/B09_sol_cli_continuation.md). B09 remains **not evaluated**; B04/B05 actual-provider acceptance stays open until a real smoke and cited-claim inspection. The separate cumulative campaign is now explicitly authorized.
 
 With the existing locked web dependencies installed, run from the repository root:
 
@@ -174,7 +174,9 @@ npm run evaluate:live -- smoke
 npm run evaluate:live -- development
 ```
 
-`evaluation/campaign.v1.json` records Felipe's cumulative $10/200-call authorization and pinned model. It currently fails closed because the proposed local token bound is not verified for provider framing. Configuring a key does not bypass this condition. The [live execution instructions](evaluation/preparation/live-execution.md) describe the durable campaign directory, inspection gate and recovery limitations. Never delete the ledger, reset the allowance, retry an uncertain dispatch or use browser requests to bypass it. No key is written into plans, captures or logs. Reservations/usage estimates are not provider invoice guarantees.
+`evaluation/campaign.v1.json` records the existing cumulative $10/200-total-request allowance for `gpt-6.2-sol`, medium reasoning/default tier. Every generation requires a freshly persisted exact input count; counting requests consume the same request ceiling. `preflight` stays offline. `npm run evaluate:live -- status` writes an offline diagnostic, while the optional `readiness-count` command explicitly transmits the synthetic input and records one count request without generating. The [live instructions](evaluation/preparation/live-execution.md) describe cost reservations, citation inspection and recovery. Never delete the ledger, retry uncertain dispatches or reset allowance. Credentials remain local; estimates are not invoices.
+
+The [CLI workflow](docs/12_agent_development.md#bounded-cli-milestone) prepares project-scoped Stop/Interrupt hooks and session-bound completion JSON/Markdown under `.artifacts/milestones/sol-cli-continuation/`. Use `npm run milestone -- status --session "$CODEX_THREAD_ID"` after initialization. Native activation requires the user's `/hooks` trust and an observed supervised CLI exercise. Controlled tests do not establish activation. The separate GPT-6 Pro cross-session connection remains unconfigured.
 
 Actual extraction uses the separately supplied local bundle and pinned native PDF parser:
 

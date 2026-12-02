@@ -5,8 +5,8 @@ import { resolve } from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const command = process.argv[2] ?? "preflight";
-if (process.argv.length > 3 || !["preflight", "smoke", "development"].includes(command)) {
-  console.error("Usage: npm run evaluate:live -- preflight|smoke|development");
+if (process.argv.length > 3 || !["preflight", "status", "readiness-count", "smoke", "development"].includes(command)) {
+  console.error("Usage: npm run evaluate:live -- preflight|status|readiness-count|smoke|development");
   process.exit(2);
 }
 // Local-only configuration; never print or serialize environment values.

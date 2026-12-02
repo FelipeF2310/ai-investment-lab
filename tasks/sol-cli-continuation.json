@@ -1,0 +1,70 @@
+{
+  "milestone_id": "sol-cli-continuation",
+  "task_path": "tasks/B09_sol_cli_continuation.md",
+  "max_continuations": 6,
+  "max_repairs_per_stage": 2,
+  "campaign_path": "evaluation/campaign.v1.json",
+  "stages": [
+    {
+      "id": "software",
+      "label": "Implement and integrate Sol counting and bounded CLI continuation",
+      "kind": "software",
+      "dependencies": []
+    },
+    {
+      "id": "verification",
+      "label": "Verify the actual integrated candidate",
+      "kind": "verification",
+      "dependencies": [
+        "software"
+      ]
+    },
+    {
+      "id": "smoke",
+      "label": "Execute and inspect the authorized Sol smoke when credentials and gates are ready",
+      "kind": "provider",
+      "dependencies": [
+        "verification"
+      ]
+    },
+    {
+      "id": "development",
+      "label": "Execute eligible development cases after supported smoke inspection",
+      "kind": "provider",
+      "dependencies": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "delivery",
+      "label": "Deliver source, draft PR and truthful completion package",
+      "kind": "delivery",
+      "dependencies": [
+        "verification"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "name": "provider_readiness",
+      "assignment": "Immutable count projection, safe diagnostics and transport tests"
+    },
+    {
+      "name": "cli_handoff",
+      "assignment": "Bounded milestone state, hook adapter, completion package and state tests"
+    },
+    {
+      "name": "lead",
+      "assignment": "Campaign migration, execution integration, hooks, verification, dispatch and delivery"
+    }
+  ],
+  "cross_session_connection": "unconfigured",
+  "provider_diagnostic_path": ".artifacts/cli-handoff/provider-diagnostic.json",
+  "pull_requests": [
+    "https://github.com/FelipeF2310/ai-investment-lab/pull/5"
+  ],
+  "cli_activation": {
+    "status": "pending_trust",
+    "evidence_path": ".artifacts/cli-handoff/native-activation.json"
+  }
+}

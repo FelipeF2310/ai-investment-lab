@@ -23,11 +23,11 @@
     "semantic_scoring": "not_performed"
   },
   "provider_smoke": {
-    "status": "authorized_pending_credentials_and_verified_accounting",
+    "status": "authorized_pending_local_credentials_and_inspected_execution",
     "execution_enabled": false,
     "packet_id": "quality-regression",
-    "proposed_model": "gpt-5.4-mini-2026-03-17",
-    "configuration_basis": "B08 preparation; recheck model access and pricing before authorized execution",
+    "proposed_model": "gpt-6.2-sol",
+    "configuration_basis": "Current campaign.v1.json: medium reasoning/default tier; same cumulative allowance; exact input counts required",
     "intended_runs": 1,
     "max_calls": 2,
     "max_output_tokens_per_call": 4000,
@@ -36,7 +36,9 @@
     "actual_usage": null,
     "actual_cost_usd": null,
     "claim_inspection": "not_performed",
-    "authorization_scope": "Cumulative campaign, not a separate smoke allowance; evaluation/campaign.v1.json"
+    "authorization_scope": "Cumulative campaign, not a separate smoke allowance; evaluation/campaign.v1.json",
+    "max_count_requests": 2,
+    "max_total_requests": 4
   },
   "exclusions": [
     "acceptance cases",

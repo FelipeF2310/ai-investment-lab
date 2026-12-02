@@ -30,7 +30,7 @@ The scope syntax in the table lists alternatives; use one value, for example `np
 
 Use a task file for a multi-session change, coordination or a consequential boundary. A typo or small local correction can carry the same essentials in the prompt and completion message. There is no need to create a planning file for every edit.
 
-The current slice is [B09 genuine capture and extraction](../tasks/B09_live_capture_extraction.md), following completed preparation. The lead owns shared contracts, execution integration and the session-authorized campaign; the live-capture and extraction workers own disjoint paths. Explicit $10/200-call authorization is recorded in `evaluation/campaign.v1.json`. Missing credentials or unverified accounting keep dispatch disabled without blocking independent extraction. B09 actual evaluation remains open.
+The current slice is [Sol execution and bounded CLI continuation](../tasks/B09_sol_cli_continuation.md). Capture/extraction remains preserved. Provider-readiness and CLI-continuation workers own disjoint paths; the lead integrates accounting/contracts, verifies and owns dispatch. The existing $10/200-total-request authorization includes free counting and generation. Exact counts replace the old unverified byte bound. Missing credentials block live execution; B09 actual evaluation remains open.
 
 ## Delegate by work product
 
@@ -90,3 +90,27 @@ These are project choices informed by the research, not a claim that a course ma
 | [Large Language Models Cannot Self-Correct Reasoning Yet](https://arxiv.org/abs/2310.01798) | Use external observations and checks instead of treating repeated self-critique as proof |
 
 The papers study particular systems and tasks; they do not validate this prototype or establish its business value. [Product evaluation](04_evaluation_plan.md) remains a separate empirical task.
+
+## Bounded CLI milestone
+
+`tasks/sol-cli-continuation.json` is the approved sequence: software → current full verification → inspected smoke → eligible development; independent delivery depends on verification and can finish while credentials are missing. Runtime state is ignored and bound to repository/worktree/branch, lead session and config checksum. Source edits invalidate completion evidence. Do not change the approved config after initialization without explicit reconciliation; never delete state to reset bounds.
+
+In the owning Codex CLI session (use its actual session ID, not a made-up role):
+
+```sh
+npm run milestone -- init --session "$CODEX_THREAD_ID"
+npm run milestone -- status --session "$CODEX_THREAD_ID"
+npm run evaluate:live -- status
+npm run milestone -- record software completed --session "$CODEX_THREAD_ID" --evidence .artifacts/cli-handoff/software.json
+npm run milestone -- record verification completed --session "$CODEX_THREAD_ID" --evidence .artifacts/verification/RUN/summary.json
+npm run milestone -- complete --session "$CODEX_THREAD_ID"
+# Only following explicit user cancellation/resumption:
+npm run milestone -- cancel --session "$CODEX_THREAD_ID"
+npm run milestone -- resume --session "$CODEX_THREAD_ID"
+```
+
+Replace evidence paths with actual artifacts. Provider completion additionally requires a current diagnostic and actual bound capture/inspection; a passed software check cannot promote it. Delivery evidence should identify pushed revision and draft PR. `complete` emits JSON/Markdown even when acceptance is open. Native Stop also emits a completion package when work is complete, blocked or bounded out. The hook only requests eligible approved work (six transitions maximum; two repairs per failing stage). Duplicate turn events do not advance twice. Interrupt persists a stop across process/session resume; explicit user-directed resume does not reset counters.
+
+Installed capability observed for this task: Codex CLI 0.172.0, hooks feature stable/enabled. The exact project `.codex/hooks.json` is prepared; open `/hooks` in the repo's CLI and review/trust Stop and Interrupt before activation. This is the [host's documented trust requirement](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks), not a new spending permission. No global configuration or trust bypass is used. Native activation requires a separately retained supervised-host exercise showing continuation and blocked/interrupted stop. Unit tests are controlled mechanics only. GPT-6 Pro cross-session connection remains **unconfigured**; the local completion contract does not wake another conversation.
+
+This adds three dependency-free Node scripts to address unfinished approved work and misleading completion reports. It reuses verification/source identities and the existing ledger; risks are stale ownership/state and host-version differences, covered by state tests and explicit activation evidence. No daemon, planner service or agent hierarchy is introduced.
