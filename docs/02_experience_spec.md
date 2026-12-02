@@ -2,13 +2,13 @@
 
 Status: proposed interface for an interview prototype. All examples are synthetic. This is a product-specific composition of established interaction patterns, not a universal industry process or Humana design standard.
 
-**Phase A design comparison:** [B11A](../tasks/B11A_design_directions.md) adds two authored preview routes alongside the baseline. Decision brief prioritizes interpretation and continuation; Evidence workspace prioritizes comparison with an inline source pane. All three cases and existing state protections remain. The direction is pending Felipe's feedback; assumptions and decision recording still use the inherited screens. The nonmodal pane permits continued comparison, moves focus to selected source content, and supports Escape/Close with trigger return. It does not trap focus like the baseline modal. This experiment does not yet change the selected end-to-end experience below.
+**Current connected design:** [B11A](../tasks/B11A_design_directions.md) implements the superseding reset handoff. Felipe rejected the Phase A direction and requested product orientation before numerical analysis. The default app opens Overview and connects Evidence → Value scenario → Decision brief across all three cases. Historical alternatives remain available but are not the selected design. The integrated version awaits actual human review.
 
 ## 1. The task and its completion
 
 An AI product manager is preparing a decision with an operations owner. They must assess a proposed change to an administrative member-service case-summary workflow. Success means they can state a justified next action, identify the evidence and assumptions behind it, and record what would change that action.
 
-The primary object is a **decision review**, not a model, chat thread, or portfolio metric. The interface opens the pending decision. It shows the most consequential finding first, then the source and comparison needed to assess it.
+The primary object is a **decision review**, not a model, chat thread, or portfolio metric. The interface opens an Overview explaining the product purpose, audience, workflow, pending request, plain-language assessment and next action. Numerical evidence is one explicit navigation action away; experienced reviewers may go straight to any working view.
 
 The application should make three activities easy:
 
@@ -16,7 +16,7 @@ The application should make three activities easy:
 2. **Test assumptions:** see how stated economic assumptions affect the case, without presenting modeled capacity as realized cash.
 3. **Record decision:** choose an action, explain the rationale, and assign the next review.
 
-These are three stages of one review. The user can return to any stage without losing a draft. Each stage has one prominent next action. Sources open beside the review in a modal drawer, retaining context and returning focus when dismissed.
+Overview introduces these three working stages of one review. Their visible labels are Evidence, Value scenario and Decision brief. The user can return to any stage without losing a draft. Each stage has one prominent next action. Sources open beside the review in a modal drawer, retaining context and returning focus when dismissed.
 
 ## 2. Evidence behind the interaction choices
 
@@ -43,7 +43,7 @@ These sources inform interaction principles. They do not prescribe this workflow
 
 ### Shared review header
 
-Show the product name, explicit **Scripted example · synthetic data** status, a labeled example selector, and the pending decision. Put the review owner, proposed scope, and packet version directly below. The demo selector changes examples; it is not a production portfolio navigation model.
+Show the product name, explicit **Authored example · synthetic data** status, a labeled example selector, and persistent four-view navigation. Overview explains what the product helps a PM, operations and finance decide. It states **Decision requested** and **Current assessment** separately, with a clear action into the evidence. Working views retain the requested scope and assessment; **Your decision** belongs to the human brief. Keep detailed provenance inspectable rather than dominating arrival. The demo selector changes examples; it is not a production portfolio navigation model.
 
 ### Stage 1: Review evidence
 
@@ -88,22 +88,22 @@ The quality table is an illustrative observation, not a powered significance or 
 
 ## 5. Proposed visual system
 
-The style is intentionally restrained: warm neutral canvas, dark text, thin borders, one dark teal primary action, amber for unresolved issues, red for a substantive contradiction, and green for supported conditions. Status always includes a word or sentence, not color alone.
+The connected style adapts the selected Ramp reference: white/neutral surfaces, dark text and focus, thin borders, restrained lime primary actions, amber for unresolved issues, red for substantive contradictions, and scoped green support. Status always includes a word or sentence, not color alone.
 
 | Element | Proposed value or rule |
 | --- | --- |
-| Body font | System sans-serif stack; no remote font dependency |
-| Body text | 15–16px, line height approximately 1.5 |
-| Main heading | 30–34px, compact and descriptive |
+| Body font | Inter first with local system sans-serif fallback; no remote font dependency |
+| Body text | 16px, line height approximately 1.5 |
+| Main heading | Responsive, balanced, descriptive; larger purpose statement only on Overview |
 | Long text | Approximately 65–75 characters per line |
-| Layout | Maximum page width around 1280px; main evidence column and narrower summary column |
+| Layout | Persistent working navigation; paired comparisons and scenario/brief columns, stacked on narrow screens |
 | Spacing | Consistent 4/8px-based scale; 24–32px between content groups |
 | Table | Legible row spacing, aligned numbers, explicit units, short column labels |
 | Primary action | One filled action at the end of the current stage |
 | Secondary actions | Outlined or text buttons; source actions use clear labels |
 | Decoration | No gradient hero, stock image, animated counters, or nonfunctional charts |
 
-The concise visual implementation reference is [DESIGN.md](../DESIGN.md); semantic values live in `web/app/tokens.css`. The tokens and reusable status/source/error components express this specification without importing a second design system. Task-critical labels and table details use at least 14px; body text remains 16px. The wireframe establishes hierarchy and interaction, not final brand approval.
+The concise visual implementation reference is [DESIGN.md](../DESIGN.md); connected semantic values live in `web/app/journey.css`; historical routes retain `web/app/tokens.css`. The tokens and reusable status/source/error components express this specification without importing a second design system. Task-critical labels and table details use at least 14px; body text remains 16px. The wireframe establishes hierarchy and interaction, not final brand approval.
 
 ## 6. State and content requirements
 
@@ -172,3 +172,14 @@ Mode switches, cancellation, retry and new results preserve human decision/scena
 Case navigation preserves each case's unsaved form in memory and names that limit; saving remains explicit. Browser Back/Forward selects the appropriate retained case. No automatic provider call occurs when selecting a case. Leaving a case cancels its pending live review; a late result must not become current even after returning. Saved records/history and restores remain packet-bound. Reloading requires explicit restore of the saved draft, with current-input validation and re-save before export.
 
 Headlines, warning tones, table emphasis, policy explanations and scenario cautions follow actual current checks. The supported case permits a scoped supervised pilot decision, without implying general rollout, production readiness or causal benefit. Missing evidence shows 940 successful / 960 observed, 960 / 1,000 eligible (96% coverage), and 40 unresolved outcomes. Missing routine review/correction and complex correction minutes remain named unknowns; no total productivity benefit is fabricated. Observed quality can look favorable while outcome coverage remains insufficient. Authored recommendations stay labeled, and accepted live results retain their separate provenance and limits.
+
+
+## Connected application integration — December 2, 2026
+
+Default `/` is the new four-view journey; all three approved cases use the existing state engine. `/review` preserves the earlier evidence-first interface/provider lifecycle, while `/design/*` retains Phase A for comparison. New root-route browser tests supplement the retained state/concurrency/server suite. Design preview and harness set `REVIEW_LIVE_ENABLED=false`; the connected presentation exposes authored cases only.
+
+The readable Decision brief carries scope, human action/rationale/condition/owner/date, canonical evidence, next evidence and current qualified scenario. The human fields update its text as typed; no model request or assessment adoption is triggered. **Use authored recommendation** is explicit. If any human field exists, a second explicit replacement confirmation is required. Action, rationale and condition are replaced together; existing owner/date are kept. Undo adoption restores the previous draft, and later human edits dismiss that undo to avoid overwriting newer work.
+
+The helper explains that edits remain in this tab, **Save local draft** validates and stores in this browser, and **Export JSON record** downloads the prepared content-bound record with evidence, assumptions and retained history. Changes require re-save. A storage failure preserves the prepared export while reporting that persistence failed. Restoration remains explicit and version-bound. The readable brief is an on-screen preview, not a separate unbound Markdown download or operational approval.
+
+Returning to Overview and switching working views never remounts the per-case state. Case switching preserves its form/scenario and cancels pending live work in the retained live interface. Existing revision/epoch/input-binding guards remain authoritative. No new arithmetic, provider behavior, evidence mutation or draft schema is introduced.

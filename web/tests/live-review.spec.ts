@@ -193,7 +193,7 @@ test("live failure and retry preserve human work, expose run history and export 
     } else
       await fulfill(route, controlled(request, `controlled-ready-${calls}`));
   });
-  await page.goto("/");
+  await page.goto("/review");
   await stage(page, "Test assumptions");
   await page.getByRole("button", { name: "Use 25% realization" }).click();
   await fillDecision(page);
@@ -314,7 +314,7 @@ test("out-of-order responses cannot replace a newer run even when transport igno
     }
     await fulfill(route, controlled(request, "controlled-newest"));
   });
-  await page.goto("/");
+  await page.goto("/review");
   await liveMode(page);
   await page
     .getByRole("button", { name: "Request live review", exact: true })
@@ -357,7 +357,7 @@ test("wrong response binding is rejected and switching mode invalidates a waitin
     };
     await fulfill(route, response);
   });
-  await page.goto("/");
+  await page.goto("/review");
   await fillDecision(page);
   await page.evaluate(async (key) => {
     await new Promise<void>((ready) => {
@@ -415,7 +415,7 @@ test("the client deadline terminates a hung response and mode switch ignores its
   await page.route("**/api/review", (route) => {
     pending = route;
   });
-  await page.goto("/");
+  await page.goto("/review");
   await page.clock.install();
   await fillDecision(page);
   await liveMode(page);
@@ -444,7 +444,7 @@ test("the client deadline terminates a hung response and mode switch ignores its
 test("disabled live configuration yields an explicit real endpoint failure without an example fallback", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await liveMode(page);
   const response = page.waitForResponse((response) =>
     response.url().endsWith("/api/review"),
@@ -480,7 +480,7 @@ test("unresolved live findings never receive a success treatment", async ({
       .digest("hex");
     await fulfill(route, result);
   });
-  await page.goto("/");
+  await page.goto("/review");
   await liveMode(page);
   await page
     .getByRole("button", { name: "Request live review", exact: true })
@@ -542,7 +542,7 @@ test("unresolved corrected output remains inspectable but cannot become a human 
     });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/review");
   await fillDecision(page);
   await liveMode(page);
   await page

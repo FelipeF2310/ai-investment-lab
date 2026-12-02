@@ -11,6 +11,7 @@ export default async function Page({
   if (!workspace) notFound();
   return (
     <CaseNavigator
+      connected
       workspaces={loadReviewCases()}
       initialPacketId={workspace.packet.packet_id}
     />

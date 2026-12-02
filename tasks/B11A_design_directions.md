@@ -1,6 +1,8 @@
-# B11A: two working design directions
+# B11A: connected design implementation
 
-Status: Phase A ready for design feedback. Human feedback pending. Phase B and B09 resume require Felipe's design feedback.
+Status: connected application implementation in progress. Felipe rejected the overall Phase A direction; the reset concept was a good first step but needed first-time orientation. The current handoff supersedes both the two-alternative task and numerical-analysis-first opening. Human review of this integrated version remains pending.
+
+The Phase A record below is retained as historical evidence, including its then-pending feedback and inherited-screen limitations; it is not the current implementation instruction.
 
 Base: `1c998f0074d2ac7e2586c30a72dc7b44e566cc6c`, draft PR #6. Isolated branch `codex/b11a-design-directions`, worktree `/Users/felipefurtado/Projects/ai-investment-lab-design`. Original checkout and its uncommitted `web/next-env.d.ts` are preserved. Baseline is also retained at a detached checkout on port 3211. Design preview uses port 3210; verification owns 3105.
 
@@ -81,3 +83,22 @@ Pinned baseline checkout `/Users/felipefurtado/Projects/ai-investment-lab-design
 - Public-safe local review ZIP contains only screenshots, a concise index/walkthrough and source/capture provenance. Runtime logs, campaign output, private assets, evaluator labels and credentials are excluded. Exact deliverable path is reported in the delivery message.
 
 No dependency/lockfile, shared domain/server contract, model prompt, campaign or policy was changed. Generated Next development instructions and temporary preview-test output were retained under ignored artifacts rather than added as project instructions. Native Sol hooks were not reconfigured or initialized here.
+
+
+## Superseding connected application — December 2, 2026
+
+Current source: `AI_Investment_Lab_Design_Direction_Codex_Handoff (2).md` (SHA256 `5c293b910f392dd4ab24e31723fad613b06ebe30a1e5af81cae700823b7b4c20`) and complete `AI_Investment_Lab_Design_Reset_Concept.html` (`c0de65e1e1f1042f8cc939c042b002dde5314c219180f8c5d8a312c08226d5db`), both in Downloads. Preserve the actual clean design candidate `9740ca4daa492db0140cbc8117b341c2730ec44f`, rather than resetting to an earlier anchor. New isolated worktree `/Users/felipefurtado/Projects/ai-investment-lab-connected`, branch `codex/connected-design`. PR #7 and its six draft parents stay unmerged. Original dirty next-env file and previews 3210/3211 remain untouched; new preview owns 3212 and serialized verification owns 3105.
+
+One integration owner, two concurrent bounded workers, no nested delegation:
+
+| Actual agent | Exclusive implementation ownership |
+| --- | --- |
+| `connected_presentation` | `web/components/journey/presentation.tsx`, `web/app/journey.css` |
+| `connected_verification` | `web/tests/journey.spec.ts`, ignored coverage evidence |
+| Lead | Workspace state integration, navigation/default and retained review route, shared contracts, existing suite routing, instructions/spec/task, dependency preparation, Git, builds/ports and final verification |
+
+Read-only integrated/rendered review reuses a helper slot after implementation. Shared records, canonical data, calculations, server/provider, campaign and locks are not replaced. The default application becomes the connected journey; `/review` retains the original evidence-first interface and provider lifecycle for regression coverage. `/design/*` preserves Phase A alternatives. New root-route tests exercise the integrated presentation/state boundary as well as the retained suite's deeper persistence/concurrency/live fault cases. This partition is explicit; a legacy pass alone is not connected-design acceptance.
+
+Applied the handoff's community guidance by reading the actual complete sources, without installing either skill or a framework: [Ramp v1.0.0](https://github.com/goharabbas321/zeoel-framework/blob/main/all-skills/design-skills/skills/ramp/SKILL.md), matching Git blob `2d7040523cdfe80078e4ae863a131fb718856f04`, and [UI Polish / make-interfaces-feel-better](https://github.com/affaan-m/ECC/blob/main/skills/make-interfaces-feel-better/SKILL.md), matching `e589f3f30312ac4e522dfbdd3e592862f69fd008`. Neither is installed locally; exact fetched copies are ignored under `.artifacts/design/connected/guidance/`. Use neutral surfaces, dark readable text/focus, restrained lime, 4px spacing and responsive comparisons. Reject the source's low-contrast text, rigid 1920px base and default motion. Frontend Development Patterns is excluded; no extra skill activation is claimed.
+
+Acceptance: first-view purpose/request/assessment, all three scoped cases, exact source inspection, edited/unknown/invalid scenarios, a readable brief updating from human inputs, explicit protected adoption, preserved per-case drafts/navigation, bound JSON export/history and changed-input protections. Inspect desktop/narrow actual renders and independent findings. Keep functional checks, agent rendered review and actual human feedback separate. Live stays disabled; no counting/generation requests, B09 replay, retrieval, merge or deployment.

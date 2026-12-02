@@ -4,7 +4,7 @@ This is an independent Humana interview prototype using synthetic evidence. Prod
 
 ## Start with the actual state
 
-Design is now the active milestone: [B11A Phase A](tasks/B11A_design_directions.md). Stop at design feedback before Phase B or B09/retrieval resume. This slice makes zero application-provider requests; keep `REVIEW_LIVE_ENABLED=false`. Preserve the completed Sol checkpoint, canonical campaign and original checkout. Do not initialize or repurpose Sol-specific milestone state in design worktrees.
+Design is the active milestone: [B11A connected application](tasks/B11A_design_directions.md). The current handoff and user request supersede the rejected Phase A directions. Complete Overview → Evidence → Value scenario → Decision brief across all three public cases, then await design review before B09/retrieval resume. This slice makes zero application-provider requests; keep `REVIEW_LIVE_ENABLED=false`. Preserve the completed Sol checkpoint, canonical campaign and original checkout. Do not initialize or repurpose Sol-specific milestone state in design worktrees.
 
 Inspect the branch, revision and working tree; preserve work already present. Read the selected task, [current backlog](docs/05_build_backlog.md), and only the specifications and code needed for that task. Use [the development workflow](docs/12_agent_development.md) for delegation and handoff.
 
@@ -40,7 +40,7 @@ Add meaningful checks for demonstrated defects or important invariants; confirm 
 
 ## Preserve the defined behavior
 
-- One AI PM, one administrative workflow, one decision review. Three stages: Review evidence → Test assumptions → Record decision.
+- One AI PM, one administrative workflow, one decision review. Overview introduces the pending decision, followed by Evidence → Value scenario → Decision brief. Working views preserve the existing three-stage state engine.
 - Use the shared core functions for arithmetic, missingness, reference validation and fixed demonstration gates. Do not duplicate the calculations in display components.
 - Keep synthetic evidence, authored example mode, and real model mode explicit. Do not silently replace a failed live review with an example.
 - Live review must inspect supplied source content. Do not select answers by packet IDs, filenames, expected labels, or private evaluation manifests.
