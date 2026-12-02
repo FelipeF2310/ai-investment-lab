@@ -76,7 +76,7 @@ For the guided build sequence, start with [START_HERE.md](START_HERE.md).
 
 ## Current capabilities
 
-Phase A design alternatives are available at `/design/decision-brief` and `/design/evidence-workspace`; `/` retains the baseline. Use the Example case selector in either direction. These are authored synthetic previews with inherited assumptions/decision screens; human design feedback is pending. [B11A](tasks/B11A_design_directions.md) records the isolated preview commands, comparison and paused B09 resume point.
+The application at `/` now connects **Overview → Evidence → Value scenario → Decision brief** across all three public authored cases. The readable brief updates from your fields; save and JSON export retain the existing content binding and history. `/review` retains the earlier working interface and `/design/decision-brief` and `/design/evidence-workspace` retain the historical Phase A alternatives. Current integrated design feedback is pending. [B11A](tasks/B11A_design_directions.md) records the isolated preview commands, comparison and paused B09 resume point.
 
 - Three canonical evidence packets and authored reviews with exact source-span references.
 - Packet and review schemas, cross-record validation, and explicit missing-data states.
@@ -190,3 +190,16 @@ CORPUS_PYTHON=.artifacts/corpus-venv/bin/python npm test
 ```
 
 The workstation's existing `.artifacts/b09-assets/venv/bin/python` may be reused. The extractor writes a new ignored directory under `fixtures/document-corpus/extracted/`: `index.json` contains actual page/row passages and typed facts; `reconciliation.json` is offline developer evidence, never retrieval/model input. Empty numeric work cells remain unknown. Failed/textless PDF extraction is explicit; OCR, query-time retrieval and document-mode generation are not implemented by this command. CI tests generate small synthetic parser fixtures and do not publish or require the local bundle.
+
+
+For the isolated connected-design review:
+
+```sh
+cd /Users/felipefurtado/Projects/ai-investment-lab-connected
+npm ci --prefix web
+npm run build --prefix web
+REVIEW_LIVE_ENABLED=false npm run start --prefix web -- --port 3212
+# Stop the foreground preview with Ctrl-C.
+```
+
+Open `http://127.0.0.1:3212/`. The case selector preserves each case’s in-tab work; save before closing. These commands make no application-provider requests. Do not run a build concurrently with a preview using the same worktree. B09 remains paused at the exact bookmark in its task until the design is completed and reviewed.

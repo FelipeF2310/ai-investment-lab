@@ -1,54 +1,50 @@
 ---
 version: alpha
 name: AI Investment Lab
-description: A restrained evidence-review workspace for an AI product manager.
+description: A connected review from proposal to a human decision.
 ---
 
 ## Overview
 
-A decision review, not an AI dashboard. Preserve the existing three-stage journey and its behavior in `@docs/02_experience_spec.md`. This file is a concise implementation reference for visual consistency; it does not replace that specification.
+Follow the meaning and sequence in `@docs/02_experience_spec.md`: Overview → Evidence → Value scenario → Decision brief. First explain the product, workflow and request; numerical analysis is directly accessible. Distinguish Decision requested, Current assessment and Your decision. All three cases use canonical evidence and shared calculations.
 
 ## Colors
 
-Use the semantic CSS variables in `@web/app/tokens.css` as the value source. Canvas/surface separate working areas; text/muted distinguish hierarchy; action/focus identify controls; danger/warning/success describe specific conditions with visible words. Teal is the primary action color. No generalized “trusted” or “verified” badge.
+`@web/app/journey.css` scopes the connected application’s semantic tokens: white/neutral surfaces, dark readable text, restrained lime `#EBF123` primary actions, dark visible focus and specific status colors with words. Avoid generalized trust badges. Historical routes retain `@web/app/tokens.css` / `@web/app/design.css` for comparison.
 
 ## Typography
 
-System sans-serif, 16px body, at least 14px for task-critical labels, counts and source controls. Reserve smaller text for secondary metadata. Use tabular numerals for comparisons and explicit units. Keep narrative text near 70 characters per line. Headings introduce the decision and material finding without a marketing hero.
+Inter first with a local system fallback; no remote font dependency. Body 16px, regular task labels at least 14px, smaller type only for secondary metadata. Balanced headings, tabular numbers and explicit units. Use readable responsive sizes, not the reference skill’s 61px heading/1920px base.
 
 ## Layout
 
-Evidence occupies the wider column; recommendation and next evidence use a narrow supporting column. Stack on narrow screens. Keep overflow inside labeled table regions. Use spacing tokens and thin separators, not a grid of decorative cards. The selected source span appears first in the drawer, with other spans retained as context.
+Persistent journey navigation and case selector; compact navigation on narrow screens. Overview gives purpose, proposal and assessment before tables. Evidence pairs baseline/candidate with denominators and coverage. Scenario places editable assumptions beside qualified results. Decision places human fields beside a readable brief. Narrow screens stack meaningfully, preserving sources and material limitations.
 
 ## Elevation & Depth
 
-Flat working surface. Only the modal source drawer overlays the workspace, using the overlay token. Its backdrop communicates modality; it does not hide or replace evidence state.
+Flat working surfaces and thin separators. A native modal source drawer overlays the page, preserves exact text/version/context and returns focus on Escape/Close. No ornamental cards or decorative metrics.
 
 ## Shapes
 
-Small control radii and straight table boundaries. Avoid decorative blobs, agent avatars and ornamental AI marks. Preserve the existing plain product wordmark.
+Small control radii, coherent nested corners and generous hit targets. No agent avatars or decorative AI branding.
 
 ## Motion & Micro-interaction
 
-No animated progress or staged thinking. Preserve native control behavior, visible focus, Escape and focus return. Honor reduced motion. Use real save states, field-specific errors, explicit restore with undo, and honest recovery when persistence fails.
+Content is immediately visible. Quiet hover/focus feedback, explicit transition properties and reduced-motion support. Keep browser-native controls and field errors. Preserve guarded saves, explicit restore/undo, protected recommendation adoption and honest persistence failures.
 
 ## Voice & Content Strategy
 
-Lead with the consequential evidence. Attribute claims and authored findings. Distinguish schema validity, reference resolution, demo-policy compliance, semantic support and human judgment. Unknown is not zero; modeled capacity is not cash savings. Keep live-model capabilities absent until implemented and exercised.
+Context first; consequential limitations stay visible. Positive support remains scoped. Observed quality differs from outcome coverage; capacity value differs from cash savings; unknown differs from zero. An authored assessment is separate from a human decision. Typing updates the brief without calling AI. Save and JSON export descriptions must match actual behavior.
 
 ## Components
 
-Use `@web/components/review/primitives.tsx` for status labels, source actions and inline errors; `@web/components/review/source-drawer.tsx` for modal evidence inspection; and the established workspace for stage composition. `@web/app/globals.css` applies the tokens. Extract further components only when reuse or divergent behavior warrants it.
+`@web/components/journey/presentation.tsx` owns the connected visual composition. `@web/components/review/workspace.tsx` retains the existing state/calculation/draft/export engine and explicit adoption. Reuse source/error/status primitives; do not duplicate domain arithmetic or import evaluator labels.
 
-## Do's and Don'ts
+## Do’s and Don’ts
 
-- Do preserve denominators, unresolved outcomes, exact source text and the original review when assumptions change.
-- Do connect error summaries to the affected fields, preserve edits on failures and make overwrite conflicts visible.
-- Do verify desktop/narrow layouts and keyboard operation on the real workflow.
-- Do not add metrics, visual certainty, autonomous agents or orchestration to make the prototype appear sophisticated.
+- Do inspect actual desktop/narrow renders, keyboard sources, forms and exported identity.
+- Do carry exact evidence, missingness, assumptions and qualifications into the brief.
+- Do preserve current human work on view/case switches and require deliberate replacement.
+- Do not treat agent review, software checks or a design reference as human acceptance.
 
-The section order and external-reference notation follow the emerging [Google Labs DESIGN.md convention](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md). No parser or token-generation dependency is introduced. Selected pattern sources and their application live in the experience specification, rather than being duplicated here.
-
-## Phase A alternatives, pending feedback
-
-The baseline remains at `/`. Experimental `/design/decision-brief` puts the finding beside its implication and uses the existing modal source drawer. `/design/evidence-workspace` keeps a decision rail beside a denser comparison and nonmodal source pane. Both use scoped `web/app/design.css`, canonical facts and the existing state/record behavior. Neither is a selected replacement yet. Assumptions and decision stages remain inherited and explicitly labeled. See [B11A](tasks/B11A_design_directions.md) for rendered evidence, critique and the direction checkpoint.
+Guidance: adapted community [Ramp v1.0.0](https://github.com/goharabbas321/zeoel-framework/blob/main/all-skills/design-skills/skills/ramp/SKILL.md) and [UI Polish](https://github.com/affaan-m/ECC/blob/main/skills/make-interfaces-feel-better/SKILL.md), with exact source identities in [B11A](tasks/B11A_design_directions.md). Product meaning takes precedence over presentation rules. Frontend Development Patterns is excluded. No skill/framework installation. Historical Phase A alternatives remain at `/design/decision-brief` and `/design/evidence-workspace`; `/review` preserves the earlier working interface.

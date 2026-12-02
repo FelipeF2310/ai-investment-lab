@@ -140,7 +140,7 @@ const fulfill = async (route: Route, result: LiveResult) =>
 test("supported pilot is positive only for its scope, with usable sources, assumptions and decision export", async ({
   page,
 }, testInfo) => {
-  await page.goto("/?packet=supported-pilot&packet_version=1.0");
+  await page.goto("/review?packet=supported-pilot&packet_version=1.0");
   await expect(page.getByLabel("Example case", { exact: true })).toHaveValue(
     "supported-pilot",
   );
@@ -218,7 +218,7 @@ test("supported pilot is positive only for its scope, with usable sources, assum
 test("missing evidence separates observed success from coverage and keeps unknown work and assumptions", async ({
   page,
 }, testInfo) => {
-  await page.goto("/?packet=missing-evidence");
+  await page.goto("/review?packet=missing-evidence");
   await expect(
     page.getByRole("heading", {
       name: "Incomplete measurement limits the decision",
@@ -292,7 +292,7 @@ test("missing evidence separates observed success from coverage and keeps unknow
 test("case switches and browser history preserve unsaved forms separately without claiming a stored draft", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await stage(page, "Test assumptions");
   await page.getByLabel("Useful realization (%)", { exact: true }).fill("25");
   await fillDecision(
@@ -344,7 +344,7 @@ test("case switches and browser history preserve unsaved forms separately withou
 test("saved drafts and their history remain per-case, with explicit restore after reload", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await fillDecision(page, "Regression saved version one.");
   await save(page);
   await page
@@ -425,7 +425,7 @@ test("case departure rejects a delayed live response and exported live runs stay
       controlled(request, `controlled-${request.binding.packet_id}`),
     );
   });
-  await page.goto("/");
+  await page.goto("/review");
   await fillDecision(page, "Keep regression draft during delayed call.");
   await page
     .getByRole("radio", { name: "Live AI review", exact: true })
@@ -509,7 +509,7 @@ test("case departure rejects a delayed live response and exported live runs stay
 test("case departure and return invalidate a queued save before its lock becomes available", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await fillDecision(
     page,
     "Unsaved form must survive a cancelled queued save.",

@@ -8,7 +8,9 @@ export function CaseNavigator({
   workspaces,
   initialPacketId,
   presentation,
+  connected = false,
 }: {
+  connected?: boolean;
   workspaces: ReviewWorkspace[];
   initialPacketId: string;
   presentation?: "decision-brief" | "evidence-workspace";
@@ -78,7 +80,21 @@ export function CaseNavigator({
           ))}
         </select>
       </div>
-      {presentation ? <details className="design-draft-help"><summary>Drafts stay in this tab</summary><p id="case-navigation-help">Each case keeps its unsaved work in this tab. Save a local draft before closing; unsaved work is not automatically stored.</p></details> : <p id="case-navigation-help" className="fine">Switching keeps each case’s unsaved form and review history in this tab and cancels its pending live request. Save a local draft before reloading or closing; unsaved work is not automatically stored.</p>}
+      {presentation || connected ? (
+        <details className="design-draft-help">
+          <summary>Drafts stay in this tab</summary>
+          <p id="case-navigation-help">
+            Each case keeps its unsaved work in this tab. Save a local draft
+            before closing; unsaved work is not automatically stored.
+          </p>
+        </details>
+      ) : (
+        <p id="case-navigation-help" className="fine">
+          Switching keeps each case’s unsaved form and review history in this
+          tab and cancels its pending live request. Save a local draft before
+          reloading or closing; unsaved work is not automatically stored.
+        </p>
+      )}
     </nav>
   );
 
@@ -89,6 +105,7 @@ export function CaseNavigator({
       active={data.packet.packet_id === selected}
       caseNavigation={navigation}
       presentation={presentation}
+      connected={connected}
     />
   ));
 }
