@@ -7,9 +7,11 @@ import { Workspace } from "./workspace";
 export function CaseNavigator({
   workspaces,
   initialPacketId,
+  presentation,
 }: {
   workspaces: ReviewWorkspace[];
   initialPacketId: string;
+  presentation?: "decision-brief" | "evidence-workspace";
 }) {
   const [selected, setSelected] = useState(initialPacketId);
   const selector = useRef<HTMLSelectElement>(null);
@@ -77,9 +79,7 @@ export function CaseNavigator({
         </select>
       </div>
       <p id="case-navigation-help" className="fine">
-        Switching keeps each case’s unsaved form and review history in this tab
-        and cancels its pending live request. Save a local draft before
-        reloading or closing; unsaved work is not automatically stored.
+        {presentation ? "Each case keeps its unsaved work in this tab. Save a local draft before closing." : "Switching keeps each case’s unsaved form and review history in this tab and cancels its pending live request. Save a local draft before reloading or closing; unsaved work is not automatically stored."}
       </p>
     </nav>
   );
@@ -90,6 +90,7 @@ export function CaseNavigator({
       data={data}
       active={data.packet.packet_id === selected}
       caseNavigation={navigation}
+      presentation={presentation}
     />
   ));
 }
