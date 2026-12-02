@@ -1,5 +1,17 @@
 # Verification record
 
+## Agent-development groundwork — December 1, 2026
+
+Applied the supplied `agent-development-foundation.patch` on `codex/agent-development-foundation` after checking its SHA-256 (`66f26534d29a761f88477cb2d2548ac72fe9fcdb2852c7c01464101cf2e5348c`) and confirming local/remote `main` still matched base `0200effbc80f335684ccdc31a223e7c735e908d0`. The applied source tree exactly matched manifest tree `3ca67155c2f0bacc9f7c5bedd9bafc99b955eabe`; this verification-history entry is the only addition to the supplied patch. Existing product implementation and lockfile were preserved. GitHub currently reports the repository as public; the private-repository entry below records its earlier creation state.
+
+Prepared dependencies with `npm ci --prefix web`. On macOS with Node 26.7.0 (supported minimum 22; CI targets 24), `npm run doctor` initially reported the browser blocked by the execution sandbox. Repeating it with authorized execution outside that sandbox passed all readiness checks using the already installed pinned Playwright Chromium. No browser download was needed.
+
+`npm run verify -- --scope full` **passed**: 37 root tests (28 existing plus 9 harness tests), all three demo pairs and 30 evaluation-input validity expectations, web type checking, production build, and 20 web tests (6 boundary/state/contrast tests and 14 browser journeys). The run summary is `.artifacts/verification/2026-12-02T01-21-13.295Z-e0d918e4/summary.json`; source fingerprints before and after both equal `84a1b9d3df5eb7f8c32a3987175353ad207229ad43e039901637248d612c725c` at base `0200eff`. This run covers the exact supplied patch, before adding this history entry. All five steps passed; none were blocked, skipped or stale.
+
+Inspected the run's HTML report data: 20 expected passes, zero failures, flaky tests or skips, and five retained screenshot attachments. Visually inspected desktop evidence, source drawer and mobile decision screenshots. A read-only helper reviewed the actual harness/CI/reporting diff without finding an established implementation blocker. Source review does not replace execution. Generated reports and the bundle's earlier Linux evidence remain outside source commits; the earlier bundle browser blocker is resolved by this local run.
+
+The setup adds repeatable verification, explicit outcomes and revision binding, task/delegation guidance, and CI artifact retention without adding runtime agents or dependencies. Windows process cleanup and fresh native Codex loading/invocation of custom role files remain unexercised. CI execution and artifact delivery for the committed candidate are reported in its draft PR. No live model call, model-quality evaluation, merge or deployment occurred. `tasks/B04-B05_live_review.md` remains queued as the next product task.
+
 ## GitHub setup — December 1, 2026
 
 Created the private repository [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab) and pushed the initial source commit `b558c40` to `main`. Local `main` tracks `origin/main`. Reviewed the 74 staged files for credential patterns and unintended generated/dependency files; none were found. `.env.example` contains empty credential placeholders; actual environment files, dependencies, build output and browser artifacts are ignored. Synthetic evaluator fixtures remain repository source and are still excluded from application/model inputs. No application deployment was performed.

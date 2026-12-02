@@ -1,6 +1,40 @@
-# Implementation guidance
+# Working instructions for AI Investment Lab
 
-This folder is the build foundation for AI Investment Lab. Read `START_HERE.md`, `docs/01_product_brief.md`, `contracts/CONTRACT.md`, and `docs/05_build_backlog.md` before implementing. Also read `docs/11_feature_intake.md` for additional user requirements and `docs/10_codex_and_github.md` for the Codex handoff. Product intent and user instructions govern this work. This file provides implementation guidance; it does not create additional approval requirements. When the user changes the scope, update the relevant specification and backlog rather than treating the initial plan as fixed.
+This is an independent Humana interview prototype using synthetic evidence. Product intent and the user's current instructions govern the work; this file adds no approval requirements. When scope changes, update the relevant specification and backlog.
+
+## Start with the actual state
+
+Inspect the branch, revision and working tree; preserve work already present. Read the selected task, [current backlog](docs/05_build_backlog.md), and only the specifications and code needed for that task. Use [the development workflow](docs/12_agent_development.md) for delegation and handoff.
+
+The Next.js app already exists in `web/`. It serves the authored quality-regression path. Shared calculations, strict server validation, source inspection, economics, content-bound drafts and concurrent-save protection already work. Preserve them; do not scaffold again. Live review, executed repair, the other two Next.js cases, RAG, and measured model/user results remain separate pending work. [B04/B05](tasks/B04-B05_live_review.md) is the next product task, not permission to execute the entire backlog.
+
+## Use development agents selectively
+
+One lead owns the task, integration and final report. Delegate independent work when it will save time or improve the evidence; use fewer agents for small or coupled changes. The local Codex configuration allows at most two concurrent helpers by default. This is a project operating choice.
+
+- `code_mapper`: trace relevant code and tests; return file/symbol references and specific uncertainties without editing source.
+- `change_reviewer`: inspect the actual candidate diff against acceptance criteria; reproduce consequential findings with evidence. It may run agreed checks but does not edit source or weaken tests.
+- The lead implements; use a built-in worker for a bounded independent implementation only with explicit file ownership and handoff requirements.
+
+Give each helper the goal, base revision, scope, owned files, relevant contracts, acceptance criteria and required return format. Helpers should return to the lead rather than delegate another layer. Do not ask the user to coordinate agents.
+
+Agents may share a filesystem. Assign disjoint files before concurrent edits; serialize shared files, package installation, builds and Git operations. Use separate worktrees/branches for independently writable sessions when appropriate; a worktree isolates files, not credentials or external effects. The lead reconciles interfaces and verifies the integrated change. Role instructions are not sandbox enforcement; all agents remain subject to the session's actual permissions.
+
+## Verification is executable
+
+Use Node 24 (minimum 22), the committed `web/package-lock.json`, and the [verification map](docs/13_verification_map.md). From the repository root:
+
+```bash
+npm run doctor
+npm run verify -- --scope core
+npm run verify -- --scope web
+# Or run both scopes:
+npm run verify -- --scope full
+```
+
+Choose checks that address the changed behavior and concrete remaining risks. A core-only pass is not a full application pass. The harness retains a summary and logs under `.artifacts/verification/`; report the actual revision/fingerprint, scope, result and evidence path. Blocked or unexecuted checks remain explicit. A source change after verification needs a new relevant run. Playwright owns its test server's launch, readiness and cleanup; avoid concurrent runs on its fixed port.
+
+Add meaningful checks for demonstrated defects or important invariants; confirm they detect the bad behavior where practical. Do not add tests that only mirror implementation, weaken expectations to get green results, or broaden testing after the relevant risk is resolved. Passing software checks does not establish semantic support, model quality, usability, causal benefit or ROI.
 
 ## Preserve the defined behavior
 
@@ -22,17 +56,19 @@ Use development cases while iterating. Keep changes auditable. Run meaningful do
 
 ## Implementation organization
 
-The recommended new application lives in `web/`; read its README and do not overwrite the existing package or domain files when scaffolding. The existing root package has no external dependencies and provides tests and a local preview. Preserve this separation so checks remain fast and the core is reusable. Update actual application run commands and add its checks to `.github/workflows/ci.yml` once implemented.
+The existing application lives in `web/`; read its README and preserve its package and domain files. The root package has no external dependencies and provides domain tests, the development harness and a local preview. Preserve this separation so checks remain fast and the core is reusable. Keep actual application commands and `.github/workflows/ci.yml` aligned.
 
 Credentials and the model adapter belong on the server. A live review endpoint accepts a whitelisted packet ID/version and permitted user inputs; it does not accept arbitrary file paths or a caller-supplied policy. Use the JSON contracts and check both request and response.
 
-The supplied validator covers the project's authored schema contract. Before treating it as a general schema engine or a production security boundary, assess a maintained standards-compliant validator and actual identity/access requirements.
+The web server boundary already uses Ajv for standards-based JSON schema validation. The small root validator covers the authored contract; it is not a general schema engine. Neither establishes production identity/access requirements.
 
 ## Design and completion
 
 Follow `docs/02_experience_spec.md`. Use semantic labels and table structure, visible focus, meaningful errors, and preserved work. Avoid decorative metrics, agent avatars, fake progress, unsupported trust badges and generic dashboard navigation.
 
 For each ticket, implement the relevant behavior and failure state, verify it with the supplied case, and record what is functional, scripted, measured, or still unimplemented. Do not claim a production deployment, real integration, or model-quality result that has not occurred.
+
+For multi-step work, use [the task template](tasks/TEMPLATE.md), or keep the same fields in the existing task rather than creating duplicate records. Update the authoritative document when reality changes. Use a focused branch/PR when repository delivery is part of the request. Do not merge, deploy, purchase, run paid model evaluations or send messages to others unless the session authorizes that action. Carry forward prior authorization and finish useful authorized work before asking for a genuinely missing decision.
 
 ## Design and reliability directive
 

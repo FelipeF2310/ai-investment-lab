@@ -1,4 +1,4 @@
-name: Foundation checks
+name: Verification harness
 
 on:
   push:
@@ -20,16 +20,20 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Test implemented behavior
-        run: npm test
-      - name: Validate synthetic fixtures
-        run: npm run check
+      - name: Verify domain, fixtures and harness behavior
+        run: npm run verify -- --scope core
+      - name: Retain core verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: core-verification-${{ github.sha }}
+          path: .artifacts/verification/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
 
   web:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -41,8 +45,19 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm ci --prefix web
+      - name: Install pinned Chromium and system dependencies
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Verify application build and browser journeys
+        if: ${{ !cancelled() }}
+        run: npm run verify -- --scope web
+      - name: Retain web verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-verification-${{ github.sha }}
+          path: .artifacts/verification/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

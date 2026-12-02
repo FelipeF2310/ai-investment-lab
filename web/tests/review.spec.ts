@@ -26,7 +26,7 @@ async function decision(page: Page) {
 }
 test("regression evidence, exact totals, source focus and keyboard stages", async ({
   page,
-}) => {
+}, testInfo) => {
   const failures: string[] = [];
   page.on("pageerror", (error) => failures.push(error.message));
   await page.goto("/");
@@ -36,9 +36,14 @@ test("regression evidence, exact totals, source focus and keyboard stages", asyn
   const complex = page.getByRole("row").filter({
     has: page.getByRole("rowheader", { name: "complex Criteria unmet" }),
   });
+  const desktopPath = testInfo.outputPath("review-desktop.png");
   await page.screenshot({
-    path: "test-results/review-desktop.png",
+    path: desktopPath,
     fullPage: true,
+  });
+  await testInfo.attach("Desktop review", {
+    path: desktopPath,
+    contentType: "image/png",
   });
   await expect(complex).toContainText("92.0%");
   await expect(complex).toContainText("80.0%");
@@ -63,7 +68,12 @@ test("regression evidence, exact totals, source focus and keyboard stages", asyn
   await expect(dialog.getByRole("heading", { level: 2 })).toBeFocused();
   await expect(dialog.locator(".cited")).toContainText("successful=80");
   await expect(dialog.locator(".cited")).toBeInViewport();
-  await page.screenshot({ path: "test-results/source-drawer.png" });
+  const sourcePath = testInfo.outputPath("source-drawer.png");
+  await page.screenshot({ path: sourcePath });
+  await testInfo.attach("Source drawer", {
+    path: sourcePath,
+    contentType: "image/png",
+  });
   await page.keyboard.press("Tab");
   await expect(
     dialog.getByRole("button", { name: "Close source" }),
@@ -258,7 +268,7 @@ test("required decision fields and invalid assumptions prevent a misleading reco
 });
 test("narrow layout confines overflow and all stages remain usable", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   for (const name of [
@@ -267,9 +277,16 @@ test("narrow layout confines overflow and all stages remain usable", async ({
     "Record decision",
   ]) {
     await stage(page, name);
+    const screenshotPath = testInfo.outputPath(
+      `mobile-${name.replaceAll(" ", "-")}.png`,
+    );
     await page.screenshot({
-      path: `test-results/mobile-${name.replaceAll(" ", "-")}.png`,
+      path: screenshotPath,
       fullPage: true,
+    });
+    await testInfo.attach(`Mobile: ${name}`, {
+      path: screenshotPath,
+      contentType: "image/png",
     });
     expect(
       await page.evaluate(

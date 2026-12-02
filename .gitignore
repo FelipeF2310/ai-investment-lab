@@ -12,3 +12,6 @@ evaluation/runs/
 web/test-results/
 web/playwright-report/
 web/tsconfig.tsbuildinfo
+
+# Local development-harness evidence; CI retains it as run artifacts.
+.artifacts/

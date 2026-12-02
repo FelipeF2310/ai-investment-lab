@@ -2,26 +2,26 @@
 
 ## The implementation boundary
 
-The foundation contains working validation, calculations, explicit demonstration rules, synthetic evidence, and authored example reviews. It does not call a model, authenticate an enterprise user, connect to Humana, or execute an investment decision. The wireframe demonstrates interaction structure; its review text is visibly scripted. Tomorrow's first AI implementation is one server-side evidence reviewer using the supplied prompt and response contract.
+The repository contains a working authored quality-regression application in `web/`, shared validation/calculations, fixed demonstration rules and synthetic evidence. It does not call a model, authenticate an enterprise user, connect to Humana, or execute an investment decision. The next product slice is B04/B05: one server-side evidence reviewer using the supplied prompt and response contract. The [development agent workflow](12_agent_development.md) and [verification harness](13_verification_map.md) help build and check the software; they are separate from this product runtime.
 
 The main flow is a prescribed application workflow. AI interprets source material and explains evidence; ordinary code owns arithmetic, input constraints, policy checks, identities and termination. A PM reviews the result and records a decision. This division is informed by [Sutton's procedural-versus-dynamic agent discussion, slides 22–29](https://rdi.berkeley.edu/adv-llm-agents/slides/Code%20Agents%20and%20AI%20for%20Vulnerability%20Detection.pdf), but its usefulness here still needs evaluation.
 
-| Component | Present in this foundation | Next implementation |
+| Component | Implemented now | Remaining implementation |
 | --- | --- | --- |
-| Evidence packets | Three complete synthetic packets with source spans and metrics | A viewer and approved packet selection |
-| Contracts | Packet/review JSON schemas plus cross-record validation | Apply the same contracts on every server boundary |
-| Calculations | Reusable dependency-free ES modules | Connect UI values to these exports |
-| Demonstration rules | Fixed versioned policy and pass/hold/invalid results | Load only through application-owned configuration |
-| Review text | Clearly labeled scripted examples | A live model adapter, explicitly selected and configured |
-| Correction | Versioned prompt and stopping specification | At most one checked correction, with both versions retained |
-| User decisions | Defined in the product/experience specification | Local draft and explicit export; no operational approval authority |
-| Evaluation | Development cases and a separate acceptance candidate set | Run real model reviews and evidence-based human scoring |
+| Evidence packets | Three synthetic packets; approved quality-regression loader and source viewer | Supported-pilot and missing-evidence application paths in B08 |
+| Contracts | Core cross-record checks plus strict Ajv validation at the web server boundary | Apply contracts at the new live request/response boundary |
+| Calculations | Shared ES modules, typed web adapter and connected UI calculations | Preserve the same semantics when adding live results and other cases |
+| Demonstration rules | Fixed versioned policy loaded by the server, with explicit pass/fail/unknown gates | Bind the live run to the trusted policy/configuration |
+| Review text | Clearly labeled authored example | A configured live model adapter and truthful live provenance |
+| Correction | Versioned prompt and stopping specification | At most one checked correction, with both outputs retained |
+| User decisions | Content-bound local drafts/export, guarded saves and retained history for the authored path | Extend records to original/repaired live outputs; no operational approval authority |
+| Evaluation | Development and candidate acceptance cases, scoring plan and blank results template | Actual model runs and evidence-based human scoring |
 
 ## Data and trust boundaries
 
 `contracts/CONTRACT.md` is the field-level agreement. `contracts/evidence_packet.schema.json` and `contracts/review.schema.json` implement its shape. The core additionally checks count relationships, unique IDs, dates, packet/version binding, source-reference resolution and coverage of claims.
 
-The root schema validator implements only the subset used by these two schemas. The web server loader additionally compiles these fixed schemas with Ajv 2020-12 and ajv-formats for calendar dates; it neither coerces input nor removes unknown fields. It is not a general-purpose JSON Schema engine. If the schemas gain other keywords, extend the validator deliberately or adopt a full validator and rerun the same cases. Native JSON module imports and the tests were verified with Node 24.22.3. No runtime package dependencies are needed for the domain functions.
+The root schema validator implements only the subset used by these two schemas. The web server loader additionally compiles these fixed schemas with Ajv 2020-12 and ajv-formats for calendar dates; it neither coerces input nor removes unknown fields. The root validator is not a general-purpose JSON Schema engine. If the schemas gain other keywords, extend its supported subset deliberately or replace it with a maintained validator and rerun the same cases. Native JSON module imports and the tests were verified with Node 24.22.3. No runtime package dependencies are needed for the domain functions.
 
 There are four distinct kinds of information:
 
@@ -78,9 +78,9 @@ const observations = {
 - Display rates as percentages and changes as percentage points. The configured 2-point decline boundary is inclusive; comparison uses a small floating-point tolerance, not a new business margin.
 - `computeQuality` and `computeHumanWork` summarize supplied rows. The separate policy checks detect missing required slices. No function estimates statistical significance, confidence intervals, source freshness, sample representativeness or causal effect.
 
-## Live review adapter: specification for tomorrow
+## Live review adapter: queued B04/B05 specification
 
-Use a small server endpoint to protect credentials and keep the policy under application control. A future `POST /api/reviews` accepts only a whitelisted packet ID/version and the explicitly selected review mode. It resolves the packet and policy server-side. The endpoint is a proposed contract; it is not implemented by the static preview server.
+Use a small server endpoint to protect credentials and keep the policy under application control. A future `POST /api/reviews` accepts only a whitelisted packet ID/version and the explicitly selected review mode. It resolves the packet and policy server-side. The endpoint is a proposed contract; neither the current Next.js application nor the static preview server implements it.
 
 The model receives the trusted `prompts/evidence_review.md`, the validated evidence packet and genuine computed observations. Use structured JSON output where the selected provider supports it. The response draft contains only `findings`, `proposed_action`, `action_rationale`, `next_evidence` and `unresolved_questions`. Stamp schema/packet/version identity and provenance in application code. Reject or ignore attempted model overrides of those fields.
 
