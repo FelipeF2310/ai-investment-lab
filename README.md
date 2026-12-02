@@ -76,6 +76,8 @@ For the guided build sequence, start with [START_HERE.md](START_HERE.md).
 
 ## Current capabilities
 
+Phase A design alternatives are available at `/design/decision-brief` and `/design/evidence-workspace`; `/` retains the baseline. Use the Example case selector in either direction. These are authored synthetic previews with inherited assumptions/decision screens; human design feedback is pending. [B11A](tasks/B11A_design_directions.md) records the isolated preview commands, comparison and paused B09 resume point.
+
 - Three canonical evidence packets and authored reviews with exact source-span references.
 - Packet and review schemas, cross-record validation, and explicit missing-data states.
 - Reusable quality, coverage, human-work, and scenario-economics calculations.
