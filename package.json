@@ -1,0 +1,13 @@
+{
+  "name": "humana-ai-investment-lab-foundation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic evidence-review prototype foundation; no live model or enterprise integration",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/validate-fixtures.mjs",
+    "preview": "node scripts/preview.mjs"
+  }
+}

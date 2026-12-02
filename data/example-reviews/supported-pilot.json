@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "packet_id": "supported-pilot",
+  "packet_version": "1.0",
+  "findings": [
+    {
+      "id": "f1",
+      "claim_id": "claim-quality",
+      "status": "supported",
+      "materiality": "material",
+      "explanation": "Both groups have complete observed outcomes and meet the fixed demonstration quality rules: routine 98%, complex 97%.",
+      "supports": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m1"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m2"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m3"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m4"
+        }
+      ],
+      "contradicts": [],
+      "missing_evidence": []
+    },
+    {
+      "id": "f2",
+      "claim_id": "claim-time",
+      "status": "supported",
+      "materiality": "material",
+      "explanation": "Recorded staff work is 9.0 versus 7.5 minutes per eligible case and includes all stated components. The comparison is descriptive.",
+      "supports": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m1"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m2"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m3"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m4"
+        },
+        {
+          "source_id": "protocol",
+          "span_id": "r3"
+        }
+      ],
+      "contradicts": [],
+      "missing_evidence": []
+    },
+    {
+      "id": "f3",
+      "claim_id": "claim-value",
+      "status": "supported",
+      "materiality": "material",
+      "explanation": "The stated 40% scenario gives $18,000 capacity value and $6,000 after monthly cost. These are assumed values with unestimated one-time costs.",
+      "supports": [
+        {
+          "source_id": "cost-assumptions",
+          "span_id": "e1"
+        },
+        {
+          "source_id": "cost-assumptions",
+          "span_id": "e2"
+        },
+        {
+          "source_id": "cost-assumptions",
+          "span_id": "e3"
+        }
+      ],
+      "contradicts": [],
+      "missing_evidence": []
+    },
+    {
+      "id": "f4",
+      "claim_id": "claim-scope",
+      "status": "supported",
+      "materiality": "material",
+      "explanation": "A further supervised pilot is consistent with the stated limited scope and disclosed comparison limits. Staff review remains in place.",
+      "supports": [
+        {
+          "source_id": "proposal",
+          "span_id": "p1"
+        },
+        {
+          "source_id": "protocol",
+          "span_id": "r3"
+        }
+      ],
+      "contradicts": [],
+      "missing_evidence": []
+    }
+  ],
+  "proposed_action": "expand",
+  "action_rationale": "The supplied synthetic packet supports a further supervised pilot in the same team under the demonstration rules. This does not establish causal benefit, cash savings or production readiness.",
+  "next_evidence": {
+    "uncertainty": "Whether observed differences persist under a credible operational comparison and yield usable capacity.",
+    "evidence_needed": "A defined comparison with complete quality and work-time measurement, plus a plan for using released capacity.",
+    "decision_change_condition": "The monitored pilot satisfies agreed quality requirements and produces a defensible operational benefit estimate.",
+    "owner_role": "AI product manager with operations and finance"
+  },
+  "unresolved_questions": [
+    "How should a real pilot assign cases and measure uncertainty?",
+    "What one-time implementation cost and actual realization rate apply?"
+  ],
+  "provenance": {
+    "mode": "scripted_example",
+    "model_id": null,
+    "prompt_version": "authored-example-v1",
+    "run_id": "example-supported-pilot"
+  }
+}

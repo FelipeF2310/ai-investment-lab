@@ -1,0 +1,59 @@
+# Demo and interview narrative
+
+## Demonstration objective
+
+Show a reviewer discovering a consequential weakness in an AI expansion proposal, tracing it to evidence, understanding the economics, and recording a useful next action. Present only capabilities actually implemented and results actually measured.
+
+The supplied wireframe uses authored, synthetic examples. Until the live adapter is built and evaluated, introduce it as an interaction prototype. When live mode exists, show its model/run provenance and preserve the ability to review its failures.
+
+## Five-minute walkthrough
+
+| Beat | Action | What to say |
+| --- | --- | --- |
+| 1. Decision | Open the regression packet | “A PM is deciding whether to expand a proposed version of an administrative AI workflow. The current process may already use AI.” |
+| 2. Headline | Show 95.6% → 96.2% overall observed quality | “The average appears favorable. A decision review needs the underlying definitions and subgroups.” |
+| 3. Consequential issue | Open complex-case 92% → 80% and its source | “The overall result hides a 12-point decline in complex cases. The system links this finding to the actual evidence and keeps the policy check separate from its interpretation.” |
+| 4. Economics | Move capacity realization from 40% to 25% | “These are assumptions in a separate scenario. The modeled value less recurring cost changes from $6,000 to −$750. This is not observed cash savings.” |
+| 5. Next evidence | Inspect the proposed investigation | “The next action needs evidence about the complex-case failure and whether the proposed scope can be identified reliably.” |
+| 6. Human decision | Record revise or test more, with rationale | “The person owns the decision. The record preserves the evidence, versions, assumptions, unresolved issues and next review.” |
+
+The synthetic sample does not establish statistical significance or causal benefit. If asked why a routine-only continuation is proposed, explain that scope identification must itself be reliable; do not assume an unbuilt routing capability.
+
+## Two short supporting demonstrations
+
+**Supported pilot:** the product can recognize evidence supporting a scoped, supervised next step under the demo criteria. State remaining observational and economic limitations. This guards against a reviewer that always blocks action.
+
+**Missing evidence:** display incomplete outcome coverage and missing human-work components. Show useful observed facts while marking the conclusion incomplete. The next-evidence request should name specific missing measurements.
+
+## Presentation structure
+
+1. The strategic business priority and the decision to support.
+2. The proposed user/workflow, current baseline and scope assumptions.
+3. The consequential demo finding.
+4. Architecture: evidence, model interpretation, deterministic checks, and human judgment.
+5. Evaluation: final work product, critical mistakes, useful completion and total review effort.
+6. Measured results and observed failures, when available.
+7. The next operational pilot, integration questions and criteria for investment.
+
+Research influenced our choices, but the presentation should lead with the decision and evidence. The complete course-review document is supporting material.
+
+## Questions to prepare for
+
+| Interview question | Answer structure |
+| --- | --- |
+| Why this problem? | Cite the public Humana priority, then identify the particular decision our prototype addresses. |
+| Why AI? | It interprets unstructured claims and evidence. Show the manual + rules baseline and the measured additional value, if any. |
+| Why not add this to Apptio? | A real product decision includes configuration/integration. This prototype specifies a review capability; it does not assume a standalone vendor replacement. |
+| Why these thresholds? | They are visible demonstration criteria, chosen to make behavior testable. A real owner would define production criteria and analysis. |
+| How do you know a citation is correct? | Existence is machine-checkable; semantic support requires separate assessment. Show an unsupported-citation failure case. |
+| What if the AI is wrong? | Preserve evidence and independent calculations, identify unresolved findings, cap repairs, and measure false acceptance and human correction. |
+| How does it learn? | Failures inform reviewed prompt/tool changes outside live decisions; versions and regression/acceptance evidence are maintained. |
+| Where is the ROI? | Distinguish the operational AI's possible benefits from our review tool's own cost and human effort. Both need evidence. |
+
+## Claims allowed before and after evaluation
+
+Before a live evaluation, say: “The foundation implements these calculations and scenarios and demonstrates this interaction.”
+
+After evaluation, report exactly which packets, model/version, rubric, conditions, human reviewers and costs were included. Use actual counts and denominators. Small synthetic experiments demonstrate behavior on those cases; they do not establish enterprise-wide savings or clinical safety.
+
+Do not describe an authored example as a model-generated result, a unit-test pass as decision accuracy, or a review recommendation as an executed investment.

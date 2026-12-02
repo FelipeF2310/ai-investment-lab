@@ -1,0 +1,69 @@
+# Additional features
+
+**Status: design and reliability directive received after the first implementation.** The original feature placeholder supplied no features; the subsequent directive is now the accepted design/engineering constraint. This document is the place to capture them before Codex expands the application.
+
+The initial product brief and backlog are a starting point, not a permanent restriction. A new idea can extend the scope or change it. Record the decision so the interface, contracts, implementation, and evaluation remain aligned.
+
+## Start with an ordinary-language description
+
+For each idea, answer the first two questions. Codex can help work through the rest when implementation begins.
+
+| Question | Why it matters |
+| --- | --- |
+| What should the user be able to do? | Defines the expected behavior |
+| What problem or decision does that help with? | Explains why the feature belongs in this product |
+| Where would it appear in the current journey? | Keeps navigation and interaction understandable |
+| What evidence or inputs does it need? | Reveals data and integration dependencies |
+| What should happen when the evidence is missing or the model fails? | Defines a useful failure state |
+| How will we know it works? | Gives a concrete acceptance example |
+
+## Intake table
+
+Add one row per idea. Leave fields blank when they are not yet known; do not turn an unknown into a made-up requirement.
+
+| ID | Idea and user problem | Expected behavior | Proposed timing | Affected files or capability | Decision and reason |
+| --- | --- | --- | --- | --- | --- |
+
+Use `F01`, `F02`, and so on for new entries. Suggested timing values are **first path**, **next slice**, **later**, or **undecided**. These are planning choices, not automatic approval gates.
+
+## Turn an accepted idea into a build item
+
+Use this short template once the behavior is clear:
+
+```text
+Feature ID and title:
+User problem:
+Expected behavior:
+Inputs and evidence:
+Missing-data or failure behavior:
+Acceptance example:
+Dependencies:
+Product/architecture tradeoff:
+Backlog item:
+```
+
+Then update the relevant specification and [build backlog](05_build_backlog.md). When the idea changes the decision criteria, data model, or trusted server behavior, also update the [contracts](../contracts/CONTRACT.md) and [decision record](07_decisions_and_assumptions.md) as appropriate.
+
+## Keep the next build understandable
+
+The initial review journey remains **Review evidence → Test assumptions → Record decision** until a recorded product decision changes it. A feature that adds a second workflow or a portfolio view can be considered deliberately, with its own acceptance conditions and data requirements.
+
+Evaluate one meaningful slice at a time. A useful feature should make the user's decision clearer, improve the evidence or workflow, or resolve a demonstrated failure. Visual polish can improve the prototype, but should not imply measured results or capabilities that have not been implemented.
+
+## Implementation intake — December 1, 2026
+
+No F-series feature rows were invented. The following are delivery decisions within the existing requirements, not additional user ideas.
+
+| Scope | Timing | Decision and consequential tradeoff |
+| --- | --- | --- |
+| B01–B03: Next.js App Router workspace, quality regression, shared calculations and source inspection | First path | Establish one inspectable path with existing contracts. Only `quality-regression` is approved by this app loader; the other canonical fixtures remain intact for B08. |
+| Economic sensitivity and local decision draft/export from B06/B07 | First path, example-mode subset | Makes the requested journey complete without placeholder stages. Adds browser persistence and validation work; does not complete live-run record handling or multi-packet draft behavior. |
+| B04/B05: live server-side reviewer, one bounded repair, observable run record | Next slice | Requires actual provider configuration and measured failure handling. Authored results cannot establish model capability. No fake live button, calls or silent example fallback. |
+| B08–B10: other scenarios, development evaluation, controlled acceptance assessment | Follow after live boundary | Tests useful positive and incomplete outcomes and model performance. A successful regression demonstration alone is insufficient. |
+| Additional user ideas | Unspecified | Incorporate once supplied; the placeholder creates no scope. |
+
+The full first release in the product brief remains broader than this first implementation. B06/B07 are only complete where explicitly verified for the authored regression path.
+
+## Accepted directive D01 — design and reliability
+
+Keep the existing experience specification, single-reviewer architecture and bounded correction. Refine B02/B03 and the implemented B06/B07 authored path using semantic design tokens, evidence hierarchy, explicit validation meanings, accessible recovery, content binding and draft preservation. Add only a concise `DESIGN.md`; update existing documents rather than creating parallel plans. Live request/version binding, stale model-response rejection, provider fault injection and bounded repair remain acceptance requirements for B04/B05, not capabilities claimed by this example-mode refinement.

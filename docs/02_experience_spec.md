@@ -1,0 +1,156 @@
+# Experience specification
+
+Status: proposed interface for an interview prototype. All examples are synthetic. This is a product-specific composition of established interaction patterns, not a universal industry process or Humana design standard.
+
+## 1. The task and its completion
+
+An AI product manager is preparing a decision with an operations owner. They must assess a proposed change to an administrative member-service case-summary workflow. Success means they can state a justified next action, identify the evidence and assumptions behind it, and record what would change that action.
+
+The primary object is a **decision review**, not a model, chat thread, or portfolio metric. The interface opens the pending decision. It shows the most consequential finding first, then the source and comparison needed to assess it.
+
+The application should make three activities easy:
+
+1. **Review evidence:** understand the proposal, inspect consequential findings, compare relevant groups, and open the cited source.
+2. **Test assumptions:** see how stated economic assumptions affect the case, without presenting modeled capacity as realized cash.
+3. **Record decision:** choose an action, explain the rationale, and assign the next review.
+
+These are three stages of one review. The user can return to any stage without losing a draft. Each stage has one prominent next action. Sources open beside the review in a modal drawer, retaining context and returning focus when dismissed.
+
+## 2. Evidence behind the interaction choices
+
+| Guidance | What it supports | Our application |
+| --- | --- | --- |
+| [GOV.UK: Making prototypes](https://www.gov.uk/service-manual/design/making-prototypes) | Use realistic interactions to explore and test a design before committing to production | A clickable structural prototype that can be tested with a concrete decision task |
+| [Carbon: Data table](https://carbondesignsystem.com/components/data-table/usage/) | Structured rows, clear headers, consistent density, and progressive disclosure for detailed data | Compare baseline and candidate by group; retain denominators and coverage; open evidence on demand |
+| [W3C WAI: Modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) | Focus enters the dialog, remains within it, closes with Escape, and returns to its trigger | Native dialog used as an evidence drawer, with a heading and explicit Close button |
+
+Additional references consulted for this refinement:
+
+| Guidance | Selected application |
+| --- | --- |
+| [GitHub Primer accessibility](https://primer.style/product/components/form-control/accessibility/) | Semantic controls and field-associated accessible errors; retain the native browser primitives. |
+| [OpenAI frontend guidance](https://developers.openai.com/api/docs/guides/frontend-prompt) | A quiet operational workspace with useful density and the repository's existing visual language. |
+| [Anthropic frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) | Intentional hierarchy grounded in actual evidence; no new skill installation or imported aesthetic theme. |
+| [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines) | Visible keyboard focus, linked validation errors, practical hit targets and preserved user control. |
+| [Microsoft HAX](https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-what-the-system-can-do/) | Make capabilities and limits clear; keep human correction and judgment explicit. |
+| [Google PAIR: errors and graceful failure](https://pair.withgoogle.com/guidebook-v2/chapter/errors-failing/) | Describe what failed and offer a useful recovery path while preserving work. |
+
+These sources inform interaction principles. They do not prescribe this workflow, visual identity, or decision policy. The wireframe's layout and tokens below are proposed choices.
+
+## 3. Information hierarchy
+
+### Shared review header
+
+Show the product name, explicit **Scripted example · synthetic data** status, a labeled example selector, and the pending decision. Put the review owner, proposed scope, and packet version directly below. The demo selector changes examples; it is not a production portfolio navigation model.
+
+### Stage 1: Review evidence
+
+The first visible content answers “What should I pay attention to?”
+
+1. A concise headline describing the consequential finding.
+2. The requested action and a clearly attributed proposal claim.
+3. Baseline/candidate comparison by routine and complex cases, with an overall row, quality numerator/denominator, percentage-point changes, and observed coverage.
+4. The applicable demo criteria. A failing subgroup remains visible when the aggregate improves.
+5. Human work totals with a precise unit, followed by other claim findings in expandable sections.
+6. A side summary of the authored recommendation and the next evidence needed.
+
+Use **View source** actions next to the relevant finding or table. A source record contains title, version, date, type, exact span text, and the selected span. The drawer must not imply that existence of a citation establishes semantic support.
+
+Recommended status language: Supported, Contradicted, Incomplete, Incomparable, Needs domain review. Deterministic criteria have their own label, **Demo criteria**, distinct from the authored narrative. A single universal “Verified” badge would conceal what was checked.
+
+### Stage 2: Test assumptions
+
+Explain the scenario before displaying its result. The default inputs are 40,000 monthly cases, 1.5 released minutes per case, $45 hourly value, $12,000 incremental monthly cost, and 40% useful realization. This scenario is separate from observed human-work measurements in the synthetic packet.
+
+Group inputs in a single readable form. Display the sequence from released hours to potential capacity value, modeled realized capacity value, incremental cost, and value less cost. Show the break-even realization rate and the cost scope. Use “Modeled” in result labels. Unknown or invalid inputs produce an explicit unavailable state, never zero-filled benefits.
+
+The useful decision question is visible below the calculation: what evidence would establish whether net time is released and the organization can use it? Changing these inputs must not override an unmet quality criterion.
+
+### Stage 3: Record decision
+
+Use a form with an explicit human action choice, rationale, owner role, and review date. The action is a local prototype record, not an approval in Humana systems. No action should be silently accepted simply because it matches the authored recommendation.
+
+The wireframe permits a local draft and download of a JSON record. It stores drafts only in the current browser when storage is available. A successful save names the selected action and next review. A failure to persist is disclosed. The user can clear the draft.
+
+An expansion option is unavailable while this example's demo criteria remain unsatisfied; the rationale for that restriction is visible. Other actions remain possible. Production authorization and policy enforcement must be implemented outside the interface.
+
+## 4. Three demo journeys
+
+| Example | What the user should discover | Useful action |
+| --- | --- | --- |
+| Quality regression | Overall quality improves from 95.6% to 96.2%, while complex-case quality falls from 92% to 80% | Revise the candidate before broad expansion; investigate the complex-case failure |
+| Supported pilot | Complete, comparable synthetic evidence satisfies the declared demo criteria | Consider a scoped supervised next step and state its monitoring conditions |
+| Missing evidence | Missing complex-case outcomes and human-work components prevent a supported expansion/productivity claim | Obtain the specified evidence and keep useful known findings |
+
+The quality table is an illustrative observation, not a powered significance or causal analysis. Positive status applies only to the proposed demo criteria and scope. The product does not infer clinical safety or actual savings from it.
+
+## 5. Proposed visual system
+
+The style is intentionally restrained: warm neutral canvas, dark text, thin borders, one dark teal primary action, amber for unresolved issues, red for a substantive contradiction, and green for supported conditions. Status always includes a word or sentence, not color alone.
+
+| Element | Proposed value or rule |
+| --- | --- |
+| Body font | System sans-serif stack; no remote font dependency |
+| Body text | 15–16px, line height approximately 1.5 |
+| Main heading | 30–34px, compact and descriptive |
+| Long text | Approximately 65–75 characters per line |
+| Layout | Maximum page width around 1280px; main evidence column and narrower summary column |
+| Spacing | Consistent 4/8px-based scale; 24–32px between content groups |
+| Table | Legible row spacing, aligned numbers, explicit units, short column labels |
+| Primary action | One filled action at the end of the current stage |
+| Secondary actions | Outlined or text buttons; source actions use clear labels |
+| Decoration | No gradient hero, stock image, animated counters, or nonfunctional charts |
+
+The concise visual implementation reference is [DESIGN.md](../DESIGN.md); semantic values live in `web/app/tokens.css`. The tokens and reusable status/source/error components express this specification without importing a second design system. Task-critical labels and table details use at least 14px; body text remains 16px. The wireframe establishes hierarchy and interaction, not final brand approval.
+
+## 6. State and content requirements
+
+| State | Required behavior |
+| --- | --- |
+| Scripted example | Persistent label; no fake live-model progress or model attribution |
+| Live review in the later build | Clear model/run provenance and independent check results; failures stay visible |
+| Missing outcomes | Show observed/eligible coverage and unresolved count; no fabricated rate |
+| Missing human work | State which components are unavailable; do not treat missing as zero |
+| Zero denominator | Show “Not available” with the reason |
+| Invalid scenario input | Place a specific message with the calculation; preserve valid inputs |
+| Source unavailable | Preserve the finding but label it unsupported/unresolved as appropriate |
+| Model timeout or invalid output | Return an explicit failure/handoff; do not silently substitute a scripted review |
+| Draft save failure | Preserve the form and offer download; do not announce persistence |
+| Source version changes | Mark the review for reassessment; retain the original reviewed version |
+
+The wireframe implements the three authored examples, source inspection, scenario recalculation, input validation, navigation, and local decision drafts. Model execution, file ingestion, identity, source-version monitoring and collaboration are specifications for the subsequent build.
+
+## 7. Accessibility and responsive behavior
+
+Use real headings, labels, buttons, table headers, and fieldsets. All controls need visible keyboard focus. The source drawer uses a native modal dialog with Escape, a visible close control, focus containment, and return to the invoking control. Announce concise calculation and save results politely rather than reading every keystroke.
+
+At narrow widths, stack the summary below the main review. Keep any table overflow within its own labeled region. Controls must remain reachable without clipping. The wireframe includes these behaviors, but it has not undergone a formal accessibility audit or broad assistive-technology evaluation.
+
+## 8. First usability session
+
+Give a participant the quality-regression packet without explaining the intended finding. Ask them to prepare a next action and show the evidence they would use. Then ask them to vary the realization assumption and record the decision.
+
+Observe whether they can distinguish the proposal from the review, discover the complex-case issue, understand denominators and coverage, inspect the actual source, recognize modeled capacity, and articulate the next evidence needed. Record task completion and misunderstandings rather than collecting only preference ratings. Test a positive and incomplete example as well, so the design is not optimized solely for saying no.
+
+## 9. Builder handoff
+
+Open `design/wireframe.html` directly for the standalone structural example, or use the root preview command. Read `contracts/CONTRACT.md` before implementing components. In the actual app, source displayed values from the canonical packets and shared calculation modules. Do not copy fixture-specific branching into the live AI reviewer. Keep demonstration mode and live mode explicit, with separate output provenance.
+
+## 10. Verification completed and remaining
+
+Syntax and function-level checks passed for the embedded JavaScript, all referenced element IDs, the three example states, source-span rendering, the 25% and 40% realization scenarios, invalid-input behavior, and local decision serialization. The wireframe embeds the canonical demo packets and authored reviews, including the missing packet's 940/960 observed success and 96% coverage. The downloadable record includes the evidence snapshot, authored findings, assumptions, and human choice.
+
+The reproducible checks in `tests/wireframe.test.mjs` also cover finite arithmetic/unsafe integers, unresolved source spans, and draft provenance. Unknown assumptions can remain null in a non-expansion decision; malformed or overflowing inputs cannot be saved. Restored drafts must match packet/review/policy bindings and require review and re-save before download. The tests exercise the actual embedded script with small DOM stubs; they are not browser automation.
+
+Browser rendering and native keyboard behavior remain unverified in this environment: the installed browser executable was unavailable and its standard download was blocked. The function checks used a minimal DOM stub and do not establish visual quality, responsive behavior, dialog focus containment, or accessibility conformance.
+
+Before the interview build is accepted, open the wireframe in a current browser and verify desktop/narrow layouts, table scrolling, all three stage transitions, source opening/Escape/focus return, keyboard-only form completion, restored drafts, invalid inputs, and downloaded record content. This is a short concrete review gate, not a claim that those behaviors have already passed a browser test.
+
+
+## Web implementation scope — December 1, 2026
+
+The React app follows the wireframe's neutral/teal evidence-first layout with explicit “Authored example · synthetic data” and “no live AI” labels. The one approved packet opens immediately; a selector is deferred until B08 supplies additional application paths. Requested scope and owner remain visible in every stage. Native buttons support keyboard stage navigation and focus moves to the stage heading. The source drawer uses a native modal dialog, exact source spans, Escape, focus containment and return to the trigger.
+
+All economic inputs are editable; blank means unknown, invalid values preserve other edits, and the calculation uses shared core code. Human choices start unselected. Expansion is unavailable while the demo gates fail. Rationale, change condition, owner role and a valid review date are required. Browser-local drafts are restored explicitly, must match evidence/review/policy/source versions, and require review and re-save before export. Restoration replaces the current form as disclosed next to the button and offers Undo restore to recover the prior edits. Changes invalidate the prepared export. Validation errors appear beside fields and the summary links focus those fields. An expandable check-scope explanation separates schema validity, source resolution, demo criteria, semantic support and human judgment. Clear removes the stored draft and its local history while retaining the form; its button explicitly names both. Successful saves retain prior saved records in the JSON export. History is editable browser data, not an immutable audit trail. Storage failures retain work and permit export without claiming persistence. Saves serialize through a per-packet browser lock and compare the stored revision. Another tab cannot silently replace a newer draft; the user may restore the latest draft or export their own work. A waiting save is invalidated by newer edits, and lock waiting stops after five seconds. Browsers without locks offer export rather than an unsafe write. No autosave is claimed: unsaved edits survive stage navigation; a native leave warning protects edits, but storage loss or a forced close can still lose them.
+
+See the latest entry in `09_verification.md` for browser evidence; historical wireframe-only limitations above still apply to the original HTML wireframe.

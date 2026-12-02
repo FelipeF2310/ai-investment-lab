@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "packet_id": "quality-regression",
+  "packet_version": "1.0",
+  "findings": [
+    {
+      "id": "f1",
+      "claim_id": "claim-quality",
+      "status": "contradicted",
+      "materiality": "critical",
+      "explanation": "Overall quality is 95.6% versus 96.2%, but complex quality falls from 92% to 80%. A better average does not support readiness across both groups.",
+      "supports": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m1"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m3"
+        }
+      ],
+      "contradicts": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m2"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m4"
+        }
+      ],
+      "missing_evidence": []
+    },
+    {
+      "id": "f2",
+      "claim_id": "claim-time",
+      "status": "supported",
+      "materiality": "material",
+      "explanation": "The recorded synthetic work totals are 9,000 and 6,900 minutes. The sample difference is descriptive and does not establish causal improvement.",
+      "supports": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m1"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m2"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m3"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m4"
+        },
+        {
+          "source_id": "protocol",
+          "span_id": "r3"
+        }
+      ],
+      "contradicts": [],
+      "missing_evidence": []
+    },
+    {
+      "id": "f3",
+      "claim_id": "claim-value",
+      "status": "supported",
+      "materiality": "material",
+      "explanation": "The scenario arithmetic is consistent with the stated assumptions. $6,000 is modeled capacity value less monthly cost; cash savings and one-time implementation cost are not established.",
+      "supports": [
+        {
+          "source_id": "cost-assumptions",
+          "span_id": "e1"
+        },
+        {
+          "source_id": "cost-assumptions",
+          "span_id": "e2"
+        },
+        {
+          "source_id": "cost-assumptions",
+          "span_id": "e3"
+        }
+      ],
+      "contradicts": [],
+      "missing_evidence": []
+    },
+    {
+      "id": "f4",
+      "claim_id": "claim-scope",
+      "status": "contradicted",
+      "materiality": "critical",
+      "explanation": "Broad expansion includes the complex group whose quality regresses. A routine-only continuation would additionally require a reliable eligibility process; that operational capability is not established here.",
+      "supports": [],
+      "contradicts": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m4"
+        }
+      ],
+      "missing_evidence": [
+        "Evidence that routine cases can be identified reliably before routing."
+      ]
+    }
+  ],
+  "proposed_action": "revise",
+  "action_rationale": "The aggregate improvement does not satisfy the fixed demonstration requirements for all groups. The complex-case regression prevents support for broad expansion. Preserve the promising routine result and investigate the complex group.",
+  "next_evidence": {
+    "uncertainty": "Why complex-case quality regressed and whether the candidate can meet the agreed requirement.",
+    "evidence_needed": "Review complex-case failures, revise the workflow, then evaluate on new comparable complex cases.",
+    "decision_change_condition": "The candidate meets the predeclared quality and decline requirements without unacceptable total human work.",
+    "owner_role": "Operations quality owner with the AI product manager"
+  },
+  "unresolved_questions": [
+    "Is reliable pre-routing classification available for a routine-only pilot?",
+    "Which costs and capacity realization would a real rollout produce?"
+  ],
+  "provenance": {
+    "mode": "scripted_example",
+    "model_id": null,
+    "prompt_version": "authored-example-v1",
+    "run_id": "example-quality-regression"
+  }
+}

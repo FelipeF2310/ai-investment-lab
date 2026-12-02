@@ -1,0 +1,12 @@
+{
+  "policy_id": "demo-policy-v1",
+  "version": "1.0",
+  "illustrative": true,
+  "required_slices": ["routine", "complex"],
+  "minimum_candidate_quality_rate": 0.95,
+  "maximum_subgroup_decline_pp": 2,
+  "minimum_observed_coverage_rate": 1,
+  "require_comparable_case_mix": true,
+  "require_complete_human_work_for_productivity": true,
+  "scope_note": "Demonstration criteria for synthetic administrative evidence. Passing does not establish statistical significance, causal benefit, clinical safety, or authority to deploy."
+}

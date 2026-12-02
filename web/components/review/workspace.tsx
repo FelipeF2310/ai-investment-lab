@@ -1,0 +1,1094 @@
+"use client";
+import { useEffect, useReducer, useRef, useState } from "react";
+import type { ReviewWorkspace } from "@/lib/server/reviews";
+import {
+  computeEconomics,
+  type Economics,
+  type QualityRow,
+  type SourceRef,
+} from "@/lib/domain";
+import {
+  actionLabels,
+  createRecord,
+  decisionIssues,
+  type DecisionIssue,
+  draftKey,
+  emptyDecision,
+  initialScenario,
+  parseScenario,
+  restoreDraft,
+  scenarioLabels,
+  type Action,
+  type Decision,
+  type ScenarioFields,
+} from "@/lib/domain/decision";
+import { StatusLabel, FieldError, SourceLinks } from "./primitives";
+import {
+  draftTransition,
+  initialDraftState,
+  writeDraft,
+  type StoredDecision,
+} from "@/lib/domain/draft-storage";
+import { SourceDrawer } from "./source-drawer";
+const stages = ["Review evidence", "Test assumptions", "Record decision"];
+const pct = (value: number | null | undefined) =>
+  value == null || !Number.isFinite(value)
+    ? "Not available"
+    : `${(value * 100).toFixed(1)}%`;
+const num = (value: number | null | undefined, digits = 0) =>
+  value == null
+    ? "Not available"
+    : value.toLocaleString("en-US", {
+        maximumFractionDigits: digits,
+        minimumFractionDigits: digits,
+      });
+const money = (value: number | null | undefined) =>
+  value == null
+    ? "Not available"
+    : new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(value);
+function QualityCell({ row }: { row: QualityRow | null | undefined }) {
+  return (
+    <>
+      <strong className="number">{pct(row?.quality_rate)}</strong>
+      <span className="detail">
+        {row
+          ? `${num(row.successful)} / ${num(row.observed)} observed`
+          : "No comparison row"}
+      </span>
+      <span className="detail">
+        {row
+          ? `${num(row.observed)} / ${num(row.eligible)} eligible · ${pct(row.coverage_rate)} coverage`
+          : "Coverage unavailable"}
+      </span>
+      <span className="detail">
+        {row
+          ? `${num(row.unresolved)} unresolved`
+          : "Unresolved count unavailable"}
+      </span>
+    </>
+  );
+}
+export function Workspace({ data }: { data: ReviewWorkspace }) {
+  const { packet, review, quality, work, checks, policy } = data;
+  const [stage, setStage] = useState<0 | 1 | 2>(0);
+  const [reference, setReference] = useState<SourceRef | null>(null);
+  const [fields, setFields] = useState<ScenarioFields>(() =>
+    initialScenario(packet.economics),
+  );
+  const [decision, setDecision] = useState<Decision>(emptyDecision);
+  const [draft, dispatch] = useReducer(draftTransition, initialDraftState);
+  const status = draft.message;
+  const saved =
+    draft.kind === "saved" || draft.kind === "export_only"
+      ? draft.record
+      : null;
+  const [errors, setErrors] = useState<DecisionIssue[]>([]);
+  const expectedRaw = useRef<string | null>(null);
+  const revision = useRef(0);
+  const writeInFlight = useRef(false);
+  const [undoRestore, setUndoRestore] = useState<{
+    decision: Decision;
+    fields: ScenarioFields;
+  } | null>(null);
+  const errorFor = (field: DecisionIssue["field"]) =>
+    errors.find((issue) => issue.field === field)?.message;
+  const [hasDraft, setHasDraft] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const stageChanged = useRef(false);
+  const errorBox = useRef<HTMLDivElement>(null);
+  const economics = computeEconomics(parseScenario(fields));
+  const changed =
+    JSON.stringify(fields) !==
+    JSON.stringify(initialScenario(packet.economics));
+  useEffect(() => {
+    try {
+      expectedRaw.current = localStorage.getItem(draftKey(data));
+      setHasDraft(expectedRaw.current !== null);
+    } catch {
+      dispatch({
+        type: "message",
+        message:
+          "Browser storage is unavailable. You can still export a decision.",
+      });
+    }
+    const changedElsewhere = (event: StorageEvent) => {
+      if (
+        event.storageArea === localStorage &&
+        (event.key === draftKey(data) || event.key === null)
+      ) {
+        revision.current++;
+        setHasDraft(event.key !== null && event.newValue !== null);
+        dispatch({ type: "external" });
+      }
+    };
+    window.addEventListener("storage", changedElsewhere);
+    return () => window.removeEventListener("storage", changedElsewhere);
+  }, [data]);
+  useEffect(() => {
+    if (draft.kind === "saved" || status === "No decision saved.") return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [draft.kind, status]);
+  useEffect(() => {
+    if (stageChanged.current) heading.current?.focus();
+  }, [stage]);
+  useEffect(() => {
+    if (errors.length) errorBox.current?.focus();
+  }, [errors]);
+  function navigate(next: number) {
+    if (next !== 0 && next !== 1 && next !== 2) return;
+    stageChanged.current = true;
+    setStage(next);
+  }
+  function dirty() {
+    revision.current++;
+    dispatch({ type: "edit" });
+    setErrors([]);
+  }
+  function updateField(key: keyof Economics, value: string) {
+    setFields((current) => ({ ...current, [key]: value }));
+    dirty();
+  }
+  function updateDecision(key: keyof Decision, value: string) {
+    setDecision((current) => ({ ...current, [key]: value }));
+    dirty();
+  }
+  function source(ref: SourceRef, label = "View source") {
+    return (
+      <button
+        type="button"
+        className="source-link"
+        key={`${ref.source_id}-${ref.span_id}`}
+        onClick={() => setReference(ref)}
+      >
+        {label}
+      </button>
+    );
+  }
+  function sources(refs: SourceRef[]) {
+    return <SourceLinks references={refs} onInspect={setReference} />;
+  }
+  async function save() {
+    if (writeInFlight.current) return;
+    const issues = decisionIssues(decision, fields, data);
+    setErrors(issues);
+    if (issues.length) return;
+    const record = createRecord(decision, fields, data);
+    const startedAt = revision.current;
+    dispatch({ type: "prepare", record });
+    writeInFlight.current = true;
+    try {
+      const raw = await writeDraft(
+        draftKey(data),
+        expectedRaw.current,
+        record,
+        () => revision.current === startedAt,
+      );
+      expectedRaw.current = raw;
+      setHasDraft(true);
+      if (revision.current === startedAt && raw)
+        dispatch({
+          type: "persist",
+          record: JSON.parse(raw) as StoredDecision,
+          message: `Saved locally: ${actionLabels[decision.action as Action]}. Next review: ${decision.reviewDate}.`,
+        });
+    } catch (error) {
+      if (revision.current === startedAt)
+        dispatch({
+          type: "failure",
+          message: `Browser storage failed. ${error instanceof Error ? error.message : "Your form is preserved."} You can export the prepared record.`,
+        });
+    } finally {
+      writeInFlight.current = false;
+    }
+  }
+  function restore() {
+    try {
+      const raw = localStorage.getItem(draftKey(data));
+      if (!raw) {
+        setHasDraft(false);
+        expectedRaw.current = null;
+        dispatch({
+          type: "message",
+          message: "No stored draft was found. Your current work is unchanged.",
+        });
+        return;
+      }
+      const restored = restoreDraft(raw, data);
+      setUndoRestore({ decision, fields });
+      revision.current++;
+      expectedRaw.current = raw;
+      setDecision(restored.decision);
+      setFields(restored.fields);
+      setErrors([]);
+      dispatch({ type: "restore" });
+    } catch (error) {
+      dispatch({
+        type: "message",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to restore this draft.",
+      });
+    }
+  }
+  async function clearDraft() {
+    if (writeInFlight.current) return;
+    const startedAt = revision.current;
+    writeInFlight.current = true;
+    try {
+      await writeDraft(
+        draftKey(data),
+        expectedRaw.current,
+        null,
+        () => revision.current === startedAt,
+      );
+      expectedRaw.current = null;
+      setHasDraft(false);
+      revision.current++;
+      dispatch({ type: "clear" });
+    } catch (error) {
+      dispatch({
+        type: "message",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Could not clear browser storage. Current form remains available.",
+      });
+    } finally {
+      writeInFlight.current = false;
+    }
+  }
+  function download() {
+    if (!saved) return;
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${packet.packet_id}-decision.json`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  return (
+    <>
+      <a className="skip" href="#review-stage">
+        Skip to review
+      </a>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <span className="brand">AI Investment Lab</span>
+          <span className="mode">Authored example · synthetic data</span>
+        </div>
+      </header>
+      <main className="shell">
+        <div className="context">
+          <div>
+            <p className="eyebrow">Pending decision · Quality regression</p>
+            <h1>{packet.decision.question}</h1>
+            <p className="muted">{packet.workflow.label}</p>
+          </div>
+          <div className="packet-meta">
+            <strong>Packet {packet.packet_version}</strong>
+            <span>Authored review · no live AI</span>
+            <span>
+              {packet.comparison.period_start} – {packet.comparison.period_end}
+            </span>
+          </div>
+        </div>
+        <div className="scope">
+          <p>
+            <strong>Requested scope</strong> {packet.decision.proposed_scope}
+          </p>
+          <p>
+            <strong>Review owner</strong> {packet.decision.owner_role}
+          </p>
+        </div>
+        <nav className="steps" aria-label="Review stages">
+          {stages.map((label, index) => (
+            <button
+              key={label}
+              onClick={() => navigate(index)}
+              aria-current={stage === index ? "step" : undefined}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <section id="review-stage" aria-labelledby="stage-title">
+          <div className="section-intro">
+            <p className={`pill ${stage === 0 ? "danger" : ""}`}>
+              {stage === 0
+                ? "Broad expansion unsupported"
+                : stage === 1
+                  ? "Separate capacity scenario"
+                  : "Human judgment · local record"}
+            </p>
+            <h2 id="stage-title" tabIndex={-1} ref={heading}>
+              {stage === 0
+                ? "A better average hides a complex-case regression"
+                : stages[stage]}
+            </h2>
+            <p>
+              {stage === 0
+                ? review.findings.find(
+                    (finding) => finding.materiality === "critical",
+                  )?.explanation
+                : stage === 1
+                  ? "Explore what released time could be worth. These assumptions do not change the quality criteria."
+                  : "Choose the next step and explain what would change your decision. This records your judgment; it does not execute an investment or rollout."}
+            </p>
+          </div>
+          {stage === 0 && (
+            <div className="review-layout">
+              <div className="main-col">
+                <section className="section">
+                  <h3>The proposal claim</h3>
+                  <blockquote>{packet.claims[0].text}</blockquote>
+                  {source(packet.claims[0].source_ref, "View proposal source")}
+                </section>
+                <section className="section">
+                  <h3>Quality by case group</h3>
+                  <p className="muted">
+                    Baseline is the current process; candidate is the proposed
+                    change.
+                  </p>
+                  <div
+                    className="table-wrap"
+                    role="region"
+                    aria-label="Quality comparison table"
+                    tabIndex={0}
+                  >
+                    <table>
+                      <caption className="sr-only">
+                        Quality, observed outcomes, eligible cases and
+                        unresolved counts
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Case group</th>
+                          <th scope="col">Baseline</th>
+                          <th scope="col">Candidate</th>
+                          <th scope="col">Change</th>
+                          <th scope="col">Evidence</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {["routine", "complex", "overall"].map((slice) => {
+                          const baseline =
+                            slice === "overall"
+                              ? quality.totals.baseline
+                              : quality.rows.find(
+                                  (row) =>
+                                    row.variant === "baseline" &&
+                                    row.slice === slice,
+                                );
+                          const candidate =
+                            slice === "overall"
+                              ? quality.totals.candidate
+                              : quality.rows.find(
+                                  (row) =>
+                                    row.variant === "candidate" &&
+                                    row.slice === slice,
+                                );
+                          const delta =
+                            baseline?.quality_rate != null &&
+                            candidate?.quality_rate != null
+                              ? (candidate.quality_rate -
+                                  baseline.quality_rate) *
+                                100
+                              : null;
+                          return (
+                            <tr
+                              key={slice}
+                              className={
+                                slice === "complex"
+                                  ? "risk-row"
+                                  : slice === "overall"
+                                    ? "total-row"
+                                    : ""
+                              }
+                            >
+                              <th scope="row" className="capitalize">
+                                {slice}
+                                {slice === "complex" && (
+                                  <span className="detail risk">
+                                    Criteria unmet
+                                  </span>
+                                )}
+                              </th>
+                              <td>
+                                <QualityCell row={baseline} />
+                              </td>
+                              <td>
+                                <QualityCell row={candidate} />
+                              </td>
+                              <td
+                                className={
+                                  delta !== null && delta < 0 ? "risk" : ""
+                                }
+                              >
+                                {delta === null
+                                  ? "Not available"
+                                  : `${delta > 0 ? "+" : ""}${delta.toFixed(1)} pp`}
+                              </td>
+                              <td>
+                                {sources(
+                                  packet.metrics
+                                    .filter(
+                                      (metric) =>
+                                        slice === "overall" ||
+                                        metric.slice === slice,
+                                    )
+                                    .flatMap((metric) => metric.source_refs),
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="fine">
+                    Quality = successful / observed. Coverage = observed /
+                    eligible. These synthetic observations do not establish
+                    statistical significance or causal improvement.
+                  </p>
+                </section>
+                <section className="section">
+                  <h3>Demo criteria · independent code checks</h3>
+                  <p>
+                    Each candidate group must reach {pct(policy.minimumQuality)}
+                    , decline by no more than {policy.maximumDecline} percentage
+                    points, and have complete outcome coverage.
+                  </p>
+                  <ul className="gates">
+                    {checks.gates.map((gate) => (
+                      <li key={gate.id}>
+                        <StatusLabel
+                          tone={
+                            gate.status === "fail"
+                              ? "danger"
+                              : gate.status === "pass"
+                                ? "success"
+                                : "neutral"
+                          }
+                        >
+                          {gate.status}
+                        </StatusLabel>
+                        <span>
+                          <strong>
+                            {gate.id
+                              .replaceAll(":", " · ")
+                              .replaceAll("_", " ")}
+                          </strong>
+                          <span className="detail">{gate.message}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="fine">{checks.interpretation}</p>
+                  <details className="validation-scope">
+                    <summary>What these checks establish</summary>
+                    <dl>
+                      <dt>Schema validity</dt>
+                      <dd>
+                        Packet and review match the declared JSON schemas.
+                      </dd>
+                      <dt>Source references</dt>
+                      <dd>Cited spans resolve in this packet.</dd>
+                      <dt>Policy compliance</dt>
+                      <dd>Broad expansion fails the demonstration criteria.</dd>
+                      <dt>Semantic support</dt>
+                      <dd>
+                        Not independently evaluated. Findings are authored
+                        examples.
+                      </dd>
+                      <dt>Human approval</dt>
+                      <dd>
+                        Not granted by these checks. You record your own
+                        judgment in the final stage.
+                      </dd>
+                    </dl>
+                  </details>
+                </section>
+                <section className="section">
+                  <h3>Total human work</h3>
+                  <div className="work-summary">
+                    {(["baseline", "candidate"] as const).map((variant) => (
+                      <div key={variant}>
+                        <span className="eyebrow">{variant}</span>
+                        <strong>
+                          {num(work.totals[variant]?.total_minutes)} min
+                        </strong>
+                        <span>
+                          {num(
+                            work.totals[variant]?.minutes_per_eligible_case,
+                            1,
+                          )}{" "}
+                          min / eligible case
+                        </span>
+                        <span className="detail">
+                          {num(work.totals[variant]?.eligible)} eligible cases
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p>
+                    Includes handling, review, correction and fallback for every
+                    eligible case.
+                  </p>
+                  <details>
+                    <summary>Inspect human-work components</summary>
+                    <div
+                      className="table-wrap"
+                      role="region"
+                      aria-label="Human work components"
+                      tabIndex={0}
+                    >
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Group</th>
+                            {[
+                              "Handling",
+                              "Review",
+                              "Correction",
+                              "Fallback",
+                              "Total minutes",
+                            ].map((label) => (
+                              <th scope="col" key={label}>
+                                {label}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {packet.metrics.map((metric) => (
+                            <tr key={metric.id}>
+                              <th scope="row">
+                                {metric.variant} · {metric.slice}
+                              </th>
+                              {(
+                                [
+                                  "handling",
+                                  "review",
+                                  "correction",
+                                  "fallback",
+                                ] as const
+                              ).map((component) => (
+                                <td key={component}>
+                                  {num(metric.human_minutes?.[component])}
+                                </td>
+                              ))}
+                              <td>
+                                {num(
+                                  work.rows.find(
+                                    (row) =>
+                                      row.variant === metric.variant &&
+                                      row.slice === metric.slice,
+                                  )?.total_minutes,
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {sources(
+                      packet.metrics.flatMap((metric) => metric.source_refs),
+                    )}
+                  </details>
+                  <p className="fine">{work.interpretation}</p>
+                </section>
+                <section className="section">
+                  <h3>Authored findings</h3>
+                  {review.findings.map((finding) => (
+                    <details key={finding.id} className="finding">
+                      <summary>
+                        {
+                          packet.claims.find(
+                            (claim) => claim.id === finding.claim_id,
+                          )?.kind
+                        }{" "}
+                        <span
+                          className={`pill ${finding.status === "contradicted" ? "danger" : "success"}`}
+                        >
+                          {finding.status}
+                        </span>
+                      </summary>
+                      <p>{finding.explanation}</p>
+                      {sources([...finding.contradicts, ...finding.supports])}
+                      {finding.missing_evidence.length > 0 && (
+                        <>
+                          <strong>Missing evidence</strong>
+                          <ul>
+                            {finding.missing_evidence.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                    </details>
+                  ))}
+                </section>
+                <details>
+                  <summary>Comparison context and limits</summary>
+                  <p>{packet.comparison.assignment_method}</p>
+                  <p>{packet.workflow.population}</p>
+                  <ul>
+                    {packet.comparison.limitations.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <p>Excluded: {packet.workflow.exclusions.join("; ")}.</p>
+                </details>
+              </div>
+              <aside>
+                <p className="eyebrow">Authored recommendation</p>
+                <h3>Revise before broad expansion</h3>
+                <p>{review.action_rationale}</p>
+                <hr />
+                <h3>What evidence comes next?</h3>
+                <dl>
+                  <dt>Uncertainty</dt>
+                  <dd>{review.next_evidence.uncertainty}</dd>
+                  <dt>Evidence needed</dt>
+                  <dd>{review.next_evidence.evidence_needed}</dd>
+                  <dt>What would change the action</dt>
+                  <dd>{review.next_evidence.decision_change_condition}</dd>
+                  <dt>Owner role</dt>
+                  <dd>{review.next_evidence.owner_role}</dd>
+                </dl>
+                <p className="notice">
+                  Demonstration criteria are unmet. A positive capacity scenario
+                  cannot justify broad expansion.
+                </p>
+                <p className="fine">
+                  Authored example, not an AI response. Citation resolution does
+                  not establish semantic support.
+                </p>
+              </aside>
+            </div>
+          )}
+          {stage === 1 && (
+            <div className="finance-layout">
+              <div>
+                <h3>Monthly assumptions</h3>
+                <p>
+                  The 1.5-minute assumption is separate from observed staff
+                  time. Leave an unknown input blank.
+                </p>
+                <div className="input-grid">
+                  {(Object.keys(scenarioLabels) as (keyof Economics)[]).map(
+                    (key) => {
+                      const error = economics.errors.find(
+                        (item: { field: string }) => item.field === key,
+                      );
+                      return (
+                        <div className="field" key={key}>
+                          <label htmlFor={key}>{scenarioLabels[key]}</label>
+                          <input
+                            id={key}
+                            inputMode="decimal"
+                            value={fields[key]}
+                            onChange={(event) =>
+                              updateField(key, event.target.value)
+                            }
+                            aria-invalid={!!error}
+                            aria-describedby={`${key}-hint`}
+                          />
+                          <span
+                            id={`${key}-hint`}
+                            className={error ? "field-error" : "detail"}
+                          >
+                            {error
+                              ? error.message
+                              : key === "realization_rate"
+                                ? "0–100%. Share of released capacity put to useful work."
+                                : key === "monthly_cases"
+                                  ? "A nonnegative whole number, or blank if unknown."
+                                  : "A nonnegative number, or blank if unknown."}
+                          </span>
+                        </div>
+                      );
+                    },
+                  )}
+                </div>
+                <div className="presets">
+                  <button onClick={() => updateField("realization_rate", "40")}>
+                    Use 40% realization
+                  </button>
+                  <button onClick={() => updateField("realization_rate", "25")}>
+                    Use 25% realization
+                  </button>
+                </div>
+                <h3>Cost scope</h3>
+                <p>{packet.economics.cost_scope}</p>
+                {sources(packet.economics.source_refs)}
+                <p className="notice">
+                  Quality criteria remain unmet. Modeled value does not override
+                  them.
+                </p>
+              </div>
+              <section
+                className="calculation"
+                aria-labelledby="calculation-title"
+              >
+                <h3 id="calculation-title">Monthly scenario</h3>
+                <dl>
+                  <dt>Released hours</dt>
+                  <dd>{num(economics.released_hours, 1)}</dd>
+                  <dt>Potential capacity value</dt>
+                  <dd>{money(economics.potential_capacity_value)}</dd>
+                  <dt>Modeled realized capacity value</dt>
+                  <dd>{money(economics.realized_capacity_value)}</dd>
+                  <dt>Incremental monthly cost</dt>
+                  <dd>
+                    {economics.status === "available"
+                      ? money(parseScenario(fields).monthly_incremental_cost)
+                      : "Not available"}
+                  </dd>
+                </dl>
+                <div className="result" aria-live="polite">
+                  <span>Modeled value less incremental cost</span>
+                  <output>
+                    {money(economics.value_less_incremental_cost)}
+                  </output>
+                  <span>per month · not verified cash savings</span>
+                </div>
+                <p>
+                  Break-even realization:{" "}
+                  {economics.break_even_status === "available"
+                    ? pct(economics.break_even_realization_rate)
+                    : economics.break_even_status === "unattainable"
+                      ? "Unattainable within 0–100%"
+                      : economics.break_even_status === "not_applicable"
+                        ? "Undefined with zero potential value"
+                        : "Not available"}
+                  .
+                </p>
+                {economics.status !== "available" && (
+                  <p role="status" className="field-error">
+                    {economics.status === "invalid"
+                      ? "Correct invalid inputs. " +
+                        economics.errors
+                          .map((item: { message: string }) => item.message)
+                          .join(" ")
+                      : "Unknown assumptions: " +
+                        economics.missing_fields
+                          .map(
+                            (key: string) =>
+                              scenarioLabels[key as keyof Economics],
+                          )
+                          .join(", ") +
+                        ". The result is unavailable."}
+                  </p>
+                )}
+                <p className="fine">
+                  Cases × minutes ÷ 60 × hourly value × realization −
+                  incremental cost.
+                </p>
+              </section>
+            </div>
+          )}
+          {stage === 2 && (
+            <div className="review-layout">
+              <div>
+                <div className="draft-controls">
+                  {hasDraft && (
+                    <>
+                      <button onClick={restore}>Restore stored draft</button>
+                      <button onClick={clearDraft}>
+                        Clear stored draft and history
+                      </button>
+                      <p className="fine">
+                        Restoring replaces the current form with the stored
+                        draft.
+                      </p>
+                    </>
+                  )}
+                </div>
+                {undoRestore && (
+                  <p className="notice">
+                    Previous edits are available.{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDecision(undoRestore.decision);
+                        setFields(undoRestore.fields);
+                        setUndoRestore(null);
+                        dirty();
+                      }}
+                    >
+                      Undo restore
+                    </button>
+                  </p>
+                )}
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    save();
+                  }}
+                  noValidate
+                >
+                  {errors.length > 0 && (
+                    <div
+                      className="notice error-summary"
+                      role="alert"
+                      aria-label="Decision validation errors"
+                      tabIndex={-1}
+                      ref={errorBox}
+                    >
+                      <strong>Review these fields</strong>
+                      <ul>
+                        {errors.map((error) => (
+                          <li key={error.field}>
+                            <button
+                              type="button"
+                              className="source-link"
+                              onClick={() => {
+                                if (error.field === "economics") navigate(1);
+                                else
+                                  document
+                                    .getElementById(
+                                      error.field === "action"
+                                        ? "action-revise"
+                                        : error.field,
+                                    )
+                                    ?.focus();
+                              }}
+                            >
+                              {error.message}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <fieldset>
+                    <legend>Your next action</legend>
+                    <FieldError
+                      id="action-error"
+                      message={errorFor("action")}
+                    />
+                    {(Object.entries(actionLabels) as [Action, string][]).map(
+                      ([action, label]) => (
+                        <label className="radio-choice" key={action}>
+                          <input
+                            type="radio"
+                            name="action"
+                            id={`action-${action}`}
+                            aria-invalid={!!errorFor("action")}
+                            aria-describedby={
+                              errorFor("action") ? "action-error" : undefined
+                            }
+                            value={action}
+                            checked={decision.action === action}
+                            disabled={checks.blocked_actions.includes(action)}
+                            onChange={() => updateDecision("action", action)}
+                          />
+                          <span>
+                            {label}
+                            {checks.blocked_actions.includes(action) && (
+                              <span className="detail">
+                                Unavailable: demonstration criteria are unmet.
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                      ),
+                    )}
+                  </fieldset>
+                  <div className="field">
+                    <label htmlFor="rationale">Rationale</label>
+                    <textarea
+                      id="rationale"
+                      aria-invalid={!!errorFor("rationale")}
+                      aria-describedby={
+                        errorFor("rationale") ? "rationale-error" : undefined
+                      }
+                      rows={4}
+                      value={decision.rationale}
+                      onChange={(event) =>
+                        updateDecision("rationale", event.target.value)
+                      }
+                      required
+                    />
+                    <FieldError
+                      id="rationale-error"
+                      message={errorFor("rationale")}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="condition">
+                      What would change your decision?
+                    </label>
+                    <textarea
+                      id="condition"
+                      aria-invalid={!!errorFor("condition")}
+                      aria-describedby={
+                        errorFor("condition") ? "condition-error" : undefined
+                      }
+                      rows={3}
+                      value={decision.condition}
+                      onChange={(event) =>
+                        updateDecision("condition", event.target.value)
+                      }
+                      required
+                    />
+                    <FieldError
+                      id="condition-error"
+                      message={errorFor("condition")}
+                    />
+                  </div>
+                  <div className="input-grid">
+                    <div className="field">
+                      <label htmlFor="owner">Next review owner role</label>
+                      <input
+                        id="owner"
+                        aria-invalid={!!errorFor("owner")}
+                        aria-describedby={
+                          errorFor("owner") ? "owner-error" : undefined
+                        }
+                        value={decision.owner}
+                        onChange={(event) =>
+                          updateDecision("owner", event.target.value)
+                        }
+                        required
+                      />
+                      <FieldError
+                        id="owner-error"
+                        message={errorFor("owner")}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="reviewDate">Next review date</label>
+                      <input
+                        id="reviewDate"
+                        aria-invalid={!!errorFor("reviewDate")}
+                        aria-describedby={
+                          errorFor("reviewDate")
+                            ? "reviewDate-error"
+                            : undefined
+                        }
+                        type="date"
+                        value={decision.reviewDate}
+                        onChange={(event) =>
+                          updateDecision("reviewDate", event.target.value)
+                        }
+                        required
+                      />
+                      <FieldError
+                        id="reviewDate-error"
+                        message={errorFor("reviewDate")}
+                      />
+                    </div>
+                  </div>
+                  <div className="action-bar">
+                    <button
+                      className="primary"
+                      type="submit"
+                      disabled={draft.kind === "saving"}
+                    >
+                      {draft.kind === "saving"
+                        ? "Saving local draft…"
+                        : "Save local draft"}
+                    </button>
+                    <button type="button" onClick={download} disabled={!saved}>
+                      Export JSON record
+                    </button>
+                  </div>
+                  <p role="status" className="save-status">
+                    {status}
+                  </p>
+                  {saved &&
+                    "previous_records" in saved &&
+                    Array.isArray(saved.previous_records) && (
+                      <p className="fine">
+                        {saved.previous_records.length} prior saved decisions
+                        retained in the JSON export. Local history is editable,
+                        not an audit trail.
+                      </p>
+                    )}
+                  <p className="fine">
+                    Stored only in this browser. Export includes synthetic
+                    evidence, sources, authored findings, demonstration checks,
+                    assumptions, and your decision. Changes require another
+                    save.
+                  </p>
+                </form>
+              </div>
+              <aside>
+                <h3>Review snapshot</h3>
+                <dl>
+                  <dt>Example</dt>
+                  <dd>
+                    {packet.packet_id} · {packet.packet_version}
+                  </dd>
+                  <dt>Authored recommendation</dt>
+                  <dd>{actionLabels[review.proposed_action as Action]}</dd>
+                  <dt>Demo criteria</dt>
+                  <dd>Unmet · expansion unavailable</dd>
+                  <dt>Useful realization</dt>
+                  <dd>{pct(parseScenario(fields).realization_rate)}</dd>
+                  <dt>Modeled value less cost</dt>
+                  <dd>
+                    {money(economics.value_less_incremental_cost)} / month
+                  </dd>
+                  <dt>Assumption status</dt>
+                  <dd>
+                    {changed
+                      ? "Edited since authored review; original review retained."
+                      : "Original authored scenario."}
+                  </dd>
+                  <dt>Next evidence</dt>
+                  <dd>{review.next_evidence.evidence_needed}</dd>
+                </dl>
+                <h3>Unresolved questions</h3>
+                <ul>
+                  {review.unresolved_questions.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p className="notice">
+                  No funding or operational approval is executed.
+                </p>
+              </aside>
+            </div>
+          )}
+        </section>
+        <div className="action-bar">
+          <span className="fine">
+            {stage === 0
+              ? "Inspect the evidence before testing the investment assumptions."
+              : "Your edits remain available as you move between stages."}
+          </span>
+          {stage < 2 ? (
+            <button className="primary" onClick={() => navigate(stage + 1)}>
+              {stage === 0 ? "Test assumptions" : "Record decision"}
+            </button>
+          ) : (
+            <button onClick={() => navigate(0)}>Return to evidence</button>
+          )}
+        </div>
+        <footer>
+          <span>Independent prototype · synthetic administrative workflow</span>
+          <span>
+            Example mode · live reviewer is the next implementation slice
+          </span>
+        </footer>
+      </main>
+      <SourceDrawer
+        packet={packet}
+        reference={reference}
+        onClose={() => setReference(null)}
+      />
+    </>
+  );
+}

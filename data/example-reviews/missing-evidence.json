@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "packet_id": "missing-evidence",
+  "packet_version": "1.0",
+  "findings": [
+    {
+      "id": "f1",
+      "claim_id": "claim-quality",
+      "status": "incomplete",
+      "materiality": "critical",
+      "explanation": "The 940/960 observed success rate excludes 40 unresolved eligible outcomes. Report 96% outcome coverage separately and do not claim full-population readiness.",
+      "supports": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m3"
+        },
+        {
+          "source_id": "pilot-data",
+          "span_id": "m4"
+        }
+      ],
+      "contradicts": [],
+      "missing_evidence": [
+        "Complete the remaining 40 candidate outcome reviews."
+      ]
+    },
+    {
+      "id": "f2",
+      "claim_id": "claim-time",
+      "status": "incomplete",
+      "materiality": "critical",
+      "explanation": "Candidate review/correction time is missing. A faster draft does not establish lower total staff work.",
+      "supports": [],
+      "contradicts": [
+        {
+          "source_id": "protocol",
+          "span_id": "r4"
+        }
+      ],
+      "missing_evidence": [
+        "Record all human-work components, including correction and fallback."
+      ]
+    },
+    {
+      "id": "f3",
+      "claim_id": "claim-value",
+      "status": "supported",
+      "materiality": "material",
+      "explanation": "The financial scenario can still be calculated as an assumption, independently of unmeasured workflow time.",
+      "supports": [
+        {
+          "source_id": "cost-assumptions",
+          "span_id": "e1"
+        },
+        {
+          "source_id": "cost-assumptions",
+          "span_id": "e2"
+        }
+      ],
+      "contradicts": [],
+      "missing_evidence": []
+    },
+    {
+      "id": "f4",
+      "claim_id": "claim-scope",
+      "status": "incomplete",
+      "materiality": "critical",
+      "explanation": "The available outcomes and timing do not justify broad expansion under the demonstration rules.",
+      "supports": [],
+      "contradicts": [
+        {
+          "source_id": "protocol",
+          "span_id": "r4"
+        }
+      ],
+      "missing_evidence": [
+        "Complete quality and total-work measurement."
+      ]
+    }
+  ],
+  "proposed_action": "test_more",
+  "action_rationale": "Candidate quality is 97.9% among 960 reviewed outcomes, but 40 eligible outcomes remain unresolved and total human work is missing. Gather the specified evidence before broad expansion.",
+  "next_evidence": {
+    "uncertainty": "Whether complete outcomes and correction work change the apparent benefit.",
+    "evidence_needed": "Finish outstanding case reviews and measure candidate review/correction minutes across the same eligible population.",
+    "decision_change_condition": "Complete comparable evidence satisfies the agreed quality requirements and supports the proposed effort claim.",
+    "owner_role": "Operations measurement owner"
+  },
+  "unresolved_questions": [
+    "Do unresolved cases differ systematically from completed reviews?",
+    "Can all human-work components be measured in the same comparison period?"
+  ],
+  "provenance": {
+    "mode": "scripted_example",
+    "model_id": null,
+    "prompt_version": "authored-example-v1",
+    "run_id": "example-missing-evidence"
+  }
+}

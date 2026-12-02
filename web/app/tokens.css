@@ -1,0 +1,35 @@
+/* Semantic tokens: implementation source of truth linked from DESIGN.md. */
+:root {
+  --color-text: #193438;
+  --color-text-muted: #526469;
+  --color-canvas: #f6f7f4;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #edf1ed;
+  --color-border: #d5dfdb;
+  --color-border-control: #9eb5aa;
+  --color-action: #00634f;
+  --color-action-hover: #004e3e;
+  --color-action-subtle: #e8f2ed;
+  --color-focus: #176bb0;
+  --color-danger: #92291f;
+  --color-danger-subtle: #fbece8;
+  --color-warning: #694306;
+  --color-warning-subtle: #fff3d9;
+  --color-warning-border: #bb7e1e;
+  --color-risk-row: #fff4e8;
+  --color-total-row: #f1f4f1;
+  --color-neutral-subtle: #edf0ef;
+  --color-overlay: rgba(14, 32, 30, 0.35);
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-body: 1rem;
+  --text-label: 0.875rem;
+  --text-meta: 0.8rem;
+  --radius-control: 5px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --layout-width: 1360px;
+}

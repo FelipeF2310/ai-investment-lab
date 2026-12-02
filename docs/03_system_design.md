@@ -1,0 +1,149 @@
+# System design and implementation handoff
+
+## The implementation boundary
+
+The foundation contains working validation, calculations, explicit demonstration rules, synthetic evidence, and authored example reviews. It does not call a model, authenticate an enterprise user, connect to Humana, or execute an investment decision. The wireframe demonstrates interaction structure; its review text is visibly scripted. Tomorrow's first AI implementation is one server-side evidence reviewer using the supplied prompt and response contract.
+
+The main flow is a prescribed application workflow. AI interprets source material and explains evidence; ordinary code owns arithmetic, input constraints, policy checks, identities and termination. A PM reviews the result and records a decision. This division is informed by [Sutton's procedural-versus-dynamic agent discussion, slides 22–29](https://rdi.berkeley.edu/adv-llm-agents/slides/Code%20Agents%20and%20AI%20for%20Vulnerability%20Detection.pdf), but its usefulness here still needs evaluation.
+
+| Component | Present in this foundation | Next implementation |
+| --- | --- | --- |
+| Evidence packets | Three complete synthetic packets with source spans and metrics | A viewer and approved packet selection |
+| Contracts | Packet/review JSON schemas plus cross-record validation | Apply the same contracts on every server boundary |
+| Calculations | Reusable dependency-free ES modules | Connect UI values to these exports |
+| Demonstration rules | Fixed versioned policy and pass/hold/invalid results | Load only through application-owned configuration |
+| Review text | Clearly labeled scripted examples | A live model adapter, explicitly selected and configured |
+| Correction | Versioned prompt and stopping specification | At most one checked correction, with both versions retained |
+| User decisions | Defined in the product/experience specification | Local draft and explicit export; no operational approval authority |
+| Evaluation | Development cases and a separate acceptance candidate set | Run real model reviews and evidence-based human scoring |
+
+## Data and trust boundaries
+
+`contracts/CONTRACT.md` is the field-level agreement. `contracts/evidence_packet.schema.json` and `contracts/review.schema.json` implement its shape. The core additionally checks count relationships, unique IDs, dates, packet/version binding, source-reference resolution and coverage of claims.
+
+The root schema validator implements only the subset used by these two schemas. The web server loader additionally compiles these fixed schemas with Ajv 2020-12 and ajv-formats for calendar dates; it neither coerces input nor removes unknown fields. It is not a general-purpose JSON Schema engine. If the schemas gain other keywords, extend the validator deliberately or adopt a full validator and rerun the same cases. Native JSON module imports and the tests were verified with Node 24.22.3. No runtime package dependencies are needed for the domain functions.
+
+There are four distinct kinds of information:
+
+1. **Application configuration:** fixed policy and permitted operations. Source text and model outputs cannot choose or rewrite it.
+2. **Evidence:** proposal statements, observations and assumptions, with identity, dates and exact spans. Their presence and syntactic authority label do not authenticate them or prove their truth.
+3. **Computed observations:** counts, quality/coverage rates, human work and scenario economics calculated from validated fields.
+4. **Interpretations:** AI findings and human judgments about what the evidence means. Preserve their authorship and versions.
+
+The server should resolve a packet by an allowed identifier, validate it, and retain its version and content digest for the run. Load `config/demo-policy-v1.json` from a fixed application path. Never accept a policy object, filesystem path, credential, endpoint, system prompt or tool definition from a document or the model. The current local setup demonstrates those boundaries; it does not supply production authorization or immutable audit storage.
+
+## Core API
+
+Import the public functions from `core/index.mjs`. No function performs network access or writes a file.
+
+```js
+import {
+  validatePacket, computeQuality, computeHumanWork,
+  computeEconomics, runPolicyChecks, validateReview, assessReview
+} from './core/index.mjs';
+
+const inputCheck = validatePacket(packet);
+if (!inputCheck.valid) return { state: 'invalid_input', errors: inputCheck.errors };
+
+const observations = {
+  quality: computeQuality(packet),
+  humanWork: computeHumanWork(packet),
+  economics: computeEconomics(packet.economics),
+  policy: runPolicyChecks(packet, applicationPolicy)
+};
+```
+
+| Function | Return contract and interpretation |
+| --- | --- |
+| `validatePacket(packet)` | `{valid, errors}`; errors contain `path`, `code`, `message`. Structural validity plus explicit cross-field invariants. It does not assess semantic truth. |
+| `computeQuality(packet)` | `status`, `rows`, `totals.baseline`, `totals.candidate`, `errors`, `interpretation`. Rows contain counts, `quality_rate` and `coverage_rate`. Missing variant totals are null. Status is available, partial, unavailable or invalid. |
+| `computeHumanWork(packet)` | `status`, rows and variant totals, `difference_minutes_per_case`, errors and interpretation. Total minutes become null if any required component is missing. Known component sums remain separately labeled. |
+| `computeEconomics(inputs)` | Status, released hours, potential/realized capacity value, value less incremental cost, break-even rate/status, missing fields and errors. Inputs are a separate assumption scenario. |
+| `runPolicyChecks(packet, policy)` | `status: pass/hold/invalid`, gates, `blocked_actions`, errors and interpretation. Gates expose pass/fail/unknown, affected metric IDs and source references. |
+| `validateReview(review, packet)` | Shape, packet/version binding, one finding per claim, existing citation spans and provenance constraints. Always states `semantic_support_checked:false`. |
+| `assessReview(review, packet, policy)` | Combines review validation with explicit action constraints. `status` is ready_for_human_review, needs_correction or invalid_input. A proposed expansion cannot silently pass a failed/unknown gate. |
+| `sourceIndex(packet)` | A map from source/span pairs to actual source and span objects; useful for the evidence drawer. |
+
+`ready_for_human_review` means the checkable envelope and action constraints passed. It is not an endorsement of the evidence or recommendation. Reviewers must still assess whether sources support assertions and whether a proposed action is useful.
+
+### Numerical semantics
+
+- Quality is `successful / observed`; coverage is `observed / eligible`. Show both. Unresolved cases remain `eligible - observed`.
+- No observations or no eligible cases produce null rates. Never format them as 0%, NaN or an apparent successful measurement.
+- Aggregate rates use aggregate counts, not the unweighted average of subgroup percentages.
+- Human work includes handling, review, correction and fallback across every eligible case. A null component prevents a complete total. A positive baseline-minus-candidate difference means less reported time, not proven causal savings.
+- Monthly released hours are `monthly_cases × minutes_saved_per_case / 60`. Potential value multiplies by the assumed hourly value; realized capacity value additionally multiplies by the realization assumption. Subtract the disclosed incremental monthly cost to obtain modeled value less cost.
+- All economic inputs are finite nonnegative numbers; monthly cases must be a safe integer and realization lies in [0,1]. Null means unavailable. Negative outputs such as modeled net value remain valid.
+- Break-even is `monthly_incremental_cost / potential_capacity_value`. Zero potential value yields an undefined rate and `not_applicable`; a rate above 1 is `unattainable` within the allowed realization range. Invalid/overflowing calculations return explicit errors.
+- Display rates as percentages and changes as percentage points. The configured 2-point decline boundary is inclusive; comparison uses a small floating-point tolerance, not a new business margin.
+- `computeQuality` and `computeHumanWork` summarize supplied rows. The separate policy checks detect missing required slices. No function estimates statistical significance, confidence intervals, source freshness, sample representativeness or causal effect.
+
+## Live review adapter: specification for tomorrow
+
+Use a small server endpoint to protect credentials and keep the policy under application control. A future `POST /api/reviews` accepts only a whitelisted packet ID/version and the explicitly selected review mode. It resolves the packet and policy server-side. The endpoint is a proposed contract; it is not implemented by the static preview server.
+
+The model receives the trusted `prompts/evidence_review.md`, the validated evidence packet and genuine computed observations. Use structured JSON output where the selected provider supports it. The response draft contains only `findings`, `proposed_action`, `action_rationale`, `next_evidence` and `unresolved_questions`. Stamp schema/packet/version identity and provenance in application code. Reject or ignore attempted model overrides of those fields.
+
+Suggested sequence:
+
+1. Validate inputs and resolve fixed configuration. An invalid packet goes to an explicit input-error state before any model call.
+2. Calculate observations once and preserve their inputs. No model arithmetic replaces those values.
+3. Make one model request and capture model/prompt/tool/policy/packet versions, elapsed time, usage and actual returned output.
+4. Parse the draft, bind the trusted envelope and run `assessReview`.
+5. If a specific correctable failure exists, make at most one targeted repair using `prompts/targeted_repair.md`. Expose the precise failure, not hidden acceptance labels.
+6. Validate the revised result. Preserve both outputs and differences. A second failure stops the loop.
+7. Present useful supported information and unresolved items for review. Network, timeout, parsing and provider errors remain visible; never silently replace a failed live call with a scripted example.
+
+The one-repair limit is an initial budget to compare with a first-pass baseline. [RLEF](https://arxiv.org/abs/2410.02089) informs the separation of usable feedback from held-out success tests; its code-training results do not establish the optimal workflow for this product. Do not send evaluation answer keys to either model call.
+
+No open-web search, tool framework, vector database or multi-agent orchestration is necessary to inspect these short packets. Add a retrieval tool later only if the controlled packet becomes too large or a measured context-selection problem appears. The same schema and source-span contract should survive that change.
+
+## Observable state and errors
+
+| State | User sees | System behavior |
+| --- | --- | --- |
+| Scripted example | Persistent synthetic/example label | Uses authored review text; makes no model-performance claim |
+| Invalid evidence | Field-specific issue and affected source/row | Blocks model review until corrected |
+| Computing/reviewing | A clear in-progress state and cancel option when implemented | No fake certainty or invented progress percentages |
+| Missing evidence | Supported findings plus specific missing information | Allows useful partial completion |
+| Correcting | What failed and what is being revisited | Only one checked correction |
+| Model/provider failure | Explicit failure with a retry action controlled by the user | Does not count as a substantively wrong decision or substitute an example |
+| Ready for human review | Evidence, constraints and advisory action together | No automatic operational approval |
+| Locally recorded decision | Human action, rationale, assumptions and evidence versions | Local draft/export only; identify any edits made after the reviewed run |
+
+A human decision record should retain the packet and source versions, policy version, selected assumptions, review/run identity, human action, rationale, accepted limitations, next evidence, owner and review date. If the assumptions change after review, visibly mark the saved decision as based on revised assumptions. Approval is a user action; later observed outcomes remain a separate record.
+
+## Security and authority scope
+
+Treat documents as evidence, not executable instructions. The model has no funding, policy-editing, deletion or outbound-messaging tool. The UI's local record operation is a user action. [Progent](https://arxiv.org/html/2504.11703v1) supports explicit mediation of tool capabilities; its threat scope also shows why allowed actions can still produce misleading content. Structural/source-reference checks in this package cannot replace semantic evaluation.
+
+Keep `evaluation/expected.private.json` and the acceptance set out of the served application, bundler imports and model context. A coding assistant with repository access can still read them, so the files are candidate assessment material, not a cryptographically sealed benchmark. The PM must control their use during prompt iteration. If a case informs a change, label it reused and refresh final assessment evidence.
+
+## Verification completed in this foundation
+
+`node --test tests/core.test.mjs` exercises the fixed regression, complete and missing human work, incomplete outcomes, zero denominators, a positive control, missing slices/comparability, invalid counts/IDs/refs/dates, embedded document instructions, scenario economics, stale review versions, fabricated citations/provenance and expansion conflicts. The three actual demo packets and their scripted reviews were also checked against the schemas and deterministic results.
+
+These checks establish behavior of the supplied code on those fixtures. They are not AI evaluation results, a security certification, a production readiness claim or a validated business benefit. Model quality and human review effort remain measurements to collect during the build.
+
+## Implemented web boundary — December 1, 2026
+
+`web/app/page.tsx` resolves the optional `packet` query parameter through `web/lib/server/reviews.ts`. The server-only loader explicitly imports only the quality-regression packet, its authored review and trusted demo policy. Unknown identifiers or mismatched requested `packet_version` values render the unavailable view; user input never becomes a filesystem path. Standards-based schema validation, core packet/reference validation and `assessReview` run before rendering. A server-computed SHA-256 digest binds the complete packet, review and trusted policy; the workspace key and local record binding include it, detecting content changes even if a human-readable version was not bumped. This digest is identity, not a semantic or authenticity guarantee. Invalid approved evidence fails visibly without replacement content. No API or model adapter is implemented yet.
+
+A typed boundary in `web/lib/domain/index.ts` imports the existing core modules. Server-rendered quality/human-work/policy results and the approved evidence are serialized to the client; economic edits invoke the same core economics function. Type-only fixture imports supply static types without introducing evaluation data. The fixed policy remains server-owned. The browser can view its check results, not replace server configuration. No evaluation files are imported, copied to public assets or sent to a model.
+
+`web/lib/domain/decision.ts` defines the versioned local record. Restoration checks packet, policy, source and authored-run bindings and validates user fields. Imported computed values are discarded; save/export rebuild them from current approved inputs. A saved record includes the evidence snapshot, original authored review, independent checks, selected assumptions, edited-assumption flag, unresolved questions and human action. This is editable local storage, not an immutable audit record or production authorization boundary. The subsequent B04/B05 slice must add server-owned live provenance, timeout/repair states and both original/revised model outputs.
+
+## Design/reliability refinement within B01–B03 and B06/B07
+
+The authored path has four explicit draft states: editing, saving, saved, and export-only. Only a current prepared save may transition to saved. Edits, restores and cross-tab changes invalidate prepared exports; a save captures the edit revision and cannot commit stale inputs after waiting. Each packet's browser writes serialize with a native Web Lock, compare the last observed storage value, and stop waiting after five seconds. Storage errors, conflicts, unsupported locks and quota exhaustion preserve form inputs and permit explicit export. Prior saved records remain in `previous_records`; imported history is untrusted historical data, never calculation or model input. Only a validated current binding can restore input fields. Restore offers an in-memory undo; leave warnings are best-effort, not durable autosave.
+
+The static example has no live request race. B04/B05 must bind request ID, packet/content/policy version and configuration on the server; ignore responses for superseded requests; own model provenance; enforce one repair and a total timeout; retain original/revised outputs; and exercise network/model faults. No unused request orchestrator or agent layer is introduced now.
+
+| Addition | Specific gap / existing alternative | Complexity and maintenance | Acceptance evidence |
+| --- | --- | --- | --- |
+| Ajv + ajv-formats in the web package | Root validator intentionally supports a subset; it cannot guarantee general 2020-12 semantics as contracts evolve | Two focused direct dependencies, compile fixed schemas once; preserve core domain checks and dependency-free root tests | Standards, calendar-date, extra-field, noncoercion and separate-reference tests |
+| `DESIGN.md`, semantic CSS tokens, three shared primitives | Repeated values and inconsistent field/source/status treatment | One short design reference linked to existing behavior; no design-system package or code generator | Real workflow screenshots, field association/focus, palette contrast, narrow overflow checks |
+| Native-lock storage helper + small draft reducer | Blind overwrite, unsaved restore loss, stale asynchronous save completion, missing prior records | Browser lock support required for local writes; bounded wait; storage capacity grows with saved history and may require export/clear | Competing tabs, held-lock edits/timeout, missing-lock/storage-failure tests, history preservation, reversible restore |
+| Generated invariants in existing Node tests | Fixed examples alone miss order and scale regressions | Deterministic bounded loops; no new testing library | 100 scale factors, all 101 integer realization percentages, row/source permutation |
+
+Local history is not an immutable audit log. Web Locks coordinate this app's cooperating tabs on one origin; browser extensions, manual storage edits and older app versions are not governed by that protocol. Provider reliability, server persistence, authentication and model-quality measurement remain outside this slice.

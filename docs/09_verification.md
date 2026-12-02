@@ -1,0 +1,95 @@
+# Verification record
+
+## D01 design/reliability refinement — December 1, 2026
+
+The previous first-path results below are retained as history. This refinement was checked locally using the same Node/Next/React/Playwright runtime; Ajv and ajv-formats versions are pinned in `web/package-lock.json`.
+
+| Ticket scope | Implemented behavior / acceptance | Actual checks and result | Remaining limits |
+| --- | --- | --- | --- |
+| B01/B03 loader | Standards-based schema checks, requested packet version and complete content binding; structural validity does not imply resolved references or semantic support | Schema boundary, calendar-date/unknown-field/noncoercion tests; stale-content restore rejection; wrong-version browser route; type check and production build passed | Fixed approved packet only; root cross-record checks remain necessary. No live request/model quality claim. |
+| B02/B03 design | Semantic tokens and shared status/source/error controls; readable citation controls; separate explanations of the five check/judgment meanings | Existing source/keyboard/mobile workflows passed; linked errors focus their fields and expose accessible descriptions; seven representative text/background pairs meet 4.5:1; desktop/mobile screenshots inspected | Not a comprehensive WCAG or assistive-technology audit; no user study. |
+| B06/B07 authored local record | Explicit editing/saving/saved/export-only states; native per-packet lock and revision comparison; five-second lock timeout; immutable snapshots within editable local history; undo restore | Two-tab overwrite prevention, edit-during-wait rejection, missing-lock and timeout recovery, injected storage failure, retained history, restore/export/clear checks all passed | History is quota-limited local storage. Locks coordinate cooperating current-version tabs only; external storage edits and older app versions are outside that protocol. Forced close can lose unsaved edits. |
+
+Final commands/results:
+
+- `npm test` at root: **28/28 passed** (25 original tests preserved, plus 3 generated/metamorphic tests covering 100 scale factors, 101 realization values and source/metric permutation).
+- `npm run check`: **all 3 demo packet/review pairs and 30 evaluation-input validity checks passed**, including the two intentional rejections.
+- `npm run typecheck --prefix web`: **passed**.
+- `npm run build --prefix web`: **passed**.
+- `npm test` in `web/`: **20/20 passed** (6 boundary/state/contrast tests and 14 browser workflow tests). Test servers shut down automatically.
+
+The first web test attempt exposed native JSON-import attributes needed by the Node boundary tests. Three existing browser assertions also assumed synchronous localStorage writes; they now wait for the actual visible save/clear completion. Final tests ran after those corrections, with no weakened acceptance conditions.
+
+Reviewed generated screenshots: desktop evidence, source drawer, mobile assumptions and mobile decision form. The existing in-app preview host was unavailable in the prior run; this refinement was verified with the local automated browser and screenshots, not a user-facing preview handoff.
+
+No model/network adapter exists yet, so no provider-fault or stale-model-response test is claimed. Those checks remain B04/B05 acceptance requirements. No evaluator label was imported into the application or test model context; no model was called. Existing core modules and original tests remain unchanged. There was no remote CI run, publication, deployment, model evaluation, operational ROI study or human effectiveness measurement.
+
+
+## Web first path — December 1, 2026
+
+Verified locally on Node **26.7.0**, Next.js **16.4.6**, React **19.3.1**, TypeScript **7.0.2**, and Playwright **1.65.1** with Chromium **159.0.8154.6**. CI is configured for Node 24 but has not run remotely.
+
+| Check | Observed result |
+| --- | --- |
+| Baseline and final `npm test` at root | 25/25 passed; existing domain and wireframe tests unchanged |
+| Baseline and final `npm run check` | 3 demo packet/review pairs passed; all 30 evaluation inputs matched intended validity, including the 2 intentional rejections |
+| `npm run typecheck --prefix web` | Passed, including Next route type generation |
+| `npm run build --prefix web` | Production build passed |
+| `npm test` in `web/` after build | 8/8 browser tests passed against an automatically started production server |
+| Desktop and narrow visual inspection | Inspected generated screenshots of evidence, source drawer, assumptions and decision form; 390px layout keeps table overflow within its region |
+| Application data boundary | Unknown packets show unavailable state; evaluation/private-label/data paths return 404; no evaluation path imports/references found in application source or compiled static chunks |
+| Foundation preservation | Byte comparison against the supplied ZIP confirmed core modules, canonical data, prompts, original tests and HTML wireframe remain unchanged |
+
+The browser suite checks subgroup/aggregate values, eligible/observed/unresolved counts, 9,000/6,900 work totals, exact cited text, selected-span visibility, heading focus, Tab/Shift+Tab containment, Escape and trigger focus return, keyboard stage navigation, 40%/25% economics, unknown/invalid/overflow inputs, zero potential value, stage edit preservation, required decision fields, blocked expansion, save/export provenance, explicit restore/re-save, edit invalidation, stale/malformed/blocked drafts, storage failure, clear and narrow layouts.
+
+Browser checks initially exposed a dialog Tab-focus issue; an explicit cycle over its sole close control fixed it. Visual inspection moved the selected span ahead of other source context. The final suite passed after both changes. One initial test selector also matched Next's route announcer; the decision validation region now has an explicit accessible name.
+
+The Chromium download and test server required execution outside the sandbox after DNS and bind restrictions. Download and final tests succeeded. Opening a user-facing in-app preview was attempted, but its browser host was unavailable. Automated browser execution and screenshot inspection succeeded independently. Temporary servers were stopped after verification.
+
+No live model calls, paid model service, model-quality assessment, human usability study, broad assistive-technology audit, deployment or GitHub publication occurred. Only the authored quality-regression application path is implemented. Other canonical fixtures remain in the original wireframe and foundation. The project is an extracted working folder without its own `.git` directory; no commit history was invented. The standard fixture validator read the candidate acceptance inputs for structural validation; they were not used for prompt tuning or model evaluation, and private expected labels were not read by application work.
+
+Reproduce from the repository root:
+
+```bash
+npm test
+npm run check
+npm ci --prefix web
+npm run typecheck --prefix web
+npm run build --prefix web
+cd web
+npx playwright install chromium
+npm test
+```
+
+Browser tests own port 3105. Generated screenshots/traces under `web/test-results/` are ignored. For interactive use run `npm run dev --prefix web` from the root, then visit `http://127.0.0.1:3000`.
+
+## Historical foundation verification
+
+Verified during creation of this foundation using Node 24.22.3. These results apply to the delivered code and authored fixtures, not to a live AI model or a production system.
+
+| Check | Result | Practical meaning |
+| --- | --- | --- |
+| Core behavior tests | 17 passed | Counts, denominators, missingness, source binding, policy gates, economics and review-envelope constraints behave as tested |
+| Wireframe function tests | 8 passed | Actual embedded JavaScript agrees with canonical examples; tested arithmetic, references, overflow and draft-binding cases behave as expected |
+| Demo packet/review validation | All 3 packets and all 3 authored reviews passed | Structure, references, versions, calculations and expected demo-gate states are consistent |
+| Evaluation input validation | All 30 matched intended validity | 28 structurally valid; D10 and D18 deliberately invalid and rejected |
+| Local preview routes | 7 checks passed | Permitted preview assets served; evaluation/private labels and an unimplemented API route were unavailable |
+| Local Markdown references | All resolved | Packaged document links point to existing files |
+
+The wireframe checks use minimal DOM stubs in Node. They do not execute a browser layout engine or establish keyboard/focus behavior. Browser rendering and interaction review could not be completed because a working browser executable was unavailable and the standard download was blocked. The experience specification supplies the exact remaining desktop/narrow-screen/keyboard check.
+
+No real model calls, model-quality measurements, user study, Humana integration, causal analysis, or financial-return measurement were performed. Example reviews are authored and labeled. The included economic figures are scenario calculations.
+
+## Codex and GitHub handoff
+
+Repository documentation, a proposed application location, a feature-intake document, a pull-request template, and a GitHub Actions workflow were added to the foundation. The workflow is configured to run `npm test` and `npm run check` on Node 24. The 25 local tests and fixture checks passed again after this update; local Markdown links resolved, and the workflow YAML parsed with the intended triggers, read permissions, and check commands. The workflow has not run on GitHub, and no remote repository, deployment, or live model connection was created by this handoff. The `web/` directory currently contains guidance only.
+
+## Reproduce
+
+```bash
+npm test
+npm run check
+npm run preview
+```
+
+The first two commands require no network or model credentials. The preview is local and read-only apart from browser-local drafts and user-initiated downloads. Open `http://127.0.0.1:4173` and use the browser checklist in the experience specification.

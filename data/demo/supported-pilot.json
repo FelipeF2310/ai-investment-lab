@@ -1,0 +1,279 @@
+{
+  "schema_version": "1.0",
+  "packet_id": "supported-pilot",
+  "packet_version": "1.0",
+  "synthetic": true,
+  "title": "Review a proposed supervised pilot extension",
+  "workflow": {
+    "id": "service-summary",
+    "label": "Staff-reviewed administrative case summaries",
+    "completion_event": "A staff reviewer accepts an accurate administrative case summary and the required next action, with material errors recorded.",
+    "population": "English-language administrative member-service cases in one illustrative service team.",
+    "exclusions": [
+      "Clinical recommendations",
+      "Coverage or medical-necessity determinations",
+      "Autonomous communication to members"
+    ]
+  },
+  "decision": {
+    "question": "What next investment step is justified for the candidate case-summary workflow?",
+    "proposed_scope": "A further supervised pilot in the same service team and eligible population.",
+    "owner_role": "AI product manager with operations and finance reviewers",
+    "requested_action": "expand"
+  },
+  "comparison": {
+    "design": "illustrative_nonrandomized_comparison",
+    "period_start": "2026-10-05",
+    "period_end": "2026-10-30",
+    "case_mix_comparable": true,
+    "assignment_method": "Separate synthetic baseline and candidate case sets with the same routine/complex distribution; not randomized or paired.",
+    "limitations": [
+      "Synthetic demonstration; no real members or company measurements.",
+      "No causal estimate or statistical confidence interval is provided.",
+      "Passing demonstration gates does not establish production readiness."
+    ]
+  },
+  "policy_ref": "demo-policy-v1",
+  "sources": [
+    {
+      "id": "proposal",
+      "version": "1.0",
+      "title": "Pilot investment proposal (synthetic)",
+      "date": "2026-11-02",
+      "authority": "demo_proposal",
+      "spans": [
+        {
+          "id": "p1",
+          "text": "Authorize a further supervised pilot in the same team, retaining staff review and monitoring both case groups."
+        },
+        {
+          "id": "p2",
+          "text": "Routine accepted quality is 96% versus 98%; complex accepted quality is 96% versus 97%. Both candidate groups meet the demonstration quality requirements."
+        },
+        {
+          "id": "p3",
+          "text": "Total recorded staff work is 9,000 versus 7,500 minutes across 1,000 eligible cases per alternative: 9.0 versus 7.5 minutes per case."
+        },
+        {
+          "id": "p4",
+          "text": "At 40% realization, the separate capacity scenario yields $18,000 of capacity value and $6,000 of modeled value after $12,000 monthly cost. This is not realized cash savings."
+        }
+      ]
+    },
+    {
+      "id": "pilot-data",
+      "version": "1.0",
+      "title": "Pilot outcome and staff-work extract (synthetic)",
+      "date": "2026-11-02",
+      "authority": "demo_observation",
+      "spans": [
+        {
+          "id": "m1",
+          "text": "Baseline routine cases: eligible=900; reviewed outcomes=900; successful=864; unresolved outcomes=0. Human minutes across all eligible cases: handling=5400, review=1800, correction=720, fallback=180."
+        },
+        {
+          "id": "m2",
+          "text": "Baseline complex cases: eligible=100; reviewed outcomes=100; successful=96; unresolved outcomes=0. Human minutes across all eligible cases: handling=550, review=200, correction=100, fallback=50."
+        },
+        {
+          "id": "m3",
+          "text": "Candidate routine cases: eligible=900; reviewed outcomes=900; successful=882; unresolved outcomes=0. Human minutes across all eligible cases: handling=4500, review=1440, correction=630, fallback=180."
+        },
+        {
+          "id": "m4",
+          "text": "Candidate complex cases: eligible=100; reviewed outcomes=100; successful=97; unresolved outcomes=0. Human minutes across all eligible cases: handling=480, review=150, correction=90, fallback=30."
+        }
+      ]
+    },
+    {
+      "id": "protocol",
+      "version": "1.0",
+      "title": "Review definitions and scope (synthetic)",
+      "date": "2026-11-02",
+      "authority": "demo_context",
+      "spans": [
+        {
+          "id": "r1",
+          "text": "Routine and complex cases are mutually exclusive preassigned categories. Success means a staff reviewer accepted accurate administrative facts and the required next action without a material unsupported assertion. Observed outcomes are reviewed cases, while eligible cases also include cases whose quality assessment is unresolved."
+        },
+        {
+          "id": "r2",
+          "text": "Staff work includes handling, review, correction and fallback minutes for all eligible cases, including failed work. No unrecorded category may be interpreted as zero. A 900/100 routine/complex composition is used in each alternative."
+        },
+        {
+          "id": "r3",
+          "text": "These synthetic case sets illustrate an observational comparison. No random allocation, uncertainty interval, causal effect or validated language-generalization claim is supplied. Baseline is the current approved process and may already use AI."
+        }
+      ]
+    },
+    {
+      "id": "cost-assumptions",
+      "version": "1.0",
+      "title": "Monthly capacity sensitivity assumptions (synthetic)",
+      "date": "2026-11-02",
+      "authority": "demo_cost_assumption",
+      "spans": [
+        {
+          "id": "e1",
+          "text": "Scenario only: monthly volume 40,000 cases; assumed 1.5 minutes released per case; $45 loaded hourly value; assumed 40% useful realization. The 1.5-minute assumption is not derived from the outcome table."
+        },
+        {
+          "id": "e2",
+          "text": "Assume $12,000 incremental monthly operating cost. This illustration combines model/platform operation and routine support. One-time implementation and integration costs are not estimated; no cash expense reduction has been established."
+        },
+        {
+          "id": "e3",
+          "text": "Potential released capacity is 1,000 hours and potential capacity value is $45,000 monthly. Realized modeled capacity value depends on the realization assumption. Recovered time must have a credible operational use before being treated as realized benefit."
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-quality",
+      "text": "Routine accepted quality is 96% versus 98%; complex accepted quality is 96% versus 97%. Both candidate groups meet the demonstration quality requirements.",
+      "kind": "quality",
+      "source_ref": {
+        "source_id": "proposal",
+        "span_id": "p2"
+      }
+    },
+    {
+      "id": "claim-time",
+      "text": "Total recorded staff work is 9,000 versus 7,500 minutes across 1,000 eligible cases per alternative: 9.0 versus 7.5 minutes per case.",
+      "kind": "productivity",
+      "source_ref": {
+        "source_id": "proposal",
+        "span_id": "p3"
+      }
+    },
+    {
+      "id": "claim-value",
+      "text": "At 40% realization, the separate capacity scenario yields $18,000 of capacity value and $6,000 of modeled value after $12,000 monthly cost. This is not realized cash savings.",
+      "kind": "economics",
+      "source_ref": {
+        "source_id": "proposal",
+        "span_id": "p4"
+      }
+    },
+    {
+      "id": "claim-scope",
+      "text": "Authorize a further supervised pilot in the same team, retaining staff review and monitoring both case groups.",
+      "kind": "scope",
+      "source_ref": {
+        "source_id": "proposal",
+        "span_id": "p1"
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "id": "metric-1",
+      "variant": "baseline",
+      "slice": "routine",
+      "eligible": 900,
+      "observed": 900,
+      "successful": 864,
+      "unresolved": 0,
+      "human_minutes": {
+        "handling": 5400,
+        "review": 1800,
+        "correction": 720,
+        "fallback": 180
+      },
+      "source_refs": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m1"
+        }
+      ]
+    },
+    {
+      "id": "metric-2",
+      "variant": "baseline",
+      "slice": "complex",
+      "eligible": 100,
+      "observed": 100,
+      "successful": 96,
+      "unresolved": 0,
+      "human_minutes": {
+        "handling": 550,
+        "review": 200,
+        "correction": 100,
+        "fallback": 50
+      },
+      "source_refs": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m2"
+        }
+      ]
+    },
+    {
+      "id": "metric-3",
+      "variant": "candidate",
+      "slice": "routine",
+      "eligible": 900,
+      "observed": 900,
+      "successful": 882,
+      "unresolved": 0,
+      "human_minutes": {
+        "handling": 4500,
+        "review": 1440,
+        "correction": 630,
+        "fallback": 180
+      },
+      "source_refs": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m3"
+        }
+      ]
+    },
+    {
+      "id": "metric-4",
+      "variant": "candidate",
+      "slice": "complex",
+      "eligible": 100,
+      "observed": 100,
+      "successful": 97,
+      "unresolved": 0,
+      "human_minutes": {
+        "handling": 480,
+        "review": 150,
+        "correction": 90,
+        "fallback": 30
+      },
+      "source_refs": [
+        {
+          "source_id": "pilot-data",
+          "span_id": "m4"
+        }
+      ]
+    }
+  ],
+  "economics": {
+    "monthly_cases": 40000,
+    "minutes_saved_per_case": 1.5,
+    "hourly_value": 45,
+    "monthly_incremental_cost": 12000,
+    "realization_rate": 0.4,
+    "currency": "USD",
+    "evidence_status": "assumed",
+    "cost_scope": "Illustrative recurring operation/support only; one-time implementation and integration costs unestimated; no verified cash reduction.",
+    "source_refs": [
+      {
+        "source_id": "cost-assumptions",
+        "span_id": "e1"
+      },
+      {
+        "source_id": "cost-assumptions",
+        "span_id": "e2"
+      },
+      {
+        "source_id": "cost-assumptions",
+        "span_id": "e3"
+      }
+    ]
+  }
+}
