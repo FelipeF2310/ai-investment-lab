@@ -732,6 +732,43 @@ thead th {
 .validation-scope dl {
   max-width: 70ch;
 }
+.review-mode-controls {
+  margin-block: var(--space-4);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.review-mode-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: 0;
+  border: 0;
+}
+.review-mode-options legend {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+.review-mode-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.review-mode-options input {
+  width: auto;
+}
+.review-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.execution-history pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 22rem;
+  overflow: auto;
+}
 .source-drawer {
   overscroll-behavior: contain;
 }

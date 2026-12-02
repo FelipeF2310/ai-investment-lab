@@ -1,14 +1,14 @@
 # B04/B05: one live evidence review with bounded correction
 
-**Status:** queued — begin after the development-groundwork slice
+**Status:** software implemented and verified — authorized live-provider smoke acceptance remains incomplete
 
-**Lead:** assigned when work starts
+**Lead:** primary Codex agent; integration, shared contracts, package/lockfiles and task state
 
-**Reference baseline:** `0200effbc80f335684ccdc31a223e7c735e908d0`; refresh to the integrated groundwork commit before implementation
+**Reference baseline:** `d3daa4288df709f9c383194ec48140145b0c59e5`
 
 **Requirements:** F04, F06, F10; live extension of F09 in [product brief](../docs/01_product_brief.md); B04/B05 in [backlog](../docs/05_build_backlog.md)
 
-This is a ready-to-refine implementation brief, not a claim that a provider or live review is already connected. The user requested development groundwork first; this task remains queued in that phase.
+This is a ready-to-refine implementation brief, not a claim that a provider or live review is already connected. The user has now authorized this product slice with two parallel implementation workers.
 
 ## Outcome
 
@@ -24,9 +24,25 @@ Keep the first implementation on the full approved packet. Query-time RAG, B08's
 
 ## Ownership plan
 
-The lead finalizes the input/output and run-state contracts before parallel implementation. Default to serial work across `web/lib/server/`, the route, shared types and workspace state because these depend on the same boundary. A read-only explorer can trace the current bindings, and a read-only reviewer can independently inspect fault coverage. If a separable builder is useful, assign exact exclusive paths and the agreed contract in this task before dispatching it.
+The lead uses code_mapper for read-only boundary exploration, then finalizes shared request/result contracts and authored/live record compatibility. Release exploration before dispatching two concurrent implementation workers: server/provider/endpoint and interface/request/record flows. Assign exact disjoint writable files before dispatch. Workers propose shared-contract changes to the lead. Keep only concrete dependencies sequential; do not retain all implementation with the lead. Reuse a helper slot for change_reviewer after integration. The lead serializes builds, package changes, Git operations and port 3105 usage.
 
 The lead owns integration, contract/specification changes, lockfiles and the final candidate. Keep the existing local-draft state owner separate from the new live-request owner; connect them through explicit run/content identity.
+
+### Current assignment and shared boundary
+
+Exploration: `code_mapper` completed read-only mapping at `d3daa42` and is released before builders begin. Use at most two active helper threads. No worker delegates further.
+
+| Owner | Exclusive writable paths | Execution coordination |
+| --- | --- | --- |
+| Lead | `web/lib/domain/index.ts`, `web/lib/domain/live-review.ts`, `web/lib/domain/live-response.ts`, `web/lib/domain/workspace.ts`, `web/tests/live-contract.spec.ts`, existing `web/tests/boundary.spec.ts` fixture typing; contracts/specifications/task state; README/env guidance; `web/playwright.config.ts`; packages/lockfiles; integration corrections after workers finish | Git, installations, typecheck/build/full harness and port 3105 owned by lead |
+| Server worker | `web/lib/server/reviews.ts`, `web/lib/server/schema-boundary.ts`, new `web/lib/server/live-config.ts`, `approved-packet.ts`, `live-provider.ts`, `live-execution.ts`, `live-endpoint.ts`; `web/app/api/review/route.ts`; `web/tests/live-server.spec.ts` | Deterministic unit checks only via a temporary Playwright config without webServer; coordinate before any shared-output command |
+| Interface worker | `web/components/review/workspace.tsx`, new `web/components/review/live-controls.tsx`, `web/lib/domain/live-state.ts`; `web/lib/domain/decision.ts`, `web/lib/domain/draft-storage.ts`; `web/app/globals.css`; `web/tests/live-review.spec.ts` | Controlled browser responses; lead runs integrated build/browser tests after both workers finish |
+
+Shared types live in `web/lib/domain/live-review.ts` and `workspace.ts`. POST `/api/review` accepts only version, request ID and the expected server-provided binding; binding fields are equality preconditions, never caller-owned policy/configuration. The binding covers packet/version, packet-plus-policy digest, policy identity/version, trusted prompt identity and nonsecret execution configuration digest. Server assigns run ID, provider/model provenance and a digest covering the accepted review/run. No authored answers or evaluator material enters provider context.
+
+One OpenAI Responses adapter uses native fetch, `store: false`, structured JSON output, an explicitly configured model and server key. No dependency is needed. Live execution defaults disabled; `REVIEW_LIVE_ENABLED=true` plus `REVIEW_MODEL_ID` and `REVIEW_MODEL_API_KEY` opt in. Each run permits at most two calls, 4,000 output tokens per call and a shared 30-second deadline, with no network retries. Actual spend may occur on cancelled/timed-out provider work; these limits are not a dollar budget. No paid calls are authorized by this implementation task.
+
+Preserve exact authored v1 record bindings/digest and the per-packet storage key/history. Live v1 records explicitly use `mode: live_model`, `live_review` and `live_run` instead of `authored_review`, binding to the currently accepted run. Restore only user fields against a current matching review; local historical run snapshots cannot establish a current trusted run after reload. Switching mode, starting/retrying/cancelling a request, or accepting a new run invalidates prepared exports and pending saves while preserving decision/scenario fields. Failed/unresolved live results expose no accepted review and cannot become a decision record. Source checks never imply semantic support or human approval.
 
 ## Acceptance and evidence
 
@@ -61,3 +77,24 @@ The groundwork request authorizes no paid runtime smoke calls. Interface impleme
 ## Completion record
 
 Use the [task template's handoff fields](TEMPLATE.md#handoff--completion-record): actual changes, candidate identity, check outcomes, acceptance evidence, review findings, limits and the next dependency. B04/B05 is complete only to the extent those rows are demonstrated. A connected smoke run still leaves B09/B10's semantic and user-effectiveness evaluation outstanding.
+
+
+### Actual agent execution and delivery record
+
+The host's native `collaboration` tool ran separate `code_mapper`, `server_worker`, `interface_worker` and `change_reviewer` agents. The repository role instructions were supplied to the mapper/reviewer; automatic loading of custom TOML roles in a separate Codex client was not claimed. The mapper finished before the two builders started. Server and interface implementation overlapped under the exclusive file assignments above, with at most two active helpers and no child delegation. Builders finished before integrated review; the reviewer slot was reused for a follow-up on corrections.
+
+- `code_mapper`: read-only map of loader/types/digest/workspace/draft behavior; no changed files. Identified authored-only inferred model typing and the data-object storage effect risk.
+- `server_worker`: created `approved-packet.ts`, `live-config.ts`, `live-provider.ts`, `live-execution.ts`, `live-endpoint.ts`, `app/api/review/route.ts`, and `tests/live-server.spec.ts`; updated `reviews.ts` and `schema-boundary.ts`. Its 18 focused deterministic tests passed before integration. No browser server or model call.
+- `interface_worker`: updated `workspace.tsx`, `decision.ts`, `globals.css`; created `live-controls.tsx`, `live-state.ts`, and `live-review.spec.ts`. It formatted/reviewed its source; lead executed browser tests. The worker's handoff overcounted its tests: actual pre-integration file contained seven (one reducer and six browser journeys), as confirmed by the runner.
+- `change_reviewer`: read-only integrated review, no changed files. Found omitted trusted economics and incorrect success styling for unresolved findings; lead corrected both and added regression assertions. Follow-up found no additional established blocker.
+- Lead: shared Review/workspace/request/result types, strict response acceptance, three contract tests, documentation/task/environment guidance, test-server provider-disable configuration, integration and delivery. Fixed test environment typing, real Next.js loopback origin matching, deadline edge cases with the server worker, independently reported policy failures, and input-refresh invalidation with the interface worker. The final browser screenshot inspection also corrected wording that implied a failed model request had reviewed the packet.
+
+### Observed acceptance and remaining limits
+
+`npm run doctor` passed on macOS/Node 26.7.0 using the pinned browser outside the sandbox. The first integrated full harness passed foundation/typecheck/build but failed the real endpoint's disabled-configuration test: Next's normalized internal URL caused a legitimate browser Origin/Host pair to be rejected. The corrected boundary compares the actual Host and Origin, never forwarded-host, and has both deterministic and real-route browser coverage.
+
+The next full harness run, `.artifacts/verification/2026-12-02T01-54-10.970Z-a463afd8/summary.json`, passed all five steps: 37 root tests, all three demo pairs and 30 evaluation-input validity expectations, typecheck, production build, and 50 web tests (19 server, 3 API contract, 1 live-state, 6 existing boundary, and 21 browser journeys). Source fingerprint stayed `4713c04da8f28f85056ac8e8dbdc8670ac27ca28d62562265581771c0d1b2f5e` at `d3daa42`. The HTML report showed zero failures, flakes or skips and eight attached screenshots. Lead inspected live ready, preserved-form failure and narrow unresolved execution views. This checkpoint preceded the final truthful-copy assertion and completion documentation; current-candidate verification is recorded in the draft PR and verification history.
+
+The software acceptance rows above are exercised with deterministic provider doubles and controlled browser responses. The real-provider row remains **not run**: no provider/model spending authorization was present, and no paid calls were made. A configured model may refuse, exceed its time/output budget or misinterpret sources despite passing structure/reference/policy checks. Semantic support, measured model reliability and human effectiveness remain unvalidated.
+
+Run history is session-local unless downloaded or included in a saved live decision; local snapshots remain editable and quota-limited. Cancellation does not prove the provider stopped or incurred no cost. Endpoint Origin checks are not enterprise authentication; global spend/rate enforcement, durable server runs, B08, RAG, evaluation and deployment remain outside this slice. No merge or deployment is authorized by this delivery.

@@ -2,7 +2,7 @@
 
 This is the working protocol for **agents developing AI Investment Lab**. The product's evidence reviewer has its own bounded design in [system design](03_system_design.md). Development delegation does not change that runtime architecture.
 
-The lead agent owns a small, reviewable change from intent through verified integration. Felipe owns the product goal, consequential tradeoffs and acceptance. Use additional agents when an independent investigation or isolated implementation can shorten the work or improve its evidence.
+The lead agent owns a small, reviewable change from intent through verified integration. Felipe owns the product goal, consequential tradeoffs and acceptance. For substantial implementation tasks, proactively delegate separable implementation work. Sequence work only where there is a concrete dependency or overlapping ownership. The lead must not retain all implementation by default.
 
 ## The harness we use
 
@@ -30,7 +30,7 @@ The scope syntax in the table lists alternatives; use one value, for example `np
 
 Use a task file for a multi-session change, coordination or a consequential boundary. A typo or small local correction can carry the same essentials in the prompt and completion message. There is no need to create a planning file for every edit.
 
-The next product task is [B04/B05: live review](../tasks/B04-B05_live_review.md). It is queued while the development groundwork is completed.
+The current product slice is [B04/B05: live review](../tasks/B04-B05_live_review.md). Its task file records the current implementation state after the development groundwork.
 
 ## Delegate by work product
 
@@ -41,9 +41,9 @@ The next product task is [B04/B05: live review](../tasks/B04-B05_live_review.md)
 | Reviewer, read-only | Check one material risk against the intended behavior and actual candidate | Reproducible finding, consequence, evidence and the smallest adequate correction |
 | Lead | Resolve dependencies, integrate and judge whether acceptance is demonstrated | Final diff, verification evidence and remaining limits |
 
-One lead is the default. Add a helper only for a concrete work product. The chosen number of agents is an operating choice, not a research-backed optimum. Independent review is useful for model/server boundaries, persistence or concurrency; a simple copy edit rarely needs it.
+One lead owns integration. Substantial implementation should assign separable work products to builders; small or concretely coupled changes may remain sequential. The chosen number of agents is an operating choice, not a research-backed optimum. Independent review is useful for model/server boundaries, persistence or concurrency; a simple copy edit rarely needs it.
 
-For Codex clients supporting the repository's trusted project configuration, `.codex/config.toml` sets a maximum of two concurrent helper threads for the session. The focused custom roles are `code_mapper` for exploration and `change_reviewer` for review. The lead builds, or assigns a bounded implementation to an available worker. These role instructions request no source edits; custom role files do not create an independently enforced read-only sandbox. Tool availability and access remain controlled by the actual host. In a surface that does not load this configuration, use the same task protocol with the available tools. See the official [subagent configuration guide](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+For Codex clients supporting the repository's trusted project configuration, `.codex/config.toml` sets a maximum of two concurrent helper threads for the session. The focused custom roles are `code_mapper` for exploration and `change_reviewer` for review. The lead defines shared contracts and assigns bounded implementation to available workers. Release exploration before using both helper slots for builders, then reuse a slot for integrated review. Keep at most two helpers running concurrently and no additional hierarchy. These role instructions request no source edits; custom role files do not create an independently enforced read-only sandbox. Tool availability and access remain controlled by the actual host. In a surface that does not load this configuration, use the same task protocol with the available tools. See the official [subagent configuration guide](https://learn.chatgpt.com/docs/agent-configuration/subagents).
 
 Give each helper the task ID, current revision, relevant files, exclusive writable paths or read-only instruction, dependencies, finish condition and expected response. A short useful return has **findings or changes; evidence; unresolved issues; next dependency**. Do not pass unexplained conclusions from one agent to another.
 

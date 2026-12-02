@@ -1,6 +1,6 @@
 # Build backlog and current sequence
 
-The authored quality-regression application is implemented in `web/`, including shared calculations, source inspection and local decision drafts/export. The current development groundwork establishes agent ownership, task contracts and a repeatable verification harness. B04/B05 is the next product implementation; the original ticket order is retained below with current status recorded explicitly.
+The authored quality-regression application is implemented in `web/`, including shared calculations, source inspection and local decision drafts/export. The current development groundwork establishes agent ownership, task contracts and a repeatable verification harness. B04/B05 now has a provider/UI implementation with passing integrated software verification and outstanding authorized live evidence; the original ticket order is retained below with current status recorded explicitly.
 
 ## Start the next session
 
@@ -57,9 +57,9 @@ Use a simple board: Backlog → Ready → In progress → Review → Done. Keep 
 | B01 | Done for first path; checks recorded in 09_verification.md | Separate locked Next.js/React/TypeScript package, production build, root package preserved, explicit synthetic/example labels. |
 | B02 | Done for quality-regression | Three navigable stages, persistent request/scope, human decision form. Unknown packet IDs have an unavailable state. |
 | B03 | Done for quality-regression | Shared core quality/coverage/work/gates; exact source spans with native modal focus behavior. |
-| B04–B05 | Next slice | Server-side live model, trusted run identity, structured validation, one targeted correction and distinct failure states. |
+| B04–B05 | Software implemented; authorized live smoke outstanding | Single provider boundary, trusted run identity, strict validation, one targeted correction, timeout/cancellation, stale-response rejection and truthful live records; deterministic software evidence in task/verification history. |
 | B06 | Regression example subset implemented | All scenario inputs, unknown/invalid handling and in-session/local-draft preservation. Multi-packet behavior follows B08. |
-| B07 | Authored regression subset implemented | Next evidence, local human record, export and stale-draft checks. Live original/revised run records await B04/B05. |
+| B07 | Regression example/live software implemented | Local human record, export/history and stale-draft checks; live records retain original/corrected run outputs. Actual provider evidence remains B04/B05 acceptance. |
 | B08–B11 | Backlog | Other application scenarios, real model evaluation, human usability review, controlled assessment and refinement. |
 
 This ordering brings the non-model economic/decision UI forward to satisfy the requested complete path. It increases persistence/validation work now while preserving a separate live adapter slice. The development agent/harness groundwork is separate from this product scope. Capture additional product ideas in feature intake.
@@ -72,4 +72,4 @@ This ordering brings the non-model economic/decision UI forward to satisfy the r
 | B02/B03: semantic visual tokens, reusable labels/source/error controls, explicit check meanings | Existing journey and exact evidence remain; legible table details; keyboard/modal/narrow layout preserved | 14 browser tests passed; accessible error focus/descriptions and representative palette contrast passed; screenshots inspected | `DESIGN.md` summarizes visual intent; experience specification remains authoritative. No broad assistive-technology audit. |
 | B06/B07 authored subset: guarded saves, retained history, undo restore and explicit recovery | Concurrent tabs cannot silently overwrite; edits invalidate waiting saves; timeout terminates; failure preserves work; prior records remain in export | Two-tab concurrency, edit-during-wait, missing/blocked locks, storage faults, restore/export/history checks all passed within the 20-test web suite | Browser-local history remains editable and quota-limited. No durable server persistence or live-run history yet. |
 
-B04/B05 remains the next implementation slice. Add request/content/policy/configuration version binding, stale-response rejection, server-owned provenance, one bounded correction, timeout and model/network fault-injection acceptance there. Additional product-runtime reasoning stages require measured benefit. Development agents may assist implementation under the separate bounded workflow; that does not add agents to the product.
+B04/B05 adds request/content/policy/prompt/configuration binding, stale-response rejection, server-owned provenance, one bounded correction, timeout and deterministic model/network faults. Its actual provider smoke run remains outstanding. Additional product-runtime reasoning stages require measured benefit. Development agents may assist implementation under the separate bounded workflow; that does not add agents to the product.

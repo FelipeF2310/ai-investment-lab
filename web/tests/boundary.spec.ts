@@ -23,7 +23,10 @@ import {
 import type { ReviewWorkspace } from "../lib/server/reviews";
 const data: ReviewWorkspace = {
   packet,
-  review,
+  review: {
+    ...review,
+    provenance: { ...review.provenance, mode: "scripted_example" },
+  },
   contentDigest: "approved-content",
   validation: {
     schema: "valid",

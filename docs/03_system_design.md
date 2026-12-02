@@ -2,7 +2,7 @@
 
 ## The implementation boundary
 
-The repository contains a working authored quality-regression application in `web/`, shared validation/calculations, fixed demonstration rules and synthetic evidence. It does not call a model, authenticate an enterprise user, connect to Humana, or execute an investment decision. The next product slice is B04/B05: one server-side evidence reviewer using the supplied prompt and response contract. The [development agent workflow](12_agent_development.md) and [verification harness](13_verification_map.md) help build and check the software; they are separate from this product runtime.
+The repository contains a working authored quality-regression application in `web/`, shared validation/calculations, fixed demonstration rules and synthetic evidence. The B04/B05 implementation adds an opt-in server-side evidence reviewer using the supplied prompt and response contract; a real authorized provider run remains outstanding. It does not authenticate an enterprise user, connect to Humana, or execute an investment decision. The [development agent workflow](12_agent_development.md) and [verification harness](13_verification_map.md) help build and check the software; they are separate from this product runtime.
 
 The main flow is a prescribed application workflow. AI interprets source material and explains evidence; ordinary code owns arithmetic, input constraints, policy checks, identities and termination. A PM reviews the result and records a decision. This division is informed by [Sutton's procedural-versus-dynamic agent discussion, slides 22–29](https://rdi.berkeley.edu/adv-llm-agents/slides/Code%20Agents%20and%20AI%20for%20Vulnerability%20Detection.pdf), but its usefulness here still needs evaluation.
 
@@ -12,9 +12,9 @@ The main flow is a prescribed application workflow. AI interprets source materia
 | Contracts | Core cross-record checks plus strict Ajv validation at the web server boundary | Apply contracts at the new live request/response boundary |
 | Calculations | Shared ES modules, typed web adapter and connected UI calculations | Preserve the same semantics when adding live results and other cases |
 | Demonstration rules | Fixed versioned policy loaded by the server, with explicit pass/fail/unknown gates | Bind the live run to the trusted policy/configuration |
-| Review text | Clearly labeled authored example | A configured live model adapter and truthful live provenance |
-| Correction | Versioned prompt and stopping specification | At most one checked correction, with both outputs retained |
-| User decisions | Content-bound local drafts/export, guarded saves and retained history for the authored path | Extend records to original/repaired live outputs; no operational approval authority |
+| Review text | Authored default plus opt-in provider/UI boundary with trusted provenance | Authorized live-provider smoke evidence |
+| Correction | One checked correction, both outputs retained, deterministic failure tests | Actual model behavior and measured correction usefulness |
+| User decisions | Authored/live content-bound drafts, original/repaired attempts, guarded saves and local history | Durable server history/authentication remain out of scope; no operational approval authority |
 | Evaluation | Development and candidate acceptance cases, scoring plan and blank results template | Actual model runs and evidence-based human scoring |
 
 ## Data and trust boundaries
@@ -78,13 +78,13 @@ const observations = {
 - Display rates as percentages and changes as percentage points. The configured 2-point decline boundary is inclusive; comparison uses a small floating-point tolerance, not a new business margin.
 - `computeQuality` and `computeHumanWork` summarize supplied rows. The separate policy checks detect missing required slices. No function estimates statistical significance, confidence intervals, source freshness, sample representativeness or causal effect.
 
-## Live review adapter: queued B04/B05 specification
+## Live review adapter: B04/B05 implementation
 
-Use a small server endpoint to protect credentials and keep the policy under application control. A future `POST /api/reviews` accepts only a whitelisted packet ID/version and the explicitly selected review mode. It resolves the packet and policy server-side. The endpoint is a proposed contract; neither the current Next.js application nor the static preview server implements it.
+Use a small server endpoint to protect credentials and keep the policy under application control. `POST /api/review` accepts the request contract version, request ID and expected packet/policy/prompt/configuration binding. The server independently resolves its approved packet, fixed policy and configuration. The browser origin and explicit request header are checked; this is not enterprise authorization. The static preview remains authored-only.
 
 The model receives the trusted `prompts/evidence_review.md`, the validated evidence packet and genuine computed observations. Use structured JSON output where the selected provider supports it. The response draft contains only `findings`, `proposed_action`, `action_rationale`, `next_evidence` and `unresolved_questions`. Stamp schema/packet/version identity and provenance in application code. Reject or ignore attempted model overrides of those fields.
 
-Suggested sequence:
+Execution sequence:
 
 1. Validate inputs and resolve fixed configuration. An invalid packet goes to an explicit input-error state before any model call.
 2. Calculate observations once and preserve their inputs. No model arithmetic replaces those values.
@@ -127,17 +127,17 @@ These checks establish behavior of the supplied code on those fixtures. They are
 
 ## Implemented web boundary — December 1, 2026
 
-`web/app/page.tsx` resolves the optional `packet` query parameter through `web/lib/server/reviews.ts`. The server-only loader explicitly imports only the quality-regression packet, its authored review and trusted demo policy. Unknown identifiers or mismatched requested `packet_version` values render the unavailable view; user input never becomes a filesystem path. Standards-based schema validation, core packet/reference validation and `assessReview` run before rendering. A server-computed SHA-256 digest binds the complete packet, review and trusted policy; the workspace key and local record binding include it, detecting content changes even if a human-readable version was not bumped. This digest is identity, not a semantic or authenticity guarantee. Invalid approved evidence fails visibly without replacement content. No API or model adapter is implemented yet.
+`web/app/page.tsx` resolves the optional `packet` query parameter through `web/lib/server/reviews.ts`. The server-only loader explicitly imports only the quality-regression packet, its authored review and trusted demo policy. Unknown identifiers or mismatched requested `packet_version` values render the unavailable view; user input never becomes a filesystem path. Standards-based schema validation, core packet/reference validation and `assessReview` run before rendering. A server-computed SHA-256 digest binds the complete packet, review and trusted policy; the workspace key and local record binding include it, detecting content changes even if a human-readable version was not bumped. This digest is identity, not a semantic or authenticity guarantee. Invalid approved evidence fails visibly without replacement content. The live endpoint and adapter use the separate approved-packet loader, without authored-answer imports.
 
 A typed boundary in `web/lib/domain/index.ts` imports the existing core modules. Server-rendered quality/human-work/policy results and the approved evidence are serialized to the client; economic edits invoke the same core economics function. Type-only fixture imports supply static types without introducing evaluation data. The fixed policy remains server-owned. The browser can view its check results, not replace server configuration. No evaluation files are imported, copied to public assets or sent to a model.
 
-`web/lib/domain/decision.ts` defines the versioned local record. Restoration checks packet, policy, source and authored-run bindings and validates user fields. Imported computed values are discarded; save/export rebuild them from current approved inputs. A saved record includes the evidence snapshot, original authored review, independent checks, selected assumptions, edited-assumption flag, unresolved questions and human action. This is editable local storage, not an immutable audit record or production authorization boundary. The subsequent B04/B05 slice must add server-owned live provenance, timeout/repair states and both original/revised model outputs.
+`web/lib/domain/decision.ts` defines the versioned local record. Restoration checks packet, policy, source and authored-run bindings and validates user fields. Imported computed values are discarded; save/export rebuild them from current approved inputs. A saved record includes the evidence snapshot, original authored review, independent checks, selected assumptions, edited-assumption flag, unresolved questions and human action. This is editable local storage, not an immutable audit record or production authorization boundary. B04/B05 extends this record with server-owned live provenance and both original/revised outputs; historical local runs cannot establish current trusted acceptance.
 
 ## Design/reliability refinement within B01–B03 and B06/B07
 
 The authored path has four explicit draft states: editing, saving, saved, and export-only. Only a current prepared save may transition to saved. Edits, restores and cross-tab changes invalidate prepared exports; a save captures the edit revision and cannot commit stale inputs after waiting. Each packet's browser writes serialize with a native Web Lock, compare the last observed storage value, and stop waiting after five seconds. Storage errors, conflicts, unsupported locks and quota exhaustion preserve form inputs and permit explicit export. Prior saved records remain in `previous_records`; imported history is untrusted historical data, never calculation or model input. Only a validated current binding can restore input fields. Restore offers an in-memory undo; leave warnings are best-effort, not durable autosave.
 
-The static example has no live request race. B04/B05 must bind request ID, packet/content/policy version and configuration on the server; ignore responses for superseded requests; own model provenance; enforce one repair and a total timeout; retain original/revised outputs; and exercise network/model faults. No unused request orchestrator or agent layer is introduced now.
+B04/B05 keeps request state separate from local draft state. It binds request ID, packet/content/policy/prompt/configuration on the server, rejects superseded completion in the browser, owns model provenance, enforces one repair and a shared total timeout, and retains observable attempts. Deterministic provider/network and browser tests exercise this boundary; no additional runtime agent layer is introduced.
 
 | Addition | Specific gap / existing alternative | Complexity and maintenance | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -147,3 +147,12 @@ The static example has no live request race. B04/B05 must bind request ID, packe
 | Generated invariants in existing Node tests | Fixed examples alone miss order and scale regressions | Deterministic bounded loops; no new testing library | 100 scale factors, all 101 integer realization percentages, row/source permutation |
 
 Local history is not an immutable audit log. Web Locks coordinate this app's cooperating tabs on one origin; browser extensions, manual storage edits and older app versions are not governed by that protocol. Provider reliability, server persistence, authentication and model-quality measurement remain outside this slice.
+
+
+### B04/B05 execution configuration and limits
+
+The single adapter uses native `fetch` against the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create), using [structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs). Existing Ajv and core checks still validate the returned draft independently. No SDK/orchestration dependency is added: one endpoint and one provider address this slice, and injected providers/transport make failure behavior repeatable. This keeps maintenance small but leaves provider portability outside scope.
+
+Server environment explicitly opts in with `REVIEW_LIVE_ENABLED=true`, `REVIEW_MODEL_ID` and `REVIEW_MODEL_API_KEY`. Defaults are disabled; keys never enter bindings or browser data. Each request permits at most two provider calls, 4,000 output tokens each and a shared 30-second deadline, with `store: false`. The browser separately bounds waiting and supports cancellation. The endpoint caps inbound body size and the transport bounds provider response bytes. Same-origin protection does not authorize an internet-facing paid endpoint; deployment, authentication, persistent run storage and service-wide rate/spend enforcement are outside this local slice.
+
+Decision input changes preserve the form and invalidate prepared exports. Review mode/run changes also invalidate waiting saves, without resetting the storage revision used for cross-tab conflict detection. Successful live records include the execution run; failed/unresolved attempts remain inspectable as execution evidence, not accepted recommendations. A valid schema, resolved references, fixed-policy compliance, semantic support and human judgment remain distinct.

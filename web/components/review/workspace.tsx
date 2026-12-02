@@ -1,6 +1,15 @@
 "use client";
 import { useEffect, useReducer, useRef, useState } from "react";
-import type { ReviewWorkspace } from "@/lib/server/reviews";
+import type { ReviewWorkspace } from "@/lib/domain/workspace";
+import {
+  LIVE_REQUEST_VERSION,
+  sameLiveBinding,
+  type LiveRequest,
+  type LiveRun,
+} from "@/lib/domain/live-review";
+import { liveTransition, type LiveState } from "@/lib/domain/live-state";
+import { parseLiveResult } from "@/lib/domain/live-response";
+import { LiveControls } from "./live-controls";
 import {
   computeEconomics,
   type Economics,
@@ -31,6 +40,8 @@ import {
 } from "@/lib/domain/draft-storage";
 import { SourceDrawer } from "./source-drawer";
 const stages = ["Review evidence", "Test assumptions", "Record decision"];
+const workspaceIdentity = (data: ReviewWorkspace) =>
+  `${data.contentDigest}:${JSON.stringify(data.liveBinding ?? null)}`;
 const pct = (value: number | null | undefined) =>
   value == null || !Number.isFinite(value)
     ? "Not available"
@@ -72,7 +83,40 @@ function QualityCell({ row }: { row: QualityRow | null | undefined }) {
     </>
   );
 }
-export function Workspace({ data }: { data: ReviewWorkspace }) {
+export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
+  const [live, dispatchLive] = useReducer(liveTransition, {
+    mode: "example",
+  } as LiveState);
+  const [runHistory, setRunHistory] = useState<LiveRun[]>([]);
+  const activeRequest = useRef<{
+    request: LiveRequest;
+    controller: AbortController;
+  } | null>(null);
+  const authoredRef = useRef(authored);
+  authoredRef.current = authored;
+  const inputIdentity = workspaceIdentity(authored);
+  const previousIdentity = useRef(inputIdentity);
+  const inputsCurrent = previousIdentity.current === inputIdentity;
+  const accepted =
+    live.mode === "live" &&
+    live.phase === "complete" &&
+    live.result.status === "ready" &&
+    inputsCurrent &&
+    !!authored.liveBinding &&
+    sameLiveBinding(live.result.run.binding, authored.liveBinding)
+      ? live.result
+      : null;
+  const data: ReviewWorkspace = accepted
+    ? {
+        ...authored,
+        review: accepted.review,
+        contentDigest: accepted.content_digest,
+        liveRun: accepted.run,
+      }
+    : authored;
+  const isLive = live.mode === "live";
+  const reviewAvailable = !isLive || accepted !== null;
+  const storageKey = draftKey(authored);
   const { packet, review, quality, work, checks, policy } = data;
   const [stage, setStage] = useState<0 | 1 | 2>(0);
   const [reference, setReference] = useState<SourceRef | null>(null);
@@ -83,7 +127,7 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
   const [draft, dispatch] = useReducer(draftTransition, initialDraftState);
   const status = draft.message;
   const saved =
-    draft.kind === "saved" || draft.kind === "export_only"
+    inputsCurrent && (draft.kind === "saved" || draft.kind === "export_only")
       ? draft.record
       : null;
   const [errors, setErrors] = useState<DecisionIssue[]>([]);
@@ -106,7 +150,7 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     JSON.stringify(initialScenario(packet.economics));
   useEffect(() => {
     try {
-      expectedRaw.current = localStorage.getItem(draftKey(data));
+      expectedRaw.current = localStorage.getItem(storageKey);
       setHasDraft(expectedRaw.current !== null);
     } catch {
       dispatch({
@@ -118,7 +162,7 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     const changedElsewhere = (event: StorageEvent) => {
       if (
         event.storageArea === localStorage &&
-        (event.key === draftKey(data) || event.key === null)
+        (event.key === storageKey || event.key === null)
       ) {
         revision.current++;
         setHasDraft(event.key !== null && event.newValue !== null);
@@ -127,7 +171,7 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     };
     window.addEventListener("storage", changedElsewhere);
     return () => window.removeEventListener("storage", changedElsewhere);
-  }, [data]);
+  }, [storageKey]);
   useEffect(() => {
     if (draft.kind === "saved" || status === "No decision saved.") return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -149,6 +193,129 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     revision.current++;
     dispatch({ type: "edit" });
     setErrors([]);
+  }
+  useEffect(
+    () => () => {
+      activeRequest.current?.controller.abort();
+      activeRequest.current = null;
+    },
+    [],
+  );
+  function stopRequest() {
+    const pending = activeRequest.current;
+    activeRequest.current = null;
+    pending?.controller.abort();
+  }
+  useEffect(() => {
+    if (previousIdentity.current === inputIdentity) return;
+    previousIdentity.current = inputIdentity;
+    stopRequest();
+    dirty();
+    dispatchLive({ type: "mode", mode: live.mode });
+  }, [inputIdentity, live.mode]);
+  function changeMode(mode: "example" | "live") {
+    if (mode === live.mode) return;
+    stopRequest();
+    dirty();
+    dispatchLive({ type: "mode", mode });
+  }
+  function cancelLive() {
+    stopRequest();
+    dirty();
+    dispatchLive({ type: "cancel" });
+  }
+  async function requestLive() {
+    if (live.mode !== "live" || activeRequest.current) return;
+    stopRequest();
+    dirty();
+    const request: LiveRequest = {
+      request_version: LIVE_REQUEST_VERSION,
+      request_id: crypto.randomUUID(),
+      binding: authored.liveBinding ?? {
+        packet_id: packet.packet_id,
+        packet_version: packet.packet_version,
+        evidence_digest: "unavailable",
+        policy_id: policy.id,
+        policy_version: policy.version,
+        prompt_version: "unavailable",
+        configuration_digest: "unavailable",
+      },
+    };
+    dispatchLive({ type: "start", request });
+    if (!authored.liveBinding) {
+      dispatchLive({
+        type: "error",
+        requestId: request.request_id,
+        message:
+          "Live review configuration is unavailable. Reload to obtain the current server binding; your form is preserved.",
+      });
+      return;
+    }
+    const pending = { request, controller: new AbortController() };
+    activeRequest.current = pending;
+    const current = () =>
+      activeRequest.current === pending &&
+      workspaceIdentity(authoredRef.current) === inputIdentity &&
+      !!authoredRef.current.liveBinding &&
+      sameLiveBinding(request.binding, authoredRef.current.liveBinding);
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
+    try {
+      const response = await Promise.race([
+        (async () => {
+          const response = await fetch("/api/review", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Review-Request": "1",
+            },
+            body: JSON.stringify(request),
+            signal: pending.controller.signal,
+          });
+          const parsed = parseLiveResult(
+            await response.json(),
+            request,
+            authored,
+          );
+          if (!response.ok && parsed.status === "ready")
+            throw new Error("Unexpected response status.");
+          return parsed;
+        })(),
+        new Promise<never>((_, reject) => {
+          timeout = setTimeout(() => {
+            timedOut = true;
+            pending.controller.abort();
+            reject(new Error("The request timed out."));
+          }, 35_000);
+        }),
+      ]);
+      if (!current()) return;
+      activeRequest.current = null;
+      dirty();
+      if (response.run)
+        setRunHistory((history) =>
+          history.some((run) => run.run_id === response.run!.run_id)
+            ? history
+            : [...history, response.run!],
+        );
+      dispatchLive({
+        type: "complete",
+        requestId: request.request_id,
+        result: response,
+      });
+    } catch {
+      if (!current()) return;
+      activeRequest.current = null;
+      dispatchLive({
+        type: "error",
+        requestId: request.request_id,
+        message: timedOut
+          ? "Live review timed out. Your form is preserved. Retry when ready; provider usage may already have occurred."
+          : "The live response could not be accepted. The network or returned review did not match this request. Your form is preserved; retry or return to the authored example.",
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
   }
   function updateField(key: keyof Economics, value: string) {
     setFields((current) => ({ ...current, [key]: value }));
@@ -174,6 +341,14 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     return <SourceLinks references={refs} onInspect={setReference} />;
   }
   async function save() {
+    if (!reviewAvailable || !inputsCurrent) {
+      dispatch({
+        type: "message",
+        message:
+          "A current live review must complete before saving. Your form is preserved.",
+      });
+      return;
+    }
     if (writeInFlight.current) return;
     const issues = decisionIssues(decision, fields, data);
     setErrors(issues);
@@ -184,10 +359,12 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     writeInFlight.current = true;
     try {
       const raw = await writeDraft(
-        draftKey(data),
+        storageKey,
         expectedRaw.current,
         record,
-        () => revision.current === startedAt,
+        () =>
+          revision.current === startedAt &&
+          workspaceIdentity(authoredRef.current) === inputIdentity,
       );
       expectedRaw.current = raw;
       setHasDraft(true);
@@ -208,8 +385,16 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     }
   }
   function restore() {
+    if (!reviewAvailable || !inputsCurrent) {
+      dispatch({
+        type: "message",
+        message:
+          "Complete a current live review before restoring matching live inputs, or return to the authored example. Stored history and your form are preserved.",
+      });
+      return;
+    }
     try {
-      const raw = localStorage.getItem(draftKey(data));
+      const raw = localStorage.getItem(storageKey);
       if (!raw) {
         setHasDraft(false);
         expectedRaw.current = null;
@@ -243,10 +428,12 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     writeInFlight.current = true;
     try {
       await writeDraft(
-        draftKey(data),
+        storageKey,
         expectedRaw.current,
         null,
-        () => revision.current === startedAt,
+        () =>
+          revision.current === startedAt &&
+          workspaceIdentity(authoredRef.current) === inputIdentity,
       );
       expectedRaw.current = null;
       setHasDraft(false);
@@ -265,7 +452,7 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
     }
   }
   function download() {
-    if (!saved) return;
+    if (!saved || !reviewAvailable || !inputsCurrent) return;
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" }),
     );
@@ -283,7 +470,11 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
       <header className="topbar">
         <div className="topbar-inner">
           <span className="brand">AI Investment Lab</span>
-          <span className="mode">Authored example · synthetic data</span>
+          <span className="mode">
+            {isLive
+              ? "Live review mode · synthetic data"
+              : "Authored example · synthetic data"}
+          </span>
         </div>
       </header>
       <main className="shell">
@@ -295,7 +486,13 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
           </div>
           <div className="packet-meta">
             <strong>Packet {packet.packet_version}</strong>
-            <span>Authored review · no live AI</span>
+            <span>
+              {isLive
+                ? accepted
+                  ? `Live model · ${review.provenance.model_id}`
+                  : "Live review not yet available"
+                : "Authored review · no live AI"}
+            </span>
             <span>
               {packet.comparison.period_start} – {packet.comparison.period_end}
             </span>
@@ -309,6 +506,13 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
             <strong>Review owner</strong> {packet.decision.owner_role}
           </p>
         </div>
+        <LiveControls
+          state={live}
+          history={runHistory}
+          onMode={changeMode}
+          onStart={requestLive}
+          onCancel={cancelLive}
+        />
         <nav className="steps" aria-label="Review stages">
           {stages.map((label, index) => (
             <button
@@ -336,9 +540,11 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
             </h2>
             <p>
               {stage === 0
-                ? review.findings.find(
-                    (finding) => finding.materiality === "critical",
-                  )?.explanation
+                ? reviewAvailable
+                  ? review.findings.find(
+                      (finding) => finding.materiality === "critical",
+                    )?.explanation
+                  : "The deterministic evidence remains available. No live findings or recommendation have been accepted for this request."
                 : stage === 1
                   ? "Explore what released time could be worth. These assumptions do not change the quality criteria."
                   : "Choose the next step and explain what would change your decision. This records your judgment; it does not execute an investment or rollout."}
@@ -498,16 +704,23 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
                     <dl>
                       <dt>Schema validity</dt>
                       <dd>
-                        Packet and review match the declared JSON schemas.
+                        {reviewAvailable
+                          ? "Packet and review match the declared JSON schemas."
+                          : "The packet matches its declared schema. No live review has passed checks yet."}
                       </dd>
                       <dt>Source references</dt>
-                      <dd>Cited spans resolve in this packet.</dd>
+                      <dd>
+                        {reviewAvailable
+                          ? "Cited spans resolve in this packet."
+                          : "Packet sources remain inspectable; live review references have not passed checks."}
+                      </dd>
                       <dt>Policy compliance</dt>
                       <dd>Broad expansion fails the demonstration criteria.</dd>
                       <dt>Semantic support</dt>
                       <dd>
-                        Not independently evaluated. Findings are authored
-                        examples.
+                        {isLive
+                          ? "Not independently evaluated. A model response and resolved citations do not establish semantic support."
+                          : "Not independently evaluated. Findings are authored examples."}
                       </dd>
                       <dt>Human approval</dt>
                       <dd>
@@ -606,37 +819,41 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
                   </details>
                   <p className="fine">{work.interpretation}</p>
                 </section>
-                <section className="section">
-                  <h3>Authored findings</h3>
-                  {review.findings.map((finding) => (
-                    <details key={finding.id} className="finding">
-                      <summary>
-                        {
-                          packet.claims.find(
-                            (claim) => claim.id === finding.claim_id,
-                          )?.kind
-                        }{" "}
-                        <span
-                          className={`pill ${finding.status === "contradicted" ? "danger" : "success"}`}
-                        >
-                          {finding.status}
-                        </span>
-                      </summary>
-                      <p>{finding.explanation}</p>
-                      {sources([...finding.contradicts, ...finding.supports])}
-                      {finding.missing_evidence.length > 0 && (
-                        <>
-                          <strong>Missing evidence</strong>
-                          <ul>
-                            {finding.missing_evidence.map((item) => (
-                              <li key={item}>{item}</li>
-                            ))}
-                          </ul>
-                        </>
-                      )}
-                    </details>
-                  ))}
-                </section>
+                {reviewAvailable && (
+                  <section className="section">
+                    <h3>
+                      {isLive ? "Live model findings" : "Authored findings"}
+                    </h3>
+                    {review.findings.map((finding) => (
+                      <details key={finding.id} className="finding">
+                        <summary>
+                          {
+                            packet.claims.find(
+                              (claim) => claim.id === finding.claim_id,
+                            )?.kind
+                          }{" "}
+                          <span
+                            className={`pill ${finding.status === "contradicted" ? "danger" : finding.status === "supported" ? "success" : ""}`}
+                          >
+                            {finding.status}
+                          </span>
+                        </summary>
+                        <p>{finding.explanation}</p>
+                        {sources([...finding.contradicts, ...finding.supports])}
+                        {finding.missing_evidence.length > 0 && (
+                          <>
+                            <strong>Missing evidence</strong>
+                            <ul>
+                              {finding.missing_evidence.map((item) => (
+                                <li key={item}>{item}</li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </details>
+                    ))}
+                  </section>
+                )}
                 <details>
                   <summary>Comparison context and limits</summary>
                   <p>{packet.comparison.assignment_method}</p>
@@ -650,29 +867,48 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
                 </details>
               </div>
               <aside>
-                <p className="eyebrow">Authored recommendation</p>
-                <h3>Revise before broad expansion</h3>
-                <p>{review.action_rationale}</p>
-                <hr />
-                <h3>What evidence comes next?</h3>
-                <dl>
-                  <dt>Uncertainty</dt>
-                  <dd>{review.next_evidence.uncertainty}</dd>
-                  <dt>Evidence needed</dt>
-                  <dd>{review.next_evidence.evidence_needed}</dd>
-                  <dt>What would change the action</dt>
-                  <dd>{review.next_evidence.decision_change_condition}</dd>
-                  <dt>Owner role</dt>
-                  <dd>{review.next_evidence.owner_role}</dd>
-                </dl>
-                <p className="notice">
-                  Demonstration criteria are unmet. A positive capacity scenario
-                  cannot justify broad expansion.
-                </p>
-                <p className="fine">
-                  Authored example, not an AI response. Citation resolution does
-                  not establish semantic support.
-                </p>
+                {reviewAvailable ? (
+                  <>
+                    <p className="eyebrow">
+                      {isLive
+                        ? "Live model recommendation"
+                        : "Authored recommendation"}
+                    </p>
+                    <h3>
+                      {isLive
+                        ? actionLabels[review.proposed_action as Action]
+                        : "Revise before broad expansion"}
+                    </h3>
+                    <p>{review.action_rationale}</p>
+                    <hr />
+                    <h3>What evidence comes next?</h3>
+                    <dl>
+                      <dt>Uncertainty</dt>
+                      <dd>{review.next_evidence.uncertainty}</dd>
+                      <dt>Evidence needed</dt>
+                      <dd>{review.next_evidence.evidence_needed}</dd>
+                      <dt>What would change the action</dt>
+                      <dd>{review.next_evidence.decision_change_condition}</dd>
+                      <dt>Owner role</dt>
+                      <dd>{review.next_evidence.owner_role}</dd>
+                    </dl>
+                    <p className="notice">
+                      Demonstration criteria are unmet. A positive capacity
+                      scenario cannot justify broad expansion.
+                    </p>
+                    <p className="fine">
+                      {isLive
+                        ? "Model output, not human approval. Citation resolution does not establish semantic support."
+                        : "Authored example, not an AI response. Citation resolution does not establish semantic support."}
+                    </p>
+                  </>
+                ) : (
+                  <p className="notice">
+                    No accepted live recommendation. Request or retry a live
+                    review, or explicitly return to the authored example. No
+                    example has been substituted.
+                  </p>
+                )}
               </aside>
             </div>
           )}
@@ -994,13 +1230,17 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
                     <button
                       className="primary"
                       type="submit"
-                      disabled={draft.kind === "saving"}
+                      disabled={draft.kind === "saving" || !reviewAvailable}
                     >
                       {draft.kind === "saving"
                         ? "Saving local draft…"
                         : "Save local draft"}
                     </button>
-                    <button type="button" onClick={download} disabled={!saved}>
+                    <button
+                      type="button"
+                      onClick={download}
+                      disabled={!saved || !reviewAvailable}
+                    >
                       Export JSON record
                     </button>
                   </div>
@@ -1018,9 +1258,12 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
                     )}
                   <p className="fine">
                     Stored only in this browser. Export includes synthetic
-                    evidence, sources, authored findings, demonstration checks,
-                    assumptions, and your decision. Changes require another
-                    save.
+                    evidence, sources,{" "}
+                    {isLive
+                      ? "live findings and execution record"
+                      : "authored findings"}
+                    , demonstration checks, assumptions, and your decision.
+                    Changes require another save.
                   </p>
                 </form>
               </div>
@@ -1031,8 +1274,16 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
                   <dd>
                     {packet.packet_id} · {packet.packet_version}
                   </dd>
-                  <dt>Authored recommendation</dt>
-                  <dd>{actionLabels[review.proposed_action as Action]}</dd>
+                  <dt>
+                    {isLive
+                      ? "Live model recommendation"
+                      : "Authored recommendation"}
+                  </dt>
+                  <dd>
+                    {reviewAvailable
+                      ? actionLabels[review.proposed_action as Action]
+                      : "No accepted live recommendation"}
+                  </dd>
                   <dt>Demo criteria</dt>
                   <dd>Unmet · expansion unavailable</dd>
                   <dt>Useful realization</dt>
@@ -1044,17 +1295,26 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
                   <dt>Assumption status</dt>
                   <dd>
                     {changed
-                      ? "Edited since authored review; original review retained."
-                      : "Original authored scenario."}
+                      ? isLive
+                        ? "Edited local assumptions; live requests use the original packet scenario."
+                        : "Edited since authored review; original review retained."
+                      : isLive
+                        ? "Original packet scenario."
+                        : "Original authored scenario."}
                   </dd>
                   <dt>Next evidence</dt>
-                  <dd>{review.next_evidence.evidence_needed}</dd>
+                  <dd>
+                    {reviewAvailable
+                      ? review.next_evidence.evidence_needed
+                      : "Awaiting a checked live review."}
+                  </dd>
                 </dl>
                 <h3>Unresolved questions</h3>
                 <ul>
-                  {review.unresolved_questions.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
+                  {reviewAvailable &&
+                    review.unresolved_questions.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
                 </ul>
                 <p className="notice">
                   No funding or operational approval is executed.
@@ -1080,7 +1340,9 @@ export function Workspace({ data }: { data: ReviewWorkspace }) {
         <footer>
           <span>Independent prototype · synthetic administrative workflow</span>
           <span>
-            Example mode · live reviewer is the next implementation slice
+            {isLive
+              ? "Live review mode · human judgment remains required"
+              : "Authored example mode · live review available by explicit request"}
           </span>
         </footer>
       </main>

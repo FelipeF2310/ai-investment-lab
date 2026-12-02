@@ -29,3 +29,15 @@ export function validateSchemaBoundary(packet: unknown, review: unknown) {
   }));
   return { valid: packetValid && reviewValid, packetErrors, reviewErrors };
 }
+
+export function validatePacketSchema(packet: unknown) {
+  const valid = packetValidator(packet);
+  return {
+    valid: !!valid,
+    errors: (packetValidator.errors ?? []).map((error) => ({
+      path: error.instancePath,
+      code: error.keyword,
+      message: error.message ?? "Invalid packet.",
+    })),
+  };
+}

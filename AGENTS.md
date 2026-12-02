@@ -6,15 +6,15 @@ This is an independent Humana interview prototype using synthetic evidence. Prod
 
 Inspect the branch, revision and working tree; preserve work already present. Read the selected task, [current backlog](docs/05_build_backlog.md), and only the specifications and code needed for that task. Use [the development workflow](docs/12_agent_development.md) for delegation and handoff.
 
-The Next.js app already exists in `web/`. It serves the authored quality-regression path. Shared calculations, strict server validation, source inspection, economics, content-bound drafts and concurrent-save protection already work. Preserve them; do not scaffold again. Live review, executed repair, the other two Next.js cases, RAG, and measured model/user results remain separate pending work. [B04/B05](tasks/B04-B05_live_review.md) is the next product task, not permission to execute the entire backlog.
+The Next.js app already exists in `web/`. It serves the authored quality-regression path. Shared calculations, strict server validation, source inspection, economics, content-bound drafts and concurrent-save protection already work. Preserve them; do not scaffold again. The B04/B05 provider/UI lifecycle and one-correction path have deterministic tests; actual provider evidence remains outstanding in [the task](tasks/B04-B05_live_review.md). Other Next.js cases, RAG and measured model/user results remain outside this slice.
 
-## Use development agents selectively
+## Delegate substantial implementation
 
-One lead owns the task, integration and final report. Delegate independent work when it will save time or improve the evidence; use fewer agents for small or coupled changes. The local Codex configuration allows at most two concurrent helpers by default. This is a project operating choice.
+One lead owns the task, integration and final report. For substantial implementation tasks, proactively delegate separable implementation work. Keep work sequential where a concrete dependency or overlapping ownership requires it; do not leave all implementation with the lead by default. The local Codex configuration allows at most two concurrent helpers by default. This is a project operating choice.
 
 - `code_mapper`: trace relevant code and tests; return file/symbol references and specific uncertainties without editing source.
 - `change_reviewer`: inspect the actual candidate diff against acceptance criteria; reproduce consequential findings with evidence. It may run agreed checks but does not edit source or weaken tests.
-- The lead implements; use a built-in worker for a bounded independent implementation only with explicit file ownership and handoff requirements.
+- Implementation workers own bounded, separable changes with explicit file ownership and handoff requirements. The lead owns shared contracts, package/lockfiles, task state, integration and delivery. Reuse helper slots between exploration, implementation and review; do not create another delegation hierarchy.
 
 Give each helper the goal, base revision, scope, owned files, relevant contracts, acceptance criteria and required return format. Helpers should return to the lead rather than delegate another layer. Do not ask the user to coordinate agents.
 
@@ -74,4 +74,4 @@ For multi-step work, use [the task template](tasks/TEMPLATE.md), or keep the sam
 
 Use `docs/02_experience_spec.md` as the behavioral authority and `DESIGN.md` as its concise visual implementation reference. Extend the single-reviewer architecture and one-correction limit; do not introduce persona teams, autonomous agents or orchestration without measured need. Prefer deterministic code, native browser capabilities and existing tools. Before adding a dependency, document or abstraction, record the specific failure addressed, why existing capabilities are insufficient, added failure modes, a measurable acceptance check and the maintenance tradeoff in the existing specification/backlog.
 
-At actual execution boundaries, distinguish standards-based schema validity, source resolution, fixed-policy compliance, semantic support and human judgment. Bind versions/content, preserve user work, reject stale asynchronous completion and retain observable records. Add tests for demonstrated failures and useful invariants; passing code checks does not establish model quality or user effectiveness. Keep model request/repair concurrency work in B04/B05 rather than inventing an unused orchestration layer.
+At actual execution boundaries, distinguish standards-based schema validity, source resolution, fixed-policy compliance, semantic support and human judgment. Bind versions/content, preserve user work, reject stale asynchronous completion and retain observable records. Add tests for demonstrated failures and useful invariants; passing code checks does not establish model quality or user effectiveness. Keep model request/repair concurrency within the bounded B04/B05 lifecycle rather than adding another orchestration layer.

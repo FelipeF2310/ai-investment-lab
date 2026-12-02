@@ -1,6 +1,6 @@
 # Continue a selected task in Codex
 
-Use this message with the existing repository open. Replace the task placeholder with one task path or a concrete instruction. [B04/B05](../tasks/B04-B05_live_review.md) is the queued next product slice; this prompt does not authorize every backlog item.
+Use this message with the existing repository open. Replace the task placeholder with one task path or a concrete instruction. [B04/B05](../tasks/B04-B05_live_review.md) records the current live-review implementation and remaining evidence; this prompt does not authorize every backlog item.
 
 ```text
 Continue AI Investment Lab from the current repository.
@@ -20,8 +20,9 @@ Identify the task's intent, scope, observable acceptance and file ownership.
 Run npm run doctor and the relevant scoped verification baseline. Record
 any pre-existing failure or unavailable prerequisite accurately.
 
-Own integration as the lead. Delegate a bounded investigation, review or
-independent implementation only when it helps. Give each helper the relevant
+Own integration as the lead. For substantial work proactively delegate
+separable implementation; keep concrete dependencies sequential. Reuse at most
+two helper slots across exploration, building and review. Give each helper the relevant
 context, exact ownership, output contract and required evidence. Serialize
 overlapping edits; never assume helper threads have isolated filesystems.
 Use supported project helper roles when available, or use the same task

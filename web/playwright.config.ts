@@ -13,6 +13,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
+    // All application-driver runs are deterministic; never spend inherited provider credentials.
+    env: { REVIEW_LIVE_ENABLED: "false" },
     command: "npm run start -- --port 3105",
     url: "http://127.0.0.1:3105",
     reuseExistingServer: false,
