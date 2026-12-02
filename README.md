@@ -26,9 +26,12 @@ Source: [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-invest
 
 ## Run locally
 
-Use **Node 22+** (Node 24 recommended). From the repository root:
+Use **Node 22+** (Node 24 recommended) and **Python 3.12** for the extraction checks. From the repository root:
 
 ```bash
+python3 -m venv .artifacts/corpus-venv
+.artifacts/corpus-venv/bin/pip install -r scripts/corpus/requirements.txt
+export CORPUS_PYTHON="$PWD/.artifacts/corpus-venv/bin/python"
 npm test
 npm run check
 npm ci --prefix web
@@ -54,7 +57,7 @@ npm run doctor
 npm run verify -- --scope full
 ```
 
-The harness runs the existing checks, records their actual outcomes, and writes a revision-bound summary and logs under `.artifacts/verification/`. `--scope core` runs the dependency-free tests and fixture checks; `--scope web` runs type checking, production build and the web suite. A passing scope is evidence for that scope only. Missing dependencies or a browser block are reported explicitly.
+The harness runs the existing checks, records their actual outcomes, and writes a revision-bound summary and logs under `.artifacts/verification/`. `--scope core` runs the dependency-free domain tests, the pinned Python extraction checks and fixture checks; `--scope web` runs type checking, production build and the web suite. A passing scope is evidence for that scope only. Missing dependencies or a browser block are reported explicitly.
 
 Playwright starts and stops its own production server on `127.0.0.1:3105`; keep that port free. The suite exercises exact evidence, source focus, economics, draft/export failure states, narrow layouts, approved routes, schema boundaries and concurrent saves. See the [verification map](docs/13_verification_map.md) for coverage and limits.
 
@@ -89,7 +92,7 @@ The [design reference](DESIGN.md) links semantic tokens and reusable controls to
 
 Authored mode remains the default and needs no credentials. For a separately authorized live run, copy `.env.example` to **`web/.env.local`** (ignored), set `REVIEW_LIVE_ENABLED=true`, an explicit `REVIEW_MODEL_ID` supporting structured outputs, and `REVIEW_MODEL_API_KEY`, then restart Next.js. Choose Live review and explicitly request a review. Missing configuration produces a visible error; it never substitutes an authored answer.
 
-The single adapter uses the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with structured output and `store: false`. Each request allows at most two calls (one initial and one targeted correction), a shared 30-second server deadline and 4,000 output tokens per call, with no automatic network retries. These limits are not a dollar budget; cancellation/timeout may still incur provider charges. Establish model choice and spending authorization before enabling it. This implementation session made no provider calls.
+The single adapter uses the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with structured output and `store: false`. Each request allows at most two calls (one initial and one targeted correction), a shared 30-second server deadline and 4,000 output tokens per call, with no automatic network retries. These limits are not a dollar budget; cancellation/timeout may still incur provider charges. The current authorized campaign must use the offline ledger command below; leave browser live execution disabled so requests cannot bypass its cumulative accounting. No provider evidence is claimed without a retained actual run.
 
 The page supplies expected packet/policy/prompt/configuration bindings. If they change, reload before requesting another review. Scenario edits remain a separate user sensitivity analysis; the model reviews the approved packet's original assumptions. Failed or pending live requests cannot create a human decision record. Switching mode or retrying preserves form fields but invalidates prepared exports. Live drafts restore only against the same currently accepted run; reloading does not trust historical local model output as a current review. Existing authored drafts remain compatible.
 
@@ -120,7 +123,7 @@ The dependency-free modules in `core/` return explicit available, partial, unava
 
 ## Next build and extension points
 
-B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 now adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses, not real model evidence. The [B04/B05 task brief](tasks/B04-B05_live_review.md) records software verification and the outstanding authorized live smoke run. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. Retrieval, broad model evaluation and deployment remain outside this slice. The next evaluation task is a scoped B09 development/usability review, after explicit provider spending is established.
+B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 now adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses, not real model evidence. The [B04/B05 task brief](tasks/B04-B05_live_review.md) records software verification and the outstanding authorized live smoke run. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The current slice implements genuine capture and native document extraction. Retrieval integration and fair document comparison follow; deployment remains outside the assignment. The pinned-model campaign has explicit cumulative $10/200-call authorization, with accounting/credential/smoke gates.
 
 ## Develop with agents
 
@@ -135,7 +138,7 @@ This foundation was created with **AI-assisted research, documentation, and impl
 
 ## B09 preparation: local assets and controlled mechanics
 
-Continue with [tasks/B09_preparation.md](tasks/B09_preparation.md). B09 remains **prepared, not evaluated**; B04/B05's actual-provider acceptance also remains open. Preparation does not authorize provider spending.
+Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). Continue with [genuine capture and extraction](tasks/B09_live_capture_extraction.md). B09 remains **not evaluated**; B04/B05 actual-provider acceptance stays open until a real smoke and cited-claim inspection. The separate cumulative campaign is now explicitly authorized.
 
 With the existing locked web dependencies installed, run from the repository root:
 
@@ -155,3 +158,31 @@ For this workstation's isolated verifier environment, from the repository root:
 ```
 
 The supplied verifier rewrites its generated `developer/verification.json`; preserve the original if release-manifest byte identity is needed. Our import procedure retains current verification evidence separately under `.artifacts/b09-assets/` and restores the release record. These local environments and assets are not installed by `npm ci` or the software harness. On another machine, create an isolated Python environment using the bundle's pinned `tools/requirements.txt`.
+
+## Genuine capture and native extraction
+
+The actual-provider command is separate from controlled preparation. Run from the repository root:
+
+```bash
+cp .env.example .env.local
+# Edit .env.local locally: set REVIEW_MODEL_API_KEY. Never paste the key into chat.
+# Leave REVIEW_LIVE_ENABLED=false; campaign execution uses its own frozen configuration.
+npm run evaluate:live -- preflight
+# Only after preflight and software/budget verification succeed:
+npm run evaluate:live -- smoke
+# Inspect the actual smoke's consequential citations and record its bound inspection first:
+npm run evaluate:live -- development
+```
+
+`evaluation/campaign.v1.json` records Felipe's cumulative $10/200-call authorization and pinned model. It currently fails closed because the proposed local token bound is not verified for provider framing. Configuring a key does not bypass this condition. The [live execution instructions](evaluation/preparation/live-execution.md) describe the durable campaign directory, inspection gate and recovery limitations. Never delete the ledger, reset the allowance, retry an uncertain dispatch or use browser requests to bypass it. No key is written into plans, captures or logs. Reservations/usage estimates are not provider invoice guarantees.
+
+Actual extraction uses the separately supplied local bundle and pinned native PDF parser:
+
+```bash
+python3 -m venv .artifacts/corpus-venv
+.artifacts/corpus-venv/bin/pip install -r scripts/corpus/requirements.txt
+CORPUS_PYTHON=.artifacts/corpus-venv/bin/python npm test
+.artifacts/corpus-venv/bin/python scripts/corpus/extract.py
+```
+
+The workstation's existing `.artifacts/b09-assets/venv/bin/python` may be reused. The extractor writes a new ignored directory under `fixtures/document-corpus/extracted/`: `index.json` contains actual page/row passages and typed facts; `reconciliation.json` is offline developer evidence, never retrieval/model input. Empty numeric work cells remain unknown. Failed/textless PDF extraction is explicit; OCR, query-time retrieval and document-mode generation are not implemented by this command. CI tests generate small synthetic parser fixtures and do not publish or require the local bundle.

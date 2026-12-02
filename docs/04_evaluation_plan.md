@@ -96,7 +96,7 @@ Report error counts by family. A single average can hide failures on missing evi
 7. For stability, use three fresh executions per AI condition on each reserved packet if budget permits. These are repeated measurements of 12 cases, **not 36 independent cases**. Keep deterministic cached context separate from answer caching.
 8. Inspect results against the frozen criteria. Once results inform tuning, the affected cases are development/regression material. Preserve an untouched final assessment set for any later claim of improvement.
 
-This foundation does not authorize model-credit spending or a live experiment. The builder can implement the adapter, and Felipe can choose the run budget when ready.
+Felipe has now authorized the pinned-model campaign recorded in `evaluation/campaign.v1.json`: at most $10 and 200 dispatched calls cumulatively, including failures/corrections/rehearsal. This supersedes earlier unapproved-budget statements. Verified accounting, local credentials, and an inspected initial smoke remain execution gates. Do not infer that authorization or software verification supplies actual results.
 
 ## Prototype readiness versus rollout readiness
 
@@ -121,4 +121,14 @@ The independent document bundle remains Git-ignored and local-only under `fixtur
 
 Use [the preparation task](../tasks/B09_preparation.md) for actual execution evidence and [the preparation materials](../evaluation/preparation/README.md) for runner, scoring and walkthrough instructions. The scoring sheet contains no labels or prefilled model judgments. Acceptance inputs/answers remain outside runner preparation and prompt iteration. Existing fixture-validity checks are preserved but do not score or tune acceptance cases. Public demos are reused development material, never a sealed benchmark.
 
-Before actual evaluation: obtain explicit provider/model/spend authorization, finish the one-run smoke and material cited-claim inspection, freeze the scoped configuration/rubric, and recruit human reviewers for the walkthrough. Record false acceptance, premature abstention, material support with denominators, initial versus corrected outputs, all calls/failures/costs and preparation/verification/correction/fallback time. Do not mark B09 complete without actual evaluation and task observations.
+Before actual evaluation: use the already-granted campaign authorization, establish verified input accounting and configure credentials, finish the one-run smoke and material cited-claim inspection, freeze the scoped configuration/rubric, and recruit human reviewers for the walkthrough. Record false acceptance, premature abstention, material support with denominators, initial versus corrected outputs, all calls/failures/costs and preparation/verification/correction/fallback time. Do not mark B09 complete without actual evaluation and task observations.
+
+## Immediate live capture and extraction slice
+
+The [current assignment](../tasks/B09_live_capture_extraction.md) implements a separate actual-provider capture path through the existing engine and an internal validated development loader. The public endpoint remains restricted to the three approved packets. Only packet content and application-owned calculations/policy enter generation; development family/description, expected findings, authored answers and acceptance material do not. D10/D18 are input rejections, not model trials.
+
+Every intended paid trial and dispatch reservation must be durable before dispatch. Keep output/error observations immediately, including interrupted batches and unknown usage. No blind retry of an uncertain dispatched attempt; no automatic correction unless the existing checks identify an eligible failure. Source changes preserve observations but invalidate the frozen comparison. A manually inspected smoke gates the larger batch; schema/reference/policy checks cannot grant semantic acceptance.
+
+Native PDF/CSV extraction produces a separate local index with physical-page/row locators and parsed records. Canonical fixtures and developer mappings are offline reconciliation inputs, never replacement evidence or runtime answer context. Native text extraction does not establish OCR or retrieval. Following this slice, compare full extracted documents against retrieved passages using the same structured facts, checks, model and limits; keep canonical-packet reviews as an integration baseline, not an equivalent narrative condition. Measure narrative coverage independently of mandatory numerical facts.
+
+The supplied execution plan targets six development and two fresh final-assessment document packs. Preserve the final two until freeze and disclose exposure of all reused/public cases. Carry out substantive B11 refinement from development and human observations before B10 final assessment. The proposed three proxy reviewers/two tasks each are a formative plan, not completed participation or a statistical claim.

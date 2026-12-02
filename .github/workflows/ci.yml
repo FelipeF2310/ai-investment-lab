@@ -20,6 +20,12 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Set up extraction test Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned native PDF parser for synthetic parser tests
+        run: python -m pip install -r scripts/corpus/requirements.txt
       - name: Verify domain, fixtures and harness behavior
         run: npm run verify -- --scope core
       - name: Retain core verification evidence

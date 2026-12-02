@@ -58,6 +58,10 @@ export function providerPayload({
   return {
     model: config.model,
     store: false,
+    ...(config.serviceTier ? { service_tier: config.serviceTier } : {}),
+    ...(config.reasoningEffort
+      ? { reasoning: { effort: config.reasoningEffort } }
+      : {}),
     max_output_tokens: config.maxOutputTokens,
     instructions: correction
       ? `${config.instructions}\n\n${config.correctionInstructions}`

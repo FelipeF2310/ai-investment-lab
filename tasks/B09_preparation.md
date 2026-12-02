@@ -2,6 +2,8 @@
 
 **Status:** preparation implemented and exercised — B09 actual evaluation remains OPEN.
 
+**Continuation:** [Genuine capture and extraction](B09_live_capture_extraction.md) records the subsequent explicit campaign authorization and current assignment. This file preserves preparation-time observations; its earlier missing-authorization statements are historical.
+
 **Lead:** primary Codex agent.
 
 **Base:** clean `6c59b32ac8cc46fd398a7e7e8456444fbd56add2`, on focused branch `codex/b09-evaluation-preparation`. Preserve B08 and its unmerged branch stack.
