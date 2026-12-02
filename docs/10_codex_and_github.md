@@ -64,7 +64,7 @@ The repository defines two optional helper roles:
 | `code_mapper` | Inspect relevant source, dependencies and existing checks before implementation |
 | `change_reviewer` | Assess the actual diff against intent, identify concrete defects and report evidence |
 
-Their instructions request inspection without edits. They inherit the session's permissions; these instructions are not a separate read-only sandbox. The main agent implements or delegates a bounded implementation task using the available worker tools.
+Their instructions request inspection without edits. They inherit the session's permissions; these instructions are not a separate read-only sandbox. For substantial tasks, the lead proactively delegates separable implementation to workers while retaining shared contracts and integration. Concrete dependencies and overlapping ownership stay sequential; exploration and review reuse the same two helper slots.
 
 The project `.codex/config.toml` limits native helper concurrency to two threads excluding the primary session. Standalone role definitions live in `.codex/agents/`. They inherit model, reasoning and provider settings. This configuration is intended for a trusted local Codex project; another client or hosted surface may not load it. `AGENTS.md`, task contracts and executable checks remain usable there.
 
@@ -72,9 +72,9 @@ These settings follow the current official [subagent guide](https://learn.chatgp
 
 ## 4. Continue from the current implementation
 
-Use [prompts/BUILD_HANDOFF.md](../prompts/BUILD_HANDOFF.md) with an explicit selected task. The next product task is [B04/B05](../tasks/B04-B05_live_review.md), currently queued. It adds a real full-packet reviewer and bounded lifecycle; it preserves existing calculations, strict schema checks, source inspection, content binding and draft concurrency.
+Use [prompts/BUILD_HANDOFF.md](../prompts/BUILD_HANDOFF.md) with an explicit selected task. [B04/B05](../tasks/B04-B05_live_review.md) now records the implemented full-packet provider/UI lifecycle and its remaining authorized live-run evidence. It preserves existing calculations, strict schema checks, source inspection, content binding and draft concurrency.
 
-The development groundwork does not start that task automatically. Other application cases, evaluation and a retrieval comparison remain separate work. Capture new product intent in [feature intake](11_feature_intake.md) and update the affected specification when scope changes.
+The explicit B04/B05 implementation request started that task; development groundwork alone did not authorize it. Other application cases, evaluation and a retrieval comparison remain separate work. Capture new product intent in [feature intake](11_feature_intake.md) and update the affected specification when scope changes.
 
 Provider credentials, a chosen model and a spending budget are needed for a paid live run. Deterministic fault tests can be implemented and executed before those are available. Follow the user's existing authorization; repository guidance adds no extra approval layer.
 

@@ -16,10 +16,10 @@ The strategic rationale comes from public Humana statements; the proposed workfl
 | Shared rules | Calculations, missing-data states, source references and fixed demonstration gates |
 | Human workflow | Review evidence → Test assumptions → Record decision, with local drafts and JSON export |
 | Development | Agent task contracts, scoped verification and CI evidence retention |
-| Next product work | B04/B05: server-side full-packet reviewer, trusted provenance and bounded correction |
+| Current product slice | B04/B05: implemented provider/UI boundary; authorized live smoke evidence outstanding |
 | Later product work | Other two application cases, real model/user evaluation and an explicitly scoped retrieval comparison |
 
-No live model or retrieval system is implemented. Software tests do not establish model quality, user benefit or investment returns.
+The live-review adapter is opt-in and has deterministic software coverage; a real provider smoke run has not been executed. No retrieval system is implemented. Software tests do not establish model quality, user benefit or investment returns.
 
 ## Start a development session
 
@@ -29,7 +29,7 @@ No live model or retrieval system is implemented. Software tests do not establis
 4. Run `npm run doctor`, then the relevant `npm run verify -- --scope core|web|full` command. Replace the scope expression with one actual scope.
 5. Continue only the selected task. Use [the handoff prompt](prompts/BUILD_HANDOFF.md); it preserves the existing app and does not restart B01–B03.
 
-The current groundwork establishes the development workflow. [B04/B05](tasks/B04-B05_live_review.md) is a queued task for the next product implementation session. Routine reversible development can proceed within the user's authorized task; credentials, paid model runs and deployment are separate actions whose existing authorization must be checked.
+The development foundation is preserved. [B04/B05](tasks/B04-B05_live_review.md) records the current software implementation and remaining provider evidence. Routine reversible development can proceed within the user's authorized task; credentials, paid model runs and deployment are separate actions whose existing authorization must be checked.
 
 ## Open the application
 
@@ -48,7 +48,7 @@ The original three-case wireframe remains available:
 npm run preview
 ```
 
-Open `http://127.0.0.1:4173`. This preview requires no dependency installation. Both the original wireframe and current application use synthetic inputs and authored findings; they make no live-model performance claim.
+Open `http://127.0.0.1:4173`. This preview requires no dependency installation. The wireframe and default application use synthetic inputs and authored findings. Optional live mode is described in the README and makes no measured model-performance claim.
 
 ## Inspect the evidence
 

@@ -47,3 +47,12 @@ When changing a decision, record the reason, affected requirement IDs, schema/po
 ## December 1, 2026 — first application path
 
 The implementation request contained an unfilled additional-ideas placeholder. Proceed with the existing product scope and record no invented features. Use a separate Next.js/React/TypeScript package under `web/` and reuse root core/contracts. Deliver B01–B03 plus the authored regression subset of B06/B07 so the three stages lead to a local decision. Keep B04/B05 live review and repair next; do not interpret the authored path as model evaluation. Restrict the initial loader to quality-regression; additional packets and per-packet switch behavior follow in B08. No publication or deployment is included.
+
+
+## December 1, 2026 — B04/B05 boundary and delegation
+
+Use two bounded implementation workers after a lead-owned contract and read-only code mapping: server/provider/endpoint versus interface/request/record flow. Keep contracts, packages, task state and integration with the lead; reuse a slot for read-only integrated review. This is development parallelism, not a change to the product's single-reviewer architecture.
+
+Choose one opt-in OpenAI Responses adapter with native fetch and existing Ajv/core checks. A provider abstraction here is a single injectable function for deterministic fault tests, not a multi-provider framework. Bound each request to two calls, a shared 30-second server deadline and 4,000 output tokens per call. Those budgets are prototype choices, not measured optimal settings or a dollar authorization. No actual provider execution is included in the current spending authorization.
+
+Preserve authored record v1, its original content digest and the same packet storage key. Extend live v1 records with an explicitly identified accepted run and retain mixed local history. A reloaded historical run is insufficient to restore a current live decision; without durable server run persistence it stays historical. This avoids trusting local model/provenance edits at the cost of requiring a current matching live run to restore its input fields. An exported snapshot remains useful historical evidence, not an immutable audit record.

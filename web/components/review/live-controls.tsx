@@ -1,0 +1,162 @@
+import type { LiveRun } from "@/lib/domain/live-review";
+import type { LiveState } from "@/lib/domain/live-state";
+
+export function LiveControls({
+  state,
+  history,
+  onMode,
+  onStart,
+  onCancel,
+}: {
+  state: LiveState;
+  history: LiveRun[];
+  onMode: (mode: "example" | "live") => void;
+  onStart: () => void;
+  onCancel: () => void;
+}) {
+  const pending = state.mode === "live" && state.phase === "pending";
+  const result =
+    state.mode === "live" && state.phase === "complete" ? state.result : null;
+  const message =
+    state.mode === "example"
+      ? ""
+      : state.phase === "pending"
+        ? "Review requested. Waiting for the server; at most one correction is permitted."
+        : state.phase === "complete"
+          ? state.result.status === "ready"
+            ? "Live review available for human review. Schema, source references and fixed policy checks passed; semantic support is not independently evaluated."
+            : `${state.result.status === "unresolved" ? "Live review unresolved" : "Live review unavailable"}: ${state.result.error.message} Your form is preserved.`
+          : state.message;
+  function download(run: LiveRun) {
+    const url = URL.createObjectURL(
+      new Blob(
+        [JSON.stringify({ synthetic: true, execution_record: run }, null, 2)],
+        { type: "application/json" },
+      ),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${run.run_id}-execution.json`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  return (
+    <section
+      className="review-mode-controls"
+      aria-label="Review mode and execution"
+    >
+      <fieldset className="review-mode-options">
+        <legend>Review mode</legend>
+        <label>
+          <input
+            type="radio"
+            name="review-mode"
+            checked={state.mode === "example"}
+            onChange={() => onMode("example")}
+          />{" "}
+          Authored example
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="review-mode"
+            checked={state.mode === "live"}
+            onChange={() => onMode("live")}
+          />{" "}
+          Live AI review
+        </label>
+      </fieldset>
+      {state.mode === "live" && (
+        <>
+          <p className="fine">
+            Reviews the approved synthetic packet with the server-configured
+            model. Selecting this mode does not send a request. Your edited
+            capacity assumptions and decision stay local and are not sent to the
+            model.
+          </p>
+          <div className="review-request-actions">
+            <button type="button" onClick={onStart} disabled={pending}>
+              {state.phase === "idle"
+                ? "Request live review"
+                : result?.status === "ready"
+                  ? "Request new live review"
+                  : "Retry live review"}
+            </button>
+            {pending && (
+              <button type="button" onClick={onCancel}>
+                Cancel live review
+              </button>
+            )}
+          </div>
+          <p
+            role="status"
+            aria-label="Live review status"
+            className={
+              state.phase === "error" || (result && result.status !== "ready")
+                ? "notice"
+                : "fine"
+            }
+          >
+            {message}
+          </p>
+          {result?.status === "ready" && (
+            <p className="fine">
+              Model: {result.review.provenance.model_id} · Run:{" "}
+              {result.run.run_id} · {result.run.attempts.length} provider{" "}
+              {result.run.attempts.length === 1 ? "call" : "calls"}. This is
+              model output, not human approval.
+            </p>
+          )}
+        </>
+      )}
+      {history.length > 0 && (
+        <details className="execution-history">
+          <summary>Inspect review execution history ({history.length})</summary>
+          <p className="fine">
+            This session only. Download execution records to retain them. A
+            saved live decision includes its selected run; previous runs cannot
+            become current merely by restoring browser data.
+          </p>
+          {history.map((run) => (
+            <details key={run.run_id}>
+              <summary>
+                {run.run_id} · {run.status} · {run.attempts.length} calls
+              </summary>
+              <p>
+                {run.provider} · requested model {run.requested_model} ·{" "}
+                {run.elapsed_ms} ms. Usage is recorded when supplied; no dollar
+                cost is estimated.
+              </p>
+              {run.attempts.map((attempt, index) => (
+                <details key={index}>
+                  <summary>
+                    {attempt.kind} · schema {attempt.checks.schema} · references{" "}
+                    {attempt.checks.references} · policy {attempt.checks.policy}
+                  </summary>
+                  <p>
+                    Returned model: {attempt.model_id ?? "Unavailable"}. Input
+                    tokens: {attempt.usage.input_tokens ?? "Unavailable"};
+                    output tokens:{" "}
+                    {attempt.usage.output_tokens ?? "Unavailable"}.
+                  </p>
+                  {attempt.error_code && (
+                    <p>Execution error: {attempt.error_code}</p>
+                  )}
+                  {attempt.checks.errors.map((error, i) => (
+                    <p key={i}>
+                      {error.path}: {error.message}
+                    </p>
+                  ))}
+                  <pre>{attempt.raw_output ?? "No returned output."}</pre>
+                </details>
+              ))}
+              <button type="button" onClick={() => download(run)}>
+                Download execution record {run.run_id}
+              </button>
+            </details>
+          ))}
+        </details>
+      )}
+    </section>
+  );
+}

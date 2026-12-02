@@ -40,8 +40,8 @@ Test files in the table are relative to `tests/` or `web/tests/` as named. The m
 | Capability | Present today | Next evidence required |
 | --- | --- | --- |
 | Supported and incomplete cases in the Next.js app; B08 | Canonical data, authored reviews, core checks and original three-case wireframe exist. The current Next.js loader permits only quality-regression. | Per-case app messaging, allowlist, action availability and correctly bound drafts; positive and incomplete browser journeys |
-| Live evidence reviewer; B04 | Prompt, JSON contract, checks and architecture specification | Configured provider exercised on approved evidence; trusted provenance; actual output plus independent structural/reference/policy checks |
-| Bounded correction and request lifecycle; B05 | Correction prompt and specified stopping rules | Fault-injected timeout/parse/reference/second-failure tests, one-repair accounting, retained outputs, superseded-response rejection and honest error UI |
+| Live evidence reviewer; B04 | Provider/endpoint implementation, trusted binding/provenance, independent schema/reference/policy checks and deterministic transport tests | Authorized configured provider smoke run on approved evidence; retain actual output/usage and versions |
+| Bounded correction and request lifecycle; B05 | Deterministic timeout/parse/reference/second-failure tests, one-repair accounting, retained outputs and browser supersession/error paths | Authorized real provider smoke complements software lifecycle evidence; no model-quality inference |
 | Retrieval / RAG | Source-span lookup and inspection exist; query-time retrieval does not | Explicit retrieval task, versioned selection record, critical-evidence coverage and comparison with the full-packet baseline |
 | Model usefulness and PM effectiveness; B09/B10 | Evaluation protocol and cases; no measured model/user results | Actual frozen-configuration runs and adjudicated source-support/critical-error/useful-completion scoring; task-based human observations and total effort/cost |
 
@@ -52,3 +52,10 @@ Authored examples, fixture validity and browser journeys establish software beha
 When a meaningful defect appears, first reproduce the observable failure. Prefer a check at its owning boundary and show that it fails on the bad variant. Update this map only when the relevant behavior, driver or coverage changes. A new rule written here does not enforce itself.
 
 For a UI change, inspect the visible result as well as the automated assertions. For a concurrency change, exercise the competing or delayed events. For a model boundary, use deterministic fault injection without paid calls while developing, then separately record an authorized live smoke run. Never weaken a fixture, skip a failing check or relabel a blocker to obtain a green completion report.
+
+
+## Live-review software checks
+
+`web/tests/live-server.spec.ts` injects providers and HTTP responses to exercise exact payload exclusion/inclusion, invalid request/changed binding rejection before calls, trusted model provenance, schema/reference/policy failures, one-repair termination, refusal/incomplete/network faults, total deadlines and cancellation. `live-contract.spec.ts` verifies client acceptance boundaries, including each stale binding dimension and misleading ready envelopes. `live-review.spec.ts` drives controlled responses through the browser to check edit preservation, failure/retry, out-of-order completion, record/export binding, storage/save races and bounded waiting. These are test-only responses, not actual model observations.
+
+The production browser test server sets `REVIEW_LIVE_ENABLED=false`; the real unconfigured endpoint path is also exercised without provider calls. All other live browser paths are intercepted. Inspect the retained live ready/error screenshots with the existing authored screenshots. The full harness includes these tests alongside the preserved foundation/fixture checks.

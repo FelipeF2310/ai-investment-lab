@@ -81,13 +81,23 @@ For the guided build sequence, start with [START_HERE.md](START_HERE.md).
 - Scoped review and targeted-correction prompts for a future model adapter.
 - Eighteen development cases, twelve candidate acceptance cases, separate evaluator expectations, and result-capture templates.
 
-The current package does **not** call a model, connect to enterprise systems, or execute an investment decision. The [verification record](docs/09_verification.md) distinguishes application/browser checks from outstanding live-model and human usability evaluation.
+Authored mode makes no model call. An opt-in server adapter can request a live review of the approved packet; no real provider run has been measured in this slice. The application does not connect to enterprise systems or execute an investment decision. The [verification record](docs/09_verification.md) distinguishes application/browser checks from outstanding live-model and human usability evaluation.
 
 The [design reference](DESIGN.md) links semantic tokens and reusable controls to the existing experience specification. Draft saves preserve prior records and reject cross-tab overwrite conflicts; storage failures retain work and permit export.
 
+## Optional live review
+
+Authored mode remains the default and needs no credentials. For a separately authorized live run, copy `.env.example` to **`web/.env.local`** (ignored), set `REVIEW_LIVE_ENABLED=true`, an explicit `REVIEW_MODEL_ID` supporting structured outputs, and `REVIEW_MODEL_API_KEY`, then restart Next.js. Choose Live review and explicitly request a review. Missing configuration produces a visible error; it never substitutes an authored answer.
+
+The single adapter uses the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with structured output and `store: false`. Each request allows at most two calls (one initial and one targeted correction), a shared 30-second server deadline and 4,000 output tokens per call, with no automatic network retries. These limits are not a dollar budget; cancellation/timeout may still incur provider charges. Establish model choice and spending authorization before enabling it. This implementation session made no provider calls.
+
+The page supplies expected packet/policy/prompt/configuration bindings. If they change, reload before requesting another review. Scenario edits remain a separate user sensitivity analysis; the model reviews the approved packet's original assumptions. Failed or pending live requests cannot create a human decision record. Switching mode or retrying preserves form fields but invalidates prepared exports. Live drafts restore only against the same currently accepted run; reloading does not trust historical local model output as a current review. Existing authored drafts remain compatible.
+
+The browser verification server explicitly disables live-provider execution. Browser response controls and injected providers exercise software behavior without spending credentials. The endpoint has same-origin checks but no enterprise authentication or durable server run store; it is a local prototype, not a deployment-ready paid endpoint.
+
 ## Architecture and evaluation
 
-The design separates interpretation from checkable operations. AI will inspect claims and evidence; deterministic code calculates values and applies fixed demonstration rules; the reviewer chooses the action. The approved packet and policy already load on the server. Model credentials and trusted live-run metadata will join that boundary in the next slice.
+The design separates interpretation from checkable operations. AI will inspect claims and evidence; deterministic code calculates values and applies fixed demonstration rules; the reviewer chooses the action. The approved packet and policy already load on the server. The opt-in live adapter keeps credentials and run provenance on that boundary.
 
 The dependency-free modules in `core/` return explicit available, partial, unavailable, or invalid states. Missing values do not become zero. A resolved citation establishes that a source span exists; semantic support still requires evaluation. Passing a demonstration gate does not establish causal benefit or production readiness.
 
@@ -110,7 +120,7 @@ The dependency-free modules in `core/` return explicit available, partial, unava
 
 ## Next build and extension points
 
-B01–B03 are implemented for the authored regression path, with economics and local decision/export brought forward from B06/B07. The next slice is B04/B05: a real server-side reviewer, trusted live provenance, explicit errors and at most one checked correction. Other scenarios, model evaluation and user testing remain. The [B04/B05 task brief](tasks/B04-B05_live_review.md) is queued for a subsequent development session; adding the development harness does not execute that product work.
+B01–B03 remain implemented for the authored regression path. B04/B05 now adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses, not real model evidence. The [B04/B05 task brief](tasks/B04-B05_live_review.md) records software verification and the outstanding authorized live smoke run. B08, retrieval, measured model evaluation and deployment remain separate.
 
 ## Develop with agents
 

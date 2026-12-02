@@ -28,7 +28,14 @@ export type Packet = Omit<typeof packetExample, "metrics" | "economics"> & {
       "currency" | "evidence_status" | "cost_scope" | "source_refs"
     >;
 };
-export type Review = typeof reviewExample;
+export type Review = Omit<typeof reviewExample, "provenance"> & {
+  provenance: {
+    mode: "scripted_example" | "live_model";
+    model_id: string | null;
+    prompt_version: string;
+    run_id: string;
+  };
+};
 export type QualityRow = {
   variant: string;
   slice?: string;

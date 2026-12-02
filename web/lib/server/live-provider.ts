@@ -1,0 +1,226 @@
+import reviewSchema from "../../../contracts/review.schema.json" with { type: "json" };
+import { computeEconomics } from "../domain";
+import type {
+  CheckIssue,
+  LiveErrorCode,
+  LiveUsage,
+} from "../domain/live-review";
+import type { ApprovedPacket } from "./approved-packet";
+import type { LiveConfig } from "./live-config";
+
+const draftFields = [
+  "findings",
+  "proposed_action",
+  "action_rationale",
+  "next_evidence",
+  "unresolved_questions",
+] as const;
+export const modelDraftSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: [...draftFields],
+  properties: Object.fromEntries(
+    draftFields.map((key) => [key, reviewSchema.properties[key]]),
+  ),
+};
+export const unknownUsage = (): LiveUsage => ({
+  input_tokens: null,
+  output_tokens: null,
+  total_tokens: null,
+});
+export type ProviderOutput = {
+  raw: string;
+  model: string;
+  responseId: string;
+  usage: LiveUsage;
+};
+export class ProviderFault extends Error {
+  constructor(
+    public readonly code: LiveErrorCode,
+    public readonly observation?: Partial<ProviderOutput>,
+  ) {
+    super(code);
+  }
+}
+export type ProviderInput = {
+  approved: ApprovedPacket;
+  config: LiveConfig;
+  signal: AbortSignal;
+  correction?: { original_output: string; errors: CheckIssue[] };
+};
+export type ReviewProvider = (input: ProviderInput) => Promise<ProviderOutput>;
+
+export function providerPayload({
+  approved,
+  config,
+  correction,
+}: ProviderInput) {
+  return {
+    model: config.model,
+    store: false,
+    max_output_tokens: config.maxOutputTokens,
+    instructions: correction
+      ? `${config.instructions}\n\n${config.correctionInstructions}`
+      : config.instructions,
+    input: [
+      {
+        role: "user",
+        content: [
+          {
+            type: "input_text",
+            text: JSON.stringify({
+              evidence_packet: approved.packet,
+              trusted_calculations: {
+                quality: approved.quality,
+                human_work: approved.work,
+                economics: computeEconomics(approved.packet.economics),
+              },
+              trusted_policy_checks: approved.checks,
+              ...(correction ? { correction } : {}),
+            }),
+          },
+        ],
+      },
+    ],
+    text: {
+      format: {
+        type: "json_schema",
+        name: "evidence_review_draft",
+        strict: true,
+        schema: modelDraftSchema,
+      },
+    },
+  };
+}
+
+async function boundedBody(response: Response, signal: AbortSignal) {
+  const reader = response.body?.getReader();
+  if (!reader) throw new ProviderFault("provider_error");
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  const stop = () => {
+    void reader.cancel().catch(() => {});
+  };
+  signal.addEventListener("abort", stop, { once: true });
+  try {
+    while (true) {
+      if (signal.aborted) throw new ProviderFault("cancelled");
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 256_000) {
+        void reader.cancel().catch(() => {});
+        throw new ProviderFault("provider_error");
+      }
+      chunks.push(value);
+    }
+    if (signal.aborted) throw new ProviderFault("cancelled");
+    const result = new Uint8Array(bytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      result.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder().decode(result);
+  } finally {
+    signal.removeEventListener("abort", stop);
+    reader.releaseLock();
+  }
+}
+const object = (value: unknown): Record<string, unknown> | null =>
+  value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+const tokenCount = (value: unknown) =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0
+    ? value
+    : null;
+
+export function openAIProvider(fetcher: typeof fetch = fetch): ReviewProvider {
+  return async (input) => {
+    let response: Response;
+    try {
+      response = await fetcher("https://api.openai.com/v1/responses", {
+        method: "POST",
+        redirect: "error",
+        signal: input.signal,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${input.config.apiKey}`,
+        },
+        body: JSON.stringify(providerPayload(input)),
+      });
+    } catch {
+      throw new ProviderFault("provider_error");
+    }
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => {});
+      throw new ProviderFault("provider_error");
+    }
+    let value: Record<string, unknown> | null;
+    try {
+      value = object(JSON.parse(await boundedBody(response, input.signal)));
+    } catch (error) {
+      if (error instanceof ProviderFault) throw error;
+      throw new ProviderFault("provider_error");
+    }
+    if (
+      !value ||
+      typeof value.id !== "string" ||
+      !value.id ||
+      typeof value.model !== "string" ||
+      !value.model ||
+      value.model.length > 128
+    )
+      throw new ProviderFault("provider_error");
+    const usage = object(value.usage);
+    const observation = {
+      model: value.model,
+      responseId: value.id,
+      usage: {
+        input_tokens: tokenCount(usage?.input_tokens),
+        output_tokens: tokenCount(usage?.output_tokens),
+        total_tokens: tokenCount(usage?.total_tokens),
+      },
+    };
+    const content = Array.isArray(value.output)
+      ? value.output
+          .flatMap((item) => {
+            const message = object(item);
+            return message?.type === "message" && Array.isArray(message.content)
+              ? message.content
+              : [];
+          })
+          .map(object)
+          .filter((item) => item !== null)
+      : [];
+    const observedText = content
+      .map((item) =>
+        item.type === "output_text" && typeof item.text === "string"
+          ? item.text
+          : item.type === "refusal" && typeof item.refusal === "string"
+            ? item.refusal
+            : "",
+      )
+      .join("");
+    const observed = {
+      ...observation,
+      ...(observedText && observedText.length <= 128_000
+        ? { raw: observedText }
+        : {}),
+    };
+    if (content.some((item) => item.type === "refusal"))
+      throw new ProviderFault("refused", observed);
+    if (value.status === "incomplete")
+      throw new ProviderFault("incomplete", observed);
+    if (value.status !== "completed")
+      throw new ProviderFault("provider_error", observed);
+    const texts = content.filter((item) => item.type === "output_text");
+    if (!texts.length || texts.some((item) => typeof item.text !== "string"))
+      throw new ProviderFault("incomplete", observed);
+    const raw = texts.map((item) => item.text as string).join("");
+    if (!raw || raw.length > 128_000)
+      throw new ProviderFault("incomplete", observed);
+    return { ...observation, raw };
+  };
+}

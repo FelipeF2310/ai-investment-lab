@@ -1,6 +1,6 @@
 # AI Investment Lab web application
 
-React + TypeScript + Next.js App Router. This first path uses the approved synthetic `quality-regression` packet and an explicitly authored review. No live model is connected.
+React + TypeScript + Next.js App Router. This first path uses the approved synthetic `quality-regression` packet and an explicitly authored review. Optional live review uses the server-side OpenAI Responses adapter; a real provider run remains unexecuted. See the [root README](../README.md#optional-live-review) for explicit configuration and call limits.
 
 From this directory, using Node 22+ (24 recommended):
 
@@ -38,8 +38,10 @@ The Playwright suite starts an isolated production server at `127.0.0.1:3105` an
 
 The root package remains dependency-free and its canonical schemas, fixtures, domain code and wireframe are retained. Evaluation assets are neither application imports nor public files. The local draft is editable browser storage, not an immutable audit or authorization system. Unsaved edits survive stage navigation; save explicitly before reload.
 
-## Next slice
+## Live review and remaining evidence
 
-Implement B04/B05 with a real server-side model adapter, trusted provenance, bounded repair and distinct failure states. Extend the record to preserve original/revised live outputs. Add the other application packets in B08, then run development/model/usability evaluation. No deployment or remote publication is part of this change.
+`app/api/review/route.ts` delegates to a bounded server lifecycle. `lib/server/approved-packet.ts` loads only the approved packet and fixed policy; live provider context excludes authored reviews and evaluation labels. Shared request/result types and response validation live in `lib/domain/live-review.ts` and `live-response.ts`. The UI keeps live request state separate from decision/draft state and rejects superseded completions.
+
+Provider calls are disabled by default. Next.js reads local configuration from `web/.env.local`; the Playwright driver forces live execution off even if credentials exist. Tests inject deterministic providers or intercept browser responses. A real authorized smoke run is still required for B04/B05 live acceptance. B08, RAG, measured model/user evaluation and deployment remain outside this slice.
 
 Visual implementation guidance lives in [DESIGN.md](../DESIGN.md), linked to the existing experience specification. No model or agent framework was added. Browser-local writes require Web Locks; unsupported/busy storage offers export instead. Saved history can exhaust browser quota, at which point the app preserves edits and offers export. Clearing the stored draft also clears its local history. Old drafts without a matching content digest are not automatically restored.

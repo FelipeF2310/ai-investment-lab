@@ -1,5 +1,6 @@
 import { computeEconomics, type Economics } from "./index";
-import type { ReviewWorkspace } from "../server/reviews";
+import type { ReviewWorkspace } from "./workspace";
+import { sameLiveBinding } from "./live-review";
 export const actionLabels = {
   expand: "Expand",
   revise: "Revise the candidate",
@@ -74,6 +75,15 @@ function binding(data: ReviewWorkspace) {
       id,
       version,
     })),
+    ...(data.review.provenance.mode === "live_model" && data.liveRun
+      ? {
+          live_run: {
+            run_id: data.liveRun.run_id,
+            request_id: data.liveRun.request_id,
+            binding: data.liveRun.binding,
+          },
+        }
+      : {}),
   };
 }
 export type DecisionIssue = {
@@ -132,12 +142,33 @@ export function createRecord(
 ) {
   const errors = decisionErrors(decision, fields, data);
   if (errors.length) throw new Error(errors.join(" "));
+  const isLive = data.review.provenance.mode === "live_model";
+  if (
+    isLive &&
+    (!data.liveRun ||
+      data.liveRun.status !== "ready" ||
+      data.liveRun.run_id !== data.review.provenance.run_id ||
+      !data.liveBinding ||
+      !sameLiveBinding(data.liveRun.binding, data.liveBinding))
+  )
+    throw new Error(
+      "A current, accepted live review is required before recording a live decision.",
+    );
   const assumptions = parseScenario(fields);
   return {
     record_version: "1.0",
     recorded_at: new Date().toISOString(),
     synthetic: true,
-    mode: "scripted_example",
+    ...(isLive
+      ? {
+          mode: "live_model" as const,
+          live_review: data.review,
+          live_run: data.liveRun!,
+        }
+      : {
+          mode: "scripted_example" as const,
+          authored_review: data.review,
+        }),
     binding: binding(data),
     decision,
     scenario_fields: fields,
@@ -147,7 +178,6 @@ export function createRecord(
       JSON.stringify(parseScenario(initialScenario(data.packet.economics))),
     economics: computeEconomics(assumptions),
     evidence_snapshot: data.packet,
-    authored_review: data.review,
     deterministic_checks: data.checks,
     quality: data.quality,
     human_work: data.work,
@@ -169,11 +199,13 @@ export function restoreDraft(
     !value ||
     value.record_version !== "1.0" ||
     value.synthetic !== true ||
-    value.mode !== "scripted_example" ||
+    value.mode !== data.review.provenance.mode ||
+    (value.mode === "live_model" &&
+      (!data.liveRun || data.liveRun.status !== "ready")) ||
     JSON.stringify(value.binding) !== JSON.stringify(binding(data))
   )
     throw new Error(
-      "This draft belongs to a different evidence, review, or policy version. It was not restored.",
+      "This draft belongs to a different evidence, review, or policy version. It was not restored. Historical live runs cannot become current from browser storage; request and review a new run. Your current form is unchanged.",
     );
   const decision = value.decision;
   const fields = value.scenario_fields;
