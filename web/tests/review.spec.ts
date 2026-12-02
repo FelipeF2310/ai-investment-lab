@@ -248,14 +248,50 @@ test("required decision fields and invalid assumptions prevent a misleading reco
   await decision(page);
   await stage(page, "Test assumptions");
   await page.getByLabel("Useful realization (%)", { exact: true }).fill("101");
-  await stage(page, "Record decision");
-  await page.getByRole("button", { name: "Save local draft" }).click();
   await expect(
-    page.getByRole("alert", { name: "Decision validation errors" }),
-  ).toContainText("Correct invalid assumptions");
+    page.getByLabel("Useful realization (%)", { exact: true }),
+  ).toHaveAttribute("aria-invalid", "true");
+  await stage(page, "Record decision");
+  const rationaleReview = page.getByRole("region", {
+    name: "Review rationale after scenario changes",
+    exact: true,
+  });
+  const keepRationale = page.getByRole("button", {
+    name: "Keep rationale for this scenario",
+    exact: true,
+  });
+  await expect(rationaleReview).toBeVisible();
+  await expect(rationaleReview).toContainText(
+    "Correct invalid scenario inputs before affirming this rationale.",
+  );
+  await expect(keepRationale).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Save local draft" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Export JSON record" }),
+  ).toBeDisabled();
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("ai-investment-lab:v1:quality-regression"),
+    ),
+  ).toBeNull();
+  await expect(page.getByLabel("Rationale", { exact: true })).toHaveValue(
+    "Complex quality fell from 92% to 80%; investigate before expansion.",
+  );
   await stage(page, "Test assumptions");
   await page.getByLabel("Useful realization (%)", { exact: true }).fill("");
   await stage(page, "Record decision");
+  await expect(rationaleReview).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Save local draft" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Export JSON record" }),
+  ).toBeDisabled();
+  await expect(keepRationale).toBeEnabled();
+  await keepRationale.click();
+  await expect(rationaleReview).toHaveCount(0);
   await page.getByRole("button", { name: "Save local draft" }).click();
   await expect(page.getByRole("status")).toContainText("Saved locally");
   const record = await page.evaluate(() =>
@@ -265,6 +301,11 @@ test("required decision fields and invalid assumptions prevent a misleading reco
   );
   expect(record.assumptions.realization_rate).toBeNull();
   expect(record.economics.status).toBe("unavailable");
+  expect(record.rationale_affirmation.method).toBe("explicit_reaffirmation");
+  expect(record.rationale_affirmation.scenario_fields.realization_rate).toBe(
+    "",
+  );
+  await expect(page.getByRole("radio", { name: /^Expand/ })).toBeDisabled();
 });
 test("narrow layout confines overflow and all stages remain usable", async ({
   page,
