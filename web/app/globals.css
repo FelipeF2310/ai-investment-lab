@@ -14,12 +14,14 @@ body {
 }
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
 button,
 a,
 input,
+select,
 textarea,
 summary {
   outline-offset: 4px;
@@ -327,6 +329,7 @@ td .source-links {
   font-size: var(--text-label);
 }
 .gates .pill {
+  flex-shrink: 0;
   min-width: 47px;
   text-align: center;
 }
@@ -785,4 +788,36 @@ thead th {
   * {
     scroll-behavior: auto !important;
   }
+}
+
+.case-navigation {
+  display: flex;
+  align-items: end;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+}
+.case-navigation > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.case-navigation label {
+  font-size: var(--text-label);
+  font-weight: 650;
+}
+.case-navigation select {
+  max-width: 100%;
+  padding: 10px 36px 10px 12px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+}
+.case-navigation .fine {
+  flex: 1 1 260px;
+  max-width: 68ch;
+  margin: 0;
 }

@@ -1,13 +1,13 @@
 # Build backlog and current sequence
 
-The authored quality-regression application is implemented in `web/`, including shared calculations, source inspection and local decision drafts/export. The current development groundwork establishes agent ownership, task contracts and a repeatable verification harness. B04/B05 now has a provider/UI implementation with passing integrated software verification and outstanding authorized live evidence; the original ticket order is retained below with current status recorded explicitly.
+The three-case authored application is implemented in `web/`, including shared calculations, source inspection and local decision drafts/export. The current development groundwork establishes agent ownership, task contracts and a repeatable verification harness. B04/B05 now has a provider/UI implementation with passing integrated software verification and outstanding authorized live evidence; the original ticket order is retained below with current status recorded explicitly.
 
 ## Start the next session
 
 1. Read `AGENTS.md`, the selected task and the implementation-status table below. Inspect the relevant source before assuming a capability is absent.
 2. Run `npm run doctor` and the relevant scoped verification command. Record a blocked prerequisite separately from an application failure; use the [verification map](13_verification_map.md).
 3. Assign bounded work using [the agent development workflow](12_agent_development.md). Record exact file ownership and integration responsibilities before parallel edits.
-4. For the next product slice, use [tasks/B04-B05_live_review.md](../tasks/B04-B05_live_review.md). Preserve the existing Next.js app and deterministic boundaries.
+4. For the next product slice, use [tasks/B08_three_case_demo.md](../tasks/B08_three_case_demo.md). Preserve the existing Next.js app and deterministic boundaries.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
 ## Development groundwork
@@ -32,7 +32,7 @@ This slice addresses stale starting instructions, ambiguous agent handoffs and v
 
 ## Next product milestone
 
-Implement the full-packet live reviewer and its bounded error/correction lifecycle while preserving the existing authored path. Deterministic adapter fault tests can run before provider credentials or spending are available. B04/B05 is not complete until an authorized real model run has exercised the implemented boundary; successful connection alone does not establish reviewer quality. Complete the other scenarios and evaluation before claiming the full prototype is ready.
+Complete a truthful three-case demonstration in B08 while keeping the authorized B04/B05 real-provider smoke open until actual execution and claim inspection occur. Preparing a compatible model request or passing controlled software tests does not satisfy that row. B08 can proceed independently of provider authorization. The next evaluation task is B09: a bounded development evaluation and small task-based usability review, under separately specified scope and spending; broad evaluation is not part of B08.
 
 ## Build order matters
 
@@ -55,12 +55,13 @@ Use a simple board: Backlog → Ready → In progress → Review → Done. Keep 
 | Ticket | Status | Evidence / remaining scope |
 | --- | --- | --- |
 | B01 | Done for first path; checks recorded in 09_verification.md | Separate locked Next.js/React/TypeScript package, production build, root package preserved, explicit synthetic/example labels. |
-| B02 | Done for quality-regression | Three navigable stages, persistent request/scope, human decision form. Unknown packet IDs have an unavailable state. |
-| B03 | Done for quality-regression | Shared core quality/coverage/work/gates; exact source spans with native modal focus behavior. |
+| B02 | Done for three approved cases | Three navigable stages, persistent request/scope, human decision form. Unknown packet IDs have an unavailable state. |
+| B03 | Done for three approved cases | Shared core quality/coverage/work/gates; exact source spans with native modal focus behavior. |
 | B04–B05 | Software implemented; authorized live smoke outstanding | Single provider boundary, trusted run identity, strict validation, one targeted correction, timeout/cancellation, stale-response rejection and truthful live records; deterministic software evidence in task/verification history. |
-| B06 | Regression example subset implemented | All scenario inputs, unknown/invalid handling and in-session/local-draft preservation. Multi-packet behavior follows B08. |
-| B07 | Regression example/live software implemented | Local human record, export/history and stale-draft checks; live records retain original/corrected run outputs. Actual provider evidence remains B04/B05 acceptance. |
-| B08–B11 | Backlog | Other application scenarios, real model evaluation, human usability review, controlled assessment and refinement. |
+| B06 | Three-case software implemented | All scenario inputs, unknown/invalid handling and per-case in-session/local-draft preservation, covered by B08. |
+| B07 | Three-case example/live software implemented | Local human record, export/history and stale-draft checks; live records retain original/corrected run outputs. Actual provider evidence remains B04/B05 acceptance. |
+| B08 | Done for software demonstration | Three approved journeys, per-case preservation, scoped positive/missing-evidence presentation; [task](../tasks/B08_three_case_demo.md). No actual provider evidence claimed. |
+| B09–B11 | Backlog | Actual model evaluation, human usability review, controlled assessment and refinement. |
 
 This ordering brings the non-model economic/decision UI forward to satisfy the requested complete path. It increases persistence/validation work now while preserving a separate live adapter slice. The development agent/harness groundwork is separate from this product scope. Capture additional product ideas in feature intake.
 

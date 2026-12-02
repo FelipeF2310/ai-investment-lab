@@ -123,3 +123,12 @@ npm run preview
 ```
 
 The first two commands require no network or model credentials. The preview is local and read-only apart from browser-local drafts and user-initiated downloads. Open `http://127.0.0.1:4173` and use the browser checklist in the experience specification.
+
+
+## B08 three-case integration — December 2, 2026
+
+`npm run doctor` passed on the starting foundation. Final integrated `npm run verify -- --scope full` passed on macOS / Node 26.7.0: 37 root tests, fixture validation, typecheck, production build and 62 web tests. The retained report has zero failures/flakes/skips and ten screenshot attachments. Summary: `.artifacts/verification/2026-12-02T02-42-09.541Z-9577b1ba/summary.json`; base `5e870b6`, identical before/after dirty fingerprint `4c4c29fbb446548f5aedecb7500041c27a3d28923e88a8ac8e9bcc37d07ae020`. These documentation completion notes follow that run; the delivery PR records final commit checks.
+
+The lead inspected positive desktop, regression desktop and missing-evidence narrow screenshots. Cases distinguish observed success/coverage, preserve unknown work and bind saved/exported records. Six new browser journeys exercise case/back navigation, drafts, delayed responses and waiting saves; six boundary tests exercise source-only inputs and case identities. The actual two implementation workers, focused reviewer, retained failed runs and corrections are recorded in [B08](../tasks/B08_three_case_demo.md). The last visual correction prevents the Unknown badge from overlapping its label and has a browser geometry check.
+
+Provider smoke preparation used the existing adapter payload and proposed documented-compatible model only. No real provider request, output, usage, semantic claim inspection or reliability result exists. B04/B05's real-provider acceptance remains open; authored fixtures and controlled browser responses do not satisfy it. No model/user evaluation, RAG, merge or deployment occurred.
