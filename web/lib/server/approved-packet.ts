@@ -29,7 +29,14 @@ export function loadApprovedPacket(id: string, version: string) {
   if (!entry) return null;
   const packetSource = packets[entry.id];
   if (version !== packetSource.packet_version) return null;
-  const packet = structuredClone(packetSource);
+  return validateReviewInput(packetSource);
+}
+
+// Internal offline seam. Trusted calculations and policy are always rebuilt.
+export function validateReviewInput(value: unknown) {
+  if (!validatePacketSchema(value).valid)
+    throw new Error("Invalid evidence packet.");
+  const packet = structuredClone(value) as Packet;
   const policy = structuredClone(policySource);
   if (!validatePacketSchema(packet).valid || !validatePacket(packet).valid)
     throw new Error("Approved evidence failed validation.");
@@ -42,4 +49,4 @@ export function loadApprovedPacket(id: string, version: string) {
     checks: runPolicyChecks(packet, policy),
   };
 }
-export type ApprovedPacket = NonNullable<ReturnType<typeof loadApprovedPacket>>;
+export type ApprovedPacket = ReturnType<typeof validateReviewInput>;

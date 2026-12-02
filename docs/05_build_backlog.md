@@ -7,7 +7,7 @@ The three-case authored application is implemented in `web/`, including shared c
 1. Read `AGENTS.md`, the selected task and the implementation-status table below. Inspect the relevant source before assuming a capability is absent.
 2. Run `npm run doctor` and the relevant scoped verification command. Record a blocked prerequisite separately from an application failure; use the [verification map](13_verification_map.md).
 3. Assign bounded work using [the agent development workflow](12_agent_development.md). Record exact file ownership and integration responsibilities before parallel edits.
-4. For the current preparation slice, use [tasks/B09_preparation.md](../tasks/B09_preparation.md). B08 remains the verified three-case foundation. Preserve the existing Next.js app and deterministic boundaries.
+4. For the current capture/extraction slice, use [tasks/B09_live_capture_extraction.md](../tasks/B09_live_capture_extraction.md). B08 remains the verified three-case foundation. Preserve the existing Next.js app and deterministic boundaries.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
 ## Development groundwork
@@ -28,11 +28,11 @@ This slice addresses stale starting instructions, ambiguous agent handoffs and v
 | B08 | P0 / B07 | Complete supported-pilot and missing-evidence paths. | Supported evidence can receive a positive scoped assessment; missing outcomes/correction effort remain visible; packet switches preserve or explicitly discard the right draft. Maps F02, F08, F10. |
 | B09 | P0 / B08 | Run development evaluation and a small task-based usability review. | Record actual results, denominators, reviewer effort and failures. Do not substitute authored examples or unit tests for AI results. Maps F12. |
 | B10 | P0 / B09 | Freeze the version and assess candidate acceptance cases. | Rubric/version frozen before looking at results; repeated trials are identified correctly; any reuse after tuning is disclosed. Maps F12. |
-| B11 | P1 / B10 | Refine layout, copy and demo narrative using observed failures. | Improvements address concrete issues; keyboard and error-state review remains intact; presentation claims match measurements. Maps F11, F12. |
+| B11 | P1 / B09 development evidence; before B10 freeze | Refine layout, copy and demo narrative using observed failures. | Improvements address concrete issues; keyboard and error-state review remains intact; presentation claims match measurements. Maps F11, F12. |
 
 ## Next product milestone
 
-Prepare B09 with a local-only additive document bundle, a narrow controlled runner for the three approved demonstrations, versioned result capture, a blank scoring sheet and a human walkthrough protocol. Keep the B04/B05 real-provider smoke open until an authorized execution and cited-claim inspection occur. Preparation does not authorize spending or complete B09. Actual development evaluation and a small task-based usability review follow a frozen scoped plan and explicit provider/spend authorization. Document retrieval, broad evaluation and deployment remain outside this slice.
+Implement genuine capture and actual native-PDF/CSV extraction under [the current task](../tasks/B09_live_capture_extraction.md). The cumulative $10/200-call pinned-model campaign is authorized; verified input accounting and credentials precede dispatch. Inspect the initial smoke's consequential citations before the 16 valid development runs; D10/D18 remain local zero-call rejections. Next implement retrieval-dependent generation and a fair full-document comparison, then evidence-led B11 refinement and B10 frozen assessment. Preserve six-development/two-fresh-assessment document allocation from the supplied execution plan. Human walkthrough and actual scored results are required to complete B09. No bundle publication, merge or deployment is included.
 
 ## Build order matters
 
@@ -61,8 +61,8 @@ Use a simple board: Backlog → Ready → In progress → Review → Done. Keep 
 | B06 | Three-case software implemented | All scenario inputs, unknown/invalid handling and per-case in-session/local-draft preservation, covered by B08. |
 | B07 | Three-case example/live software implemented | Local human record, export/history and stale-draft checks; live records retain original/corrected run outputs. Actual provider evidence remains B04/B05 acceptance. |
 | B08 | Done for software demonstration | Three approved journeys, per-case preservation, scoped positive/missing-evidence presentation; [task](../tasks/B08_three_case_demo.md). No actual provider evidence claimed. |
-| B09 | Preparation implemented/exercised; actual evaluation OPEN | [Task](../tasks/B09_preparation.md): local assets, controlled runner/capture, scoring and walkthrough protocol. No measured model or participant results. |
-| B10–B11 | Backlog | Reserved acceptance assessment and refinement after actual development evidence. |
+| B09 | Capture software implemented; extraction verified; actual evaluation OPEN | [Current task](../tasks/B09_live_capture_extraction.md); authorized campaign; credentials and verified input accounting block dispatch. 15 extracted files/27 passages reconcile. No model or participant results. |
+| B11 → B10 | Backlog | Refine from development/user evidence before frozen reserved assessment. |
 
 This ordering brings the non-model economic/decision UI forward to satisfy the requested complete path. It increases persistence/validation work now while preserving a separate live adapter slice. The development agent/harness groundwork is separate from this product scope. Capture additional product ideas in feature intake.
 

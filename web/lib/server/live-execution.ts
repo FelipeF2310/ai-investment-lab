@@ -17,6 +17,7 @@ import {
 import {
   digest,
   loadApprovedPacket,
+  validateReviewInput,
   type ApprovedPacket,
 } from "./approved-packet";
 import {
@@ -226,6 +227,27 @@ export async function executeLiveReview(
   } catch {
     return failureResult(requestId, "internal_error");
   }
+  return executeValidatedReview(value, approved, { ...options, config });
+}
+
+// Internal only: never exposed by /api/review. Rebuild policy/calculations even
+// for a caller-provided object; no caller can promote trusted checks.
+export async function executeValidatedReview(
+  value: unknown,
+  input: ApprovedPacket,
+  options: ExecutionOptions = {},
+): Promise<LiveResult> {
+  if (!requestValidator(value))
+    return failureResult("invalid-request", "invalid_request");
+  const request = value as LiveRequest;
+  const requestId = request.request_id;
+  let approved: ApprovedPacket;
+  try {
+    approved = validateReviewInput(input.packet);
+  } catch {
+    return failureResult(requestId, "invalid_request");
+  }
+  const config = options.config ?? loadLiveConfig();
   const binding = createLiveBinding(approved, config);
   if (!sameLiveBinding(request.binding, binding))
     return failureResult(requestId, "binding_mismatch");

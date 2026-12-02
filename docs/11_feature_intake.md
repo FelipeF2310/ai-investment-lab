@@ -67,3 +67,11 @@ The full first release in the product brief remains broader than this first impl
 ## Accepted directive D01 — design and reliability
 
 Keep the existing experience specification, single-reviewer architecture and bounded correction. Refine B02/B03 and the implemented B06/B07 authored path using semantic design tokens, evidence hierarchy, explicit validation meanings, accessible recovery, content binding and draft preservation. Add only a concise `DESIGN.md`; update existing documents rather than creating parallel plans. Live request/version binding, stale model-response rejection, provider fault injection and bounded repair remain acceptance requirements for B04/B05, not capabilities claimed by this example-mode refinement.
+
+## Accepted execution direction — December 1, 2026
+
+The supplied Next Execution Plan extends the prototype toward real evidence-grounded review and retrieval. Immediate work is actual-provider capture with a cumulative budget ledger and native PDF/CSV extraction from the local allowlist. This addresses the gap between controlled examples and observed behavior while preserving the existing public routes, design and review engine.
+
+Retrieval follows extraction with neutral pack-scoped queries, complete mandatory structured facts, selected narrative passages and document citation inspection. Compare full extracted documents against retrieved documents using identical facts/model/settings; canonical JSON alone is not an equivalent narrative baseline. The consequential tradeoff is additional extraction/citation/state identity and empirical coverage work before claiming working RAG. Target six development packs and two separately reserved fresh assessment packs; do not expand the public case navigation merely to host evaluation inputs.
+
+Actual model and human findings inform B11 refinement before B10 freeze. The user has authorized the bounded campaign in `evaluation/campaign.v1.json`; merging, deployment, public corpus distribution and fabricated participants remain outside the task. Current scope and exact ownership live in [the current task](../tasks/B09_live_capture_extraction.md), not a parallel planning system.

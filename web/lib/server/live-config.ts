@@ -16,6 +16,8 @@ export type LiveConfig = {
   correctionInstructions: string;
   timeoutMs: number;
   maxOutputTokens: number;
+  serviceTier?: "default";
+  reasoningEffort?: "none";
 };
 
 export function loadLiveConfig(
@@ -63,6 +65,10 @@ export function createLiveBinding(
       enabled: config.enabled,
       configured: isConfigured(config),
       model: config.model,
+      ...(config.serviceTier ? { service_tier: config.serviceTier } : {}),
+      ...(config.reasoningEffort
+        ? { reasoning_effort: config.reasoningEffort }
+        : {}),
       max_calls: 2,
       timeout_ms: config.timeoutMs,
       max_output_tokens: config.maxOutputTokens,

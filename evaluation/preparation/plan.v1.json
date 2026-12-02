@@ -2,19 +2,28 @@
   "plan_version": "b09-preparation-1",
   "status": "prepared_not_evaluated",
   "dataset": "three_public_development_demonstrations",
-  "case_ids": ["quality-regression", "supported-pilot", "missing-evidence"],
+  "case_ids": [
+    "quality-regression",
+    "supported-pilot",
+    "missing-evidence"
+  ],
   "capture_schema_version": "1.0",
   "runner_version": "b09-development-1",
   "mechanics": {
     "execution_mode": "controlled",
-    "scenarios": ["valid", "corrected", "unresolved", "provider_failure"],
+    "scenarios": [
+      "valid",
+      "corrected",
+      "unresolved",
+      "provider_failure"
+    ],
     "max_trials": 12,
     "max_controlled_calls_per_trial": 2,
     "provider_calls": 0,
     "semantic_scoring": "not_performed"
   },
   "provider_smoke": {
-    "status": "pending_explicit_authorization_and_credentials",
+    "status": "authorized_pending_credentials_and_verified_accounting",
     "execution_enabled": false,
     "packet_id": "quality-regression",
     "proposed_model": "gpt-5.4-mini-2026-03-17",
@@ -23,10 +32,17 @@
     "max_calls": 2,
     "max_output_tokens_per_call": 4000,
     "total_timeout_ms": 30000,
-    "spend_authorization_usd": null,
+    "spend_authorization_usd": 10,
     "actual_usage": null,
     "actual_cost_usd": null,
-    "claim_inspection": "not_performed"
+    "claim_inspection": "not_performed",
+    "authorization_scope": "Cumulative campaign, not a separate smoke allowance; evaluation/campaign.v1.json"
   },
-  "exclusions": ["acceptance cases", "evaluator labels in model context", "document retrieval", "broad evaluation", "deployment"]
+  "exclusions": [
+    "acceptance cases",
+    "evaluator labels in model context",
+    "document retrieval",
+    "broad evaluation",
+    "deployment"
+  ]
 }

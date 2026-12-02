@@ -30,7 +30,7 @@ The scope syntax in the table lists alternatives; use one value, for example `np
 
 Use a task file for a multi-session change, coordination or a consequential boundary. A typo or small local correction can carry the same essentials in the prompt and completion message. There is no need to create a planning file for every edit.
 
-The current slice is [B09 preparation](../tasks/B09_preparation.md), built on verified [B08](../tasks/B08_three_case_demo.md). [B04/B05](../tasks/B04-B05_live_review.md) retains the open real-provider smoke acceptance row. The lead owns shared capture/smoke interfaces and integration; a local asset worker and an evaluation-preparation worker run with disjoint paths. This task does not authorize provider execution or complete B09.
+The current slice is [B09 genuine capture and extraction](../tasks/B09_live_capture_extraction.md), following completed preparation. The lead owns shared contracts, execution integration and the session-authorized campaign; the live-capture and extraction workers own disjoint paths. Explicit $10/200-call authorization is recorded in `evaluation/campaign.v1.json`. Missing credentials or unverified accounting keep dispatch disabled without blocking independent extraction. B09 actual evaluation remains open.
 
 ## Delegate by work product
 
