@@ -2,8 +2,8 @@ import "server-only";
 import { loadDocumentRecording } from "@/lib/server/document-recordings";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// Read-only local recorded fallback. This route never imports a transport or
-// runner and never dispatches a provider request. It is disabled by default.
+// Read-only local recorded fallback. Validation never invokes a transport or
+// runner and cannot dispatch a provider request. It is disabled by default.
 export async function GET(request: Request) {
   const headers = { "Cache-Control": "no-store" };
   const host = new URL(request.url).hostname;

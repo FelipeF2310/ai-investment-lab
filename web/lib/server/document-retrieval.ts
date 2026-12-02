@@ -421,7 +421,9 @@ export function createDocumentIndexLoader(
   if (!/^native-corpus-1-[a-f0-9]{32}$/.test(pinned.extractionDirectory))
     fail("unapproved_extraction_directory");
   return async (): Promise<RuntimeDocumentIndex> => {
-    const root = await realpath(pinned.repositoryRoot);
+    const root = await realpath(
+      /* turbopackIgnore: true */ pinned.repositoryRoot,
+    );
     const segments = [
       "fixtures",
       "document-corpus",
@@ -431,19 +433,19 @@ export function createDocumentIndexLoader(
     ];
     let path = root;
     for (const segment of segments) {
-      path = join(path, segment);
-      const stat = await lstat(path);
+      path = join(/* turbopackIgnore: true */ path, segment);
+      const stat = await lstat(/* turbopackIgnore: true */ path);
       if (stat.isSymbolicLink()) fail("index_symlink");
     }
-    const actual = await realpath(path);
+    const actual = await realpath(/* turbopackIgnore: true */ path);
     if (
       relative(resolve(root, "fixtures/document-corpus/extracted"), actual) !==
       `${pinned.extractionDirectory}/index.json`
     )
       fail("index_path_escape");
-    const stat = await lstat(actual);
+    const stat = await lstat(/* turbopackIgnore: true */ actual);
     if (!stat.isFile() || stat.size > 8_000_000) fail("index_file_size");
-    const bytes = await readFile(actual, "utf8");
+    const bytes = await readFile(/* turbopackIgnore: true */ actual, "utf8");
     if (Buffer.byteLength(bytes) > 8_000_000) fail("index_file_size");
     return validateDocumentIndex(JSON.parse(bytes), pinned);
   };

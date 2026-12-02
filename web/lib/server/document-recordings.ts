@@ -1,7 +1,6 @@
 import { readFile, lstat, realpath } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import { digest, loadApprovedPacket } from "./approved-packet";
 import { documentProviderContext } from "./document-context";
 import { validateDocumentDraft } from "./document-execution";
@@ -12,7 +11,9 @@ import {
 } from "../domain/document-review";
 import type { DocumentContext } from "./document-retrieval";
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
+// Supported Next commands run with web/ as cwd. Avoid treating a directory URL
+// as a bundled module; the ignored local manifest is read only at runtime.
+const root = resolve(process.cwd(), "..");
 const canonical =
   "/Users/felipefurtado/Projects/ai-investment-lab/evaluation/runs/campaign-felipe-ail-2026-12-01";
 const sha = (bytes: Uint8Array) =>
@@ -117,7 +118,9 @@ export async function loadDocumentRecording(
     root,
     ".artifacts/thursday/document-study/recordings.json",
   );
-  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  const manifest = JSON.parse(
+    await readFile(/* turbopackIgnore: true */ manifestPath, "utf8"),
+  );
   if (manifest.schema_version !== 1 || manifest.local_only !== true)
     throw new Error("Local recording manifest required.");
   const entry = manifest.cases?.[caseId];
@@ -131,12 +134,13 @@ export async function loadDocumentRecording(
     throw new Error("Unapproved recording path.");
   const path = resolve(canonical, entry.path);
   if (
-    relative(canonical, await realpath(path)) !== entry.path ||
-    (await lstat(path)).isSymbolicLink() ||
-    (await lstat(path)).size > 2_000_000
+    relative(canonical, await realpath(/* turbopackIgnore: true */ path)) !==
+      entry.path ||
+    (await lstat(/* turbopackIgnore: true */ path)).isSymbolicLink() ||
+    (await lstat(/* turbopackIgnore: true */ path)).size > 2_000_000
   )
     throw new Error("Recording location/size changed.");
-  const bytes = await readFile(path);
+  const bytes = await readFile(/* turbopackIgnore: true */ path);
   if (sha(bytes) !== entry.sha256)
     throw new Error("Recording changed since selection.");
   return projectDocumentRecording(
