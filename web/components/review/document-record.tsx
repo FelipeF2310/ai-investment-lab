@@ -230,7 +230,10 @@ export function DocumentRecord({
 
   if (!active) return null;
   return (
-    <section className="review-mode-controls" aria-labelledby={headingId}>
+    <section
+      className="review-mode-controls document-record"
+      aria-labelledby={headingId}
+    >
       <p className="eyebrow">Supplemental document review</p>
       <h3 id={headingId}>Inspect a recorded document review</h3>
       <p>

@@ -711,6 +711,11 @@
 .connected-journey .journey-findings summary span:first-child {
   margin-right: auto;
 }
+.connected-journey .document-record .journey-findings .pill {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow-wrap: normal;
+}
 .connected-journey .journey-finding-status {
   padding: 4px 8px;
   border-radius: 4px;
