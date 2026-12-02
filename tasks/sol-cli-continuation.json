@@ -47,11 +47,22 @@
   "agents": [
     {
       "name": "provider_readiness",
-      "assignment": "Immutable count projection, safe diagnostics and transport tests"
+      "assignment": "Immutable count projection, safe diagnostics and transport tests; reused for read-only integrated change review",
+      "changed_files": [
+        "web/lib/server/provider-readiness.ts",
+        "web/lib/server/provider-diagnostics.ts",
+        "web/tests/provider-readiness.spec.ts"
+      ]
     },
     {
       "name": "cli_handoff",
-      "assignment": "Bounded milestone state, hook adapter, completion package and state tests"
+      "assignment": "Bounded milestone state, hook adapter, completion package and state tests",
+      "changed_files": [
+        "scripts/milestone-state.mjs",
+        "scripts/milestone-hook.mjs",
+        "scripts/milestone-cli.mjs",
+        "tests/milestone.test.mjs"
+      ]
     },
     {
       "name": "lead",
@@ -61,6 +72,7 @@
   "cross_session_connection": "unconfigured",
   "provider_diagnostic_path": ".artifacts/cli-handoff/provider-diagnostic.json",
   "pull_requests": [
+    "https://github.com/FelipeF2310/ai-investment-lab/pull/6",
     "https://github.com/FelipeF2310/ai-investment-lab/pull/5"
   ],
   "cli_activation": {

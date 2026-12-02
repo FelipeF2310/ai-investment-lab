@@ -2,7 +2,7 @@
 
 Status: software implemented and integrated; actual provider, native-hook activation and human acceptance remain open. Final candidate evidence is recorded in the ignored completion package and draft PR checks.
 
-Base: clean `90fb3b34c2ddbb0951b4c68430f6663df563577b`, descendant branch `codex/sol-cli-continuation`. All five draft parent PRs remain unmerged. Current authoritative assignment is the updated Downloads `AI_Investment_Lab_Next_Codex_Task (1).md` and execution plan `(1)`. Unsuffixed copies are older and were not used as the current assignment.
+Base: clean `90fb3b34c2ddbb0951b4c68430f6663df563577b`, descendant branch `codex/sol-cli-continuation`. Delivery: [draft PR #6](https://github.com/FelipeF2310/ai-investment-lab/pull/6), stacked on PR #5. All five draft parent PRs remain unmerged. Current authoritative assignment is the updated Downloads `AI_Investment_Lab_Next_Codex_Task (1).md` and execution plan `(1)`. Unsuffixed copies are older and were not used as the current assignment.
 
 ## Authority and shared boundary
 
