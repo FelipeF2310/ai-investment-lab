@@ -1,11 +1,11 @@
 import { deadlineCommand, TASKS } from "./deadline-supervisor.mjs";
 
-const usage = "Usage: deadline-cli.mjs init|status|checkpoint STAGE|audit|watch|activate|cancel|resume|reconcile|complete --session ID [--task thursday-delivery-2026-12-03|thursday-canary] [--transcript-path ABSOLUTE] [--evidence PATH] [--status running|blocked|repair_pending|human_pending] [--reason TEXT] [--explicit-user-resume] [--follow]";
+const usage = "Usage: deadline-cli.mjs init|status|checkpoint STAGE|acceptance STAGE|audit|watch|activate|cancel|resume|reconcile|complete --session ID [--task thursday-delivery-2026-12-03|thursday-canary] [--transcript-path ABSOLUTE] [--evidence PATH] [--status running|blocked|repair_pending|human_pending] [--reason TEXT] [--explicit-user-resume] [--follow]";
 try {
   const [command, ...args] = process.argv.slice(2);
-  if (!["init", "status", "checkpoint", "audit", "watch", "activate", "cancel", "resume", "reconcile", "complete"].includes(command)) throw new Error(usage);
+  if (!["init", "status", "checkpoint", "acceptance", "audit", "watch", "activate", "cancel", "resume", "reconcile", "complete"].includes(command)) throw new Error(usage);
   const options = { command, task: "thursday-delivery-2026-12-03" };
-  if (command === "checkpoint") options.stage = args.shift();
+  if (["checkpoint", "acceptance"].includes(command)) options.stage = args.shift();
   let follow = false;
   const seen = new Set();
   while (args.length) {

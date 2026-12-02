@@ -10,7 +10,7 @@ This project was developed for Felipe Furtado's product-management interview pre
 
 ## Try the demonstration
 
-The [clickable wireframe](design/wireframe.html) follows three stages: **review evidence → test assumptions → record a decision**. It contains explicitly authored reviews, not live AI responses.
+The React application follows **Overview → Evidence → Value scenario → Decision brief** across three public synthetic examples. It preserves source inspection, scenario work, explicit recommendation adoption and case-bound drafts/exports. The [original wireframe](design/wireframe.html) remains a historical reference. Authored examples are labeled and make no model requests.
 
 | Example | What the reviewer discovers |
 | --- | --- |
@@ -35,7 +35,7 @@ export CORPUS_PYTHON="$PWD/.artifacts/corpus-venv/bin/python"
 npm test
 npm run check
 npm ci --prefix web
-npm run dev --prefix web
+REVIEW_LIVE_ENABLED=false npm run dev --prefix web
 ```
 
 Open `http://127.0.0.1:3000` for the React application. Use **Example case** to review quality-regression, supported-pilot or missing-evidence in explicit authored-example mode. Stop with Ctrl+C. No model key is needed.
@@ -125,7 +125,7 @@ The dependency-free modules in `core/` return explicit available, partial, unava
 
 ## Next build and extension points
 
-B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses. The [B04/B05 task brief](tasks/B04-B05_live_review.md) now also records an actual Sol smoke with cited-claim inspection. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The [Sol/CLI task](tasks/B09_sol_cli_continuation.md) records exact input counting, exercised native continuation and 16 genuine development captures at frozen `7c50ae8`, plus two invalid inputs rejected locally. Formal scoring and human walkthroughs remain open. Retrieval integration and fair document comparison follow; deployment remains outside the assignment. The selected-model campaign has explicit cumulative $10/200-total-request authorization, including free counts.
+B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses. The [B04/B05 task brief](tasks/B04-B05_live_review.md) now also records an actual Sol smoke with cited-claim inspection. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The [Sol/CLI task](tasks/B09_sol_cli_continuation.md) records exact input counting, exercised native continuation and 16 genuine development captures at frozen `7c50ae8`, plus two invalid inputs rejected locally. Formal scoring and human walkthroughs remain open. The Thursday slice implements retrieval and records six development pairs; the reserved assessment is incomplete after its first failed trial. Deployment remains outside the assignment. The selected-model campaign has explicit cumulative $10/200-total-request authorization, including free counts.
 
 ## Develop with agents
 
@@ -140,7 +140,7 @@ This foundation was created with **AI-assisted research, documentation, and impl
 
 ## B09 preparation: local assets and controlled mechanics
 
-Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). The subsequent [Sol execution and CLI continuation](tasks/B09_sol_cli_continuation.md) completed its actual smoke and development captures. B09 remains **open for formal scoring and human walkthroughs**. Cumulative activity: 17 counts plus 17 generations, $0.832152 retained reservations and $0.375252 usage-derived estimate (not invoice-confirmed charges). Do not replay the already-claimed smoke/development groups; use their preserved results for scoring.
+Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). The subsequent [Sol execution and CLI continuation](tasks/B09_sol_cli_continuation.md) completed its actual smoke and development captures. B09 remains **open for formal scoring and human walkthroughs**. Historical Sol checkpoint: 17 counts plus 17 generations, $0.832152 retained reservations and $0.375252 usage-derived estimate (not invoice-confirmed charges). Current cumulative totals appear below. Do not replay the already-claimed smoke/development groups; use their preserved results for scoring.
 
 With the existing locked web dependencies installed, run from the repository root:
 
@@ -151,7 +151,7 @@ npm run verify -- --scope full
 
 The first command runs only controlled mechanics for the three approved public demonstrations, using the existing execution/checking engine. It launches no browser/server, uses no real provider or inherited credentials, and writes versioned captures under ignored `evaluation/runs/`. Captures keep attempts and identities; semantic judgments, real usage and cost remain unmeasured. See the [scoring sheet and walkthrough instructions](evaluation/preparation/README.md). Acceptance cases and evaluator labels are not inputs to this runner.
 
-The document bundle is separately staged at `fixtures/document-corpus/v0.1/`, outside public application paths and **Git-ignored because this repository is public**. It is not included in clones or PRs. Supply the extracted bundle locally on another machine. Its exact `corpus/manifest.json` source-file list is separate from evaluator/developer metadata; do not recursively ingest the directory. No retrieval is implemented.
+The document bundle is separately staged at `fixtures/document-corpus/v0.1/`, outside public application paths and **Git-ignored because this repository is public**. It is not included in clones or PRs. Supply the extracted bundle locally on another machine. Its exact `corpus/manifest.json` source-file list is separate from evaluator/developer metadata; do not recursively ingest the directory. Query-time retrieval and document generation are now implemented separately; see the Thursday document work below.
 
 For this workstation's isolated verifier environment, from the repository root:
 
@@ -218,3 +218,26 @@ CORPUS_PYTHON=/path/to/prepared/venv/bin/python npm run verify -- --scope full
 The document commands `smoke`, `development`, `ablation` and `assessment` are explicit paid entry points using the existing canonical campaign. They require the integration owner's frozen ignored plan, current full verification and the applicable actual-output inspection gates. Do not use them to replay completed groups. Local credentials remain in the original checkout's ignored `.env.local`; they are never copied into captures or chat.
 
 The supplemental recorded-document panel makes no model requests. By default its route has no available recording. A local integration owner can select verified private captures in the fixed ignored recording manifest and launch a loopback preview with `AIL_LOCAL_DOCUMENT_RECORDINGS=true`; this is a recorded fallback, not a new live review. Do not publish that manifest, private sources or captures. The usual human decision/export path stays separate.
+
+
+### Current Thursday checkpoint
+
+Review [draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9), branch `codex/thursday-delivery`, stacked on the approved connected design. The generation candidate is frozen at `d4c6d4de4550de2929ab1d2c9410e8971378bbe0`. Its full harness passed **74 root tests and 157 web/browser tests**, fixtures, TypeScript and production build. Later supervisor/documentation changes carry separate verification receipts in the task record.
+
+Actual document execution: one inspected retrieved-document smoke, **12 development outputs (six full/retrieved pairs)** and one passage-removal observation. Separate agent review identified two material cost-evidence omissions in retrieved contexts and four finding-level citation-locality gaps. The removal run appropriately lost support for removed evidence. These are small synthetic observations, not reliability or user-effectiveness measurements.
+
+The reserved assessment stopped at **0 ready / 4 planned outputs: one failed, three unattempted**. Three invalid references caused a correction attempt whose input-count request timed out. The rejected draft also used an action code inconsistent with its rationale. No correction generation or subsequent assessment was dispatched. Preserve the failure; do not replay claimed groups.
+
+Current cumulative canonical accounting is **65/200 requests (33 counts, 32 generations)**, **$1.568954 retained reservations**, **$0.804624 usage-derived estimate**, not invoice-confirmed. Unresolved `call-065` blocks further paid dispatch. Historical captures and their original checks are unchanged. B09 remains open for human walkthroughs/adjudication; design approval is recorded separately.
+
+On this workstation, the current loopback preview is `http://127.0.0.1:3213/`. Start it from the Thursday worktree after verification (keep the build and running preview serialized):
+
+```sh
+cd /Users/felipefurtado/Projects/ai-investment-lab-thursday
+REVIEW_LIVE_ENABLED=false npm run start --prefix web -- --hostname 127.0.0.1 --port 3213
+# Stop the foreground process with Ctrl-C.
+```
+
+The integration owner's optional local recording preview adds `AIL_LOCAL_DOCUMENT_RECORDINGS=true`. It uses the fixed ignored recording manifest, makes zero provider requests and can display private local sources; do not publish that panel or its captures. Public authored journeys remain available without those assets.
+
+Native canary continuation, sticky interruption and recovery were observed for the earlier engine. The subsequent typed-checkpoint extension requires explicit reconciliation and fresh affected activation evidence. The existing home-directory coordinator does not load project hooks. Do not claim unattended delivery until the actual worktree-hosted session is observed. The separate GPT-6 Pro connection remains unconfigured.

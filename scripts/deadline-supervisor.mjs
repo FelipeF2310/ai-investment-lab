@@ -4,12 +4,13 @@ import { appendFile, lstat, mkdir, open, readFile, realpath, rename, rm } from "
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { sourceIdentity, planFor } from "./verify.mjs";
 import { repositoryIdentity, ledgerDigest } from "./milestone-state.mjs";
+import { validateAcceptanceEvidence } from "./deadline-evidence.mjs";
 
 export const TASKS = Object.freeze({
   "thursday-delivery-2026-12-03": "tasks/thursday-delivery-2026-12-03.json",
   "thursday-canary": "tasks/thursday-canary.json",
 });
-const ENGINE_PATHS = ["scripts/deadline-supervisor.mjs", "scripts/deadline-cli.mjs", "scripts/task-hook.mjs", ".codex/hooks.json"];
+const ENGINE_PATHS = ["scripts/deadline-supervisor.mjs", "scripts/deadline-evidence.mjs", "scripts/deadline-cli.mjs", "scripts/task-hook.mjs", ".codex/hooks.json"];
 const statuses = new Set(["queued", "running", "needs_review", "verified", "repair_pending", "human_pending", "blocked", "paused_by_user", "packaged"]);
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const canonical = (value) => JSON.stringify(value, (_, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
@@ -211,16 +212,32 @@ async function activationCurrent(context) {
     return true;
   } catch { return false; }
 }
+async function acceptanceCurrent(context, definition) {
+  const acceptance = context.state.stages[definition.id].acceptance;
+  if (!acceptance || !same(acceptance.source, context.source) || acceptance.engine_sha256 !== context.engine_sha256 || acceptance.config_sha256 !== context.config_sha256) return false;
+  try {
+    for (const receipt of acceptance.receipts) {
+      const root = receipt.scope === "campaign" ? resolve(context.config.campaign.root, context.config.campaign.path) : context.root;
+      if (hash(await readBounded(await safePath(root, receipt.path), 32 * 1024 * 1024)) !== receipt.sha256) return false;
+    }
+    return definition.requires.every(gate => acceptance.established.includes(gate));
+  } catch { return false; }
+}
+async function gatesSatisfied(context, definition) {
+  return !definition.requires?.length || (definition.requires.every(gate => gate === "native_activation")
+    ? context.state.activation === "native_verified" && await activationCurrent(context)
+    : await acceptanceCurrent(context, definition));
+}
 async function nextStage(context) {
   const { state, config } = context;
   if (state.stopped) return { blocker: state.stopped };
   const current = new Map();
-  for (const definition of config.stages) current.set(definition.id, await checkpointCurrent(context, definition));
+  const accepted = new Map();
+  for (const definition of config.stages) { current.set(definition.id, await checkpointCurrent(context, definition)); accepted.set(definition.id, await gatesSatisfied(context, definition)); }
   const blockers = [];
   for (const definition of config.stages) {
     const stage = state.stages[definition.id];
-    const gatesSatisfied = !(definition.requires?.length) || (definition.requires.every((gate) => gate === "native_activation") && state.activation === "native_verified" && await activationCurrent(context));
-    if (["verified", "packaged", "needs_review"].includes(stage.status) && current.get(definition.id) && gatesSatisfied) continue;
+    if (["verified", "packaged", "needs_review"].includes(stage.status) && current.get(definition.id) && accepted.get(definition.id)) continue;
     if (stage.status === "needs_review" && current.get(definition.id)) { blockers.push(`${definition.id}:acceptance_review`); continue; }
     if (definition.kind === "human") { blockers.push(`${definition.id}:actual_human_observation`); continue; }
     if (definition.kind === "provider") { blockers.push(`${definition.id}:provider_gate_not_validated`); continue; }
@@ -231,7 +248,7 @@ async function nextStage(context) {
     if (state.phase === "packaging" && definition.kind === "implementation" && !repair) continue;
     return { stage: definition.id, repair, acceptance_ids: definition.acceptance_ids, paths: definition.paths };
   }
-  return { blocker: blockers.join(", ") || "no_eligible_work", complete: config.stages.every((definition) => current.get(definition.id) && ["verified", "packaged"].includes(state.stages[definition.id].status) && !(definition.requires?.length)) };
+  return { blocker: blockers.join(", ") || "no_eligible_work", complete: config.stages.every((definition) => current.get(definition.id) && ["verified", "packaged", "needs_review"].includes(state.stages[definition.id].status) && accepted.get(definition.id)) };
 }
 async function view(context) {
   const mechanics = {};
@@ -355,10 +372,25 @@ export async function deadlineCommand(options) {
       await appendDecision(context, "audit", "Validated goal, owners, receipts and dependencies", state.last_audit, "recorded", next.stage ?? next.blocker);
       return { audit: state.last_audit, next };
     }
-    if (options.command !== "checkpoint") fail("Unsupported deadline command");
+    if (!["checkpoint", "acceptance"].includes(options.command)) fail("Unsupported deadline command");
     const definition = config.stages.find(({ id }) => id === options.stage);
     if (!definition) fail("Unapproved stage");
     const stage = state.stages[definition.id];
+    if (options.command === "acceptance") {
+      if (config.mode !== "delivery" || options.status) fail("Acceptance requires typed delivery evidence, not a success flag");
+      if (definition.kind !== "provider" && !await checkpointCurrent(context, definition)) fail("Current mechanical checkpoint required before acceptance");
+      const checked = await validateAcceptanceEvidence({ root: context.root, stage: definition, evidence: options.evidence, source: context.source, campaign: config.campaign });
+      if (checked.requirements.length || !definition.requires.every(gate => checked.established.includes(gate))) fail("Required actual acceptance evidence remains open");
+      const record = { ...checked, task_id: state.task_id, stage: definition.id, recorded_at: stamp(context.now), engine_sha256: context.engine_sha256, config_sha256: context.config_sha256, goal_sha256: context.goal_sha256 };
+      const path = resolve(context.directory, "checkpoints", `${randomUUID()}.acceptance.json`);
+      await atomicJson(path, record);
+      stage.acceptance = { ...record, receipts: [...record.receipts, { scope: "root", ...await artifactReceipt(context.root, relative(context.root, path)) }] };
+      if (definition.kind === "provider") stage.checkpoint = { source: context.source, passed: true, artifacts: [await artifactReceipt(context.root, relative(context.root, path))], outstanding_gates: [], basis: "validated historical provider receipts; no dispatch permission" };
+      stage.status = "verified"; stage.blocker = null; state.last_checkpoint_at = stamp(context.now);
+      await journal(context, "acceptance", { stage: definition.id, evidence: relative(context.root, path), established: checked.established });
+      await appendDecision(context, definition.id, "Validated typed historical receipts; current dispatch eligibility remains separate", relative(context.root, path), stage.status, "No provider dispatch authorized by checkpoint");
+      return { acceptance: relative(context.root, path), stage: definition.id, established: checked.established, limits: checked.limits };
+    }
     if (options.status && !["running", "blocked", "repair_pending", "human_pending"].includes(options.status)) fail("Checkpoint cannot accept a success flag");
     if (options.status) {
       if (!boundedString(options.reason)) fail("Observed checkpoint reason required");

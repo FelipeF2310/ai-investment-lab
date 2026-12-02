@@ -76,7 +76,9 @@
         "scripts/task-hook.mjs",
         "tests/deadline-supervisor.test.mjs",
         "tests/task-hook.test.mjs",
-        ".codex/hooks.json"
+        ".codex/hooks.json",
+        "scripts/deadline-evidence.mjs",
+        "tests/deadline-evidence.test.mjs"
       ],
       "requires": [
         "native_activation"
