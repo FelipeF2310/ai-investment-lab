@@ -1,6 +1,6 @@
 # Continue a selected task in Codex
 
-Use this message with the existing repository open. Replace the task placeholder with one task path or a concrete instruction. [B04/B05](../tasks/B04-B05_live_review.md) records the current live-review implementation and remaining evidence; this prompt does not authorize every backlog item.
+Use this message with the existing repository open. Replace the task placeholder with one task path or a concrete instruction. [B08](../tasks/B08_three_case_demo.md) records the three-case milestone; [B04/B05](../tasks/B04-B05_live_review.md) retains the provider-smoke evidence gap; this prompt does not authorize every backlog item.
 
 ```text
 Continue AI Investment Lab from the current repository.
@@ -12,7 +12,7 @@ working process and docs/13_verification_map.md to choose checks. Inspect
 relevant source and specifications before editing; load further context
 only when the task needs it.
 
-The authored quality-regression Next.js app already exists. Preserve its
+The three-case Next.js app already exists. Preserve its
 shared calculations, strict server validation, exact source inspection,
 content binding and guarded local drafts/export. Do not restart B01–B03.
 

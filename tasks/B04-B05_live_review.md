@@ -98,3 +98,8 @@ The next full harness run, `.artifacts/verification/2026-12-02T01-54-10.970Z-a46
 The software acceptance rows above are exercised with deterministic provider doubles and controlled browser responses. The real-provider row remains **not run**: no provider/model spending authorization was present, and no paid calls were made. A configured model may refuse, exceed its time/output budget or misinterpret sources despite passing structure/reference/policy checks. Semantic support, measured model reliability and human effectiveness remain unvalidated.
 
 Run history is session-local unless downloaded or included in a saved live decision; local snapshots remain editable and quota-limited. Cancellation does not prove the provider stopped or incurred no cost. Endpoint Origin checks are not enterprise authentication; global spend/rate enforcement, durable server runs, B08, RAG, evaluation and deployment remain outside this slice. No merge or deployment is authorized by this delivery.
+
+
+## B08 handoff: prepared provider smoke, December 2, 2026
+
+The real-provider acceptance row is still open. [B08's execution record](B08_three_case_demo.md#execution-and-limits) documents the proposed `gpt-5.4-mini-2026-03-17` model, official compatibility/pricing checks, prepared quality-regression payload and intended one-run/two-call/4,000-output-token/30-second limits. No provider key or explicit spend authorization was available at preparation. No model call occurred; actual output, usage, claim inspection and provider acceptance must not be inferred from the prepared artifact. B08 proceeds with deterministic and authored evidence while this row remains open.

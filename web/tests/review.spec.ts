@@ -303,7 +303,7 @@ test("unapproved packets and private fixture paths are not served", async ({
   page,
   request,
 }) => {
-  await page.goto("/?packet=missing-evidence");
+  await page.goto("/?packet=unapproved-case");
   await expect(
     page.getByRole("heading", { name: "Review unavailable" }),
   ).toBeVisible();

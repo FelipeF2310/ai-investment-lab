@@ -35,7 +35,7 @@ npm ci --prefix web
 npm run dev --prefix web
 ```
 
-Open `http://127.0.0.1:3000` for the React application. It implements the **quality-regression** path in explicit authored-example mode. Stop with Ctrl+C. No model key is needed.
+Open `http://127.0.0.1:3000` for the React application. Use **Example case** to review quality-regression, supported-pilot or missing-evidence in explicit authored-example mode. Stop with Ctrl+C. No model key is needed.
 
 ### Verify a change
 
@@ -67,7 +67,7 @@ npm run start --prefix web
 
 Open `http://127.0.0.1:3000` and stop the server with Ctrl+C. This preview is separate from the automated test server.
 
-The original three-example wireframe remains available with `npm run preview` from the root at `http://127.0.0.1:4173`. It needs no installation. The Next.js app currently loads only quality-regression; supported and missing-evidence application paths follow in B08.
+The original three-example wireframe remains available with `npm run preview` from the root at `http://127.0.0.1:4173`. It needs no installation. The Next.js app serves the same three approved cases. Direct links use `/?packet=supported-pilot` or `/?packet=missing-evidence`; unknown IDs/versions are unavailable. Case switching preserves each form in memory; use Save local draft for browser persistence and explicit restore after reload.
 
 For the guided build sequence, start with [START_HERE.md](START_HERE.md).
 
@@ -120,7 +120,7 @@ The dependency-free modules in `core/` return explicit available, partial, unava
 
 ## Next build and extension points
 
-B01–B03 remain implemented for the authored regression path. B04/B05 now adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses, not real model evidence. The [B04/B05 task brief](tasks/B04-B05_live_review.md) records software verification and the outstanding authorized live smoke run. B08, retrieval, measured model evaluation and deployment remain separate.
+B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 now adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses, not real model evidence. The [B04/B05 task brief](tasks/B04-B05_live_review.md) records software verification and the outstanding authorized live smoke run. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. Retrieval, broad model evaluation and deployment remain outside this slice. The next evaluation task is a scoped B09 development/usability review, after explicit provider spending is established.
 
 ## Develop with agents
 

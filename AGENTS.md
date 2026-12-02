@@ -6,7 +6,7 @@ This is an independent Humana interview prototype using synthetic evidence. Prod
 
 Inspect the branch, revision and working tree; preserve work already present. Read the selected task, [current backlog](docs/05_build_backlog.md), and only the specifications and code needed for that task. Use [the development workflow](docs/12_agent_development.md) for delegation and handoff.
 
-The Next.js app already exists in `web/`. It serves the authored quality-regression path. Shared calculations, strict server validation, source inspection, economics, content-bound drafts and concurrent-save protection already work. Preserve them; do not scaffold again. The B04/B05 provider/UI lifecycle and one-correction path have deterministic tests; actual provider evidence remains outstanding in [the task](tasks/B04-B05_live_review.md). Other Next.js cases, RAG and measured model/user results remain outside this slice.
+The Next.js app already exists in `web/`. It serves three approved synthetic cases: quality-regression, supported-pilot and missing-evidence. Shared calculations, strict server validation, source inspection, economics, content-bound drafts and concurrent-save protection already work. Preserve them; do not scaffold again. The B04/B05 provider/UI lifecycle and one-correction path have deterministic tests; actual provider evidence remains outstanding in [the task](tasks/B04-B05_live_review.md). The current three-case slice is recorded in [B08](tasks/B08_three_case_demo.md). RAG and broad measured model/user evaluation remain outside it.
 
 ## Delegate substantial implementation
 

@@ -1,0 +1,95 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { APPROVED_CASES } from "@/lib/domain/cases";
+import type { ReviewWorkspace } from "@/lib/domain/workspace";
+import { Workspace } from "./workspace";
+
+export function CaseNavigator({
+  workspaces,
+  initialPacketId,
+}: {
+  workspaces: ReviewWorkspace[];
+  initialPacketId: string;
+}) {
+  const [selected, setSelected] = useState(initialPacketId);
+  const selector = useRef<HTMLSelectElement>(null);
+  const previousSelection = useRef(selected);
+  const previousInitial = useRef(initialPacketId);
+
+  useEffect(() => {
+    if (previousInitial.current === initialPacketId) return;
+    previousInitial.current = initialPacketId;
+    setSelected(initialPacketId);
+  }, [initialPacketId]);
+
+  useEffect(() => {
+    const onHistory = () => {
+      const query = new URL(window.location.href).searchParams;
+      const id = query.get("packet") ?? "quality-regression";
+      const version = query.get("packet_version");
+      if (
+        workspaces.some(
+          ({ packet }) =>
+            packet.packet_id === id &&
+            (version === null || packet.packet_version === version),
+        )
+      )
+        setSelected(id);
+    };
+    window.addEventListener("popstate", onHistory);
+    return () => window.removeEventListener("popstate", onHistory);
+  }, [workspaces]);
+
+  useEffect(() => {
+    if (previousSelection.current === selected) return;
+    previousSelection.current = selected;
+    // The prior case renders no DOM; retain keyboard context at its replacement.
+    selector.current?.focus();
+  }, [selected]);
+
+  const choose = (id: string) => {
+    if (id === selected) return;
+    const target = workspaces.find(({ packet }) => packet.packet_id === id);
+    if (!target) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("packet", id);
+    url.searchParams.set("packet_version", target.packet.packet_version);
+    window.history.pushState(null, "", url);
+    setSelected(id);
+  };
+
+  const navigation = (
+    <nav className="case-navigation" aria-label="Example navigation">
+      <div>
+        <label htmlFor="example-case">Example case</label>
+        <select
+          id="example-case"
+          ref={selector}
+          value={selected}
+          onChange={(event) => choose(event.target.value)}
+          aria-describedby="case-navigation-help"
+        >
+          {APPROVED_CASES.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p id="case-navigation-help" className="fine">
+        Switching keeps each case’s unsaved form and review history in this tab
+        and cancels its pending live request. Save a local draft before
+        reloading or closing; unsaved work is not automatically stored.
+      </p>
+    </nav>
+  );
+
+  return workspaces.map((data) => (
+    <Workspace
+      key={data.packet.packet_id}
+      data={data}
+      active={data.packet.packet_id === selected}
+      caseNavigation={navigation}
+    />
+  ));
+}

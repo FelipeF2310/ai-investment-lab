@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { caseLabel } from "@/lib/domain/cases";
 import type { ReviewWorkspace } from "@/lib/domain/workspace";
 import {
   LIVE_REQUEST_VERSION,
@@ -83,7 +84,21 @@ function QualityCell({ row }: { row: QualityRow | null | undefined }) {
     </>
   );
 }
-export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
+export function Workspace({
+  data: authored,
+  active = true,
+  caseNavigation,
+}: {
+  data: ReviewWorkspace;
+  active?: boolean;
+  caseNavigation?: ReactNode;
+}) {
+  // Inactive cases retain their bounded in-session state but render no DOM.
+  // An epoch prevents A -> B -> A from reviving work started before departure.
+  const activity = useRef({ active, epoch: 0 });
+  if (activity.current.active !== active)
+    activity.current = { active, epoch: activity.current.epoch + 1 };
+  const activityEpoch = activity.current.epoch;
   const [live, dispatchLive] = useReducer(liveTransition, {
     mode: "example",
   } as LiveState);
@@ -118,6 +133,30 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
   const reviewAvailable = !isLive || accepted !== null;
   const storageKey = draftKey(authored);
   const { packet, review, quality, work, checks, policy } = data;
+  const criteriaMet = checks.status === "pass";
+  const incompleteMeasurement =
+    quality.totals.candidate?.coverage_rate !== 1 ||
+    work.totals.candidate?.total_minutes == null;
+  const subgroupDecline = checks.gates.some(
+    (gate) => gate.id === "decline:complex" && gate.status === "fail",
+  );
+  const aggregateImproves =
+    quality.totals.candidate?.quality_rate != null &&
+    quality.totals.baseline?.quality_rate != null &&
+    quality.totals.candidate.quality_rate >
+      quality.totals.baseline.quality_rate;
+  const evidenceHeading = criteriaMet
+    ? isLive
+      ? "Demo criteria met; review the evidence and scope"
+      : "The supplied evidence supports a supervised next step"
+    : incompleteMeasurement
+      ? "Incomplete measurement limits the decision"
+      : subgroupDecline && aggregateImproves
+        ? "A better average hides a complex-case regression"
+        : "Review the unmet demonstration criteria";
+  const criteriaSummary = criteriaMet
+    ? "Met for the requested scope"
+    : "Unmet · expansion unavailable";
   const [stage, setStage] = useState<0 | 1 | 2>(0);
   const [reference, setReference] = useState<SourceRef | null>(null);
   const [fields, setFields] = useState<ScenarioFields>(() =>
@@ -179,10 +218,10 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [draft.kind, status]);
   useEffect(() => {
-    if (stageChanged.current) heading.current?.focus();
+    if (active && stageChanged.current) heading.current?.focus();
   }, [stage]);
   useEffect(() => {
-    if (errors.length) errorBox.current?.focus();
+    if (active && errors.length) errorBox.current?.focus();
   }, [errors]);
   function navigate(next: number) {
     if (next !== 0 && next !== 1 && next !== 2) return;
@@ -213,6 +252,15 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
     dirty();
     dispatchLive({ type: "mode", mode: live.mode });
   }, [inputIdentity, live.mode]);
+  useEffect(() => {
+    if (active) return;
+    stopRequest();
+    revision.current++;
+    setReference(null);
+    if (live.mode === "live" && live.phase === "pending")
+      dispatchLive({ type: "cancel" });
+    if (draft.kind === "saving") dispatch({ type: "edit" });
+  }, [active]);
   function changeMode(mode: "example" | "live") {
     if (mode === live.mode) return;
     stopRequest();
@@ -225,7 +273,12 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
     dispatchLive({ type: "cancel" });
   }
   async function requestLive() {
-    if (live.mode !== "live" || activeRequest.current) return;
+    if (
+      !activity.current.active ||
+      live.mode !== "live" ||
+      activeRequest.current
+    )
+      return;
     stopRequest();
     dirty();
     const request: LiveRequest = {
@@ -254,6 +307,8 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
     const pending = { request, controller: new AbortController() };
     activeRequest.current = pending;
     const current = () =>
+      activity.current.active &&
+      activity.current.epoch === activityEpoch &&
       activeRequest.current === pending &&
       workspaceIdentity(authoredRef.current) === inputIdentity &&
       !!authoredRef.current.liveBinding &&
@@ -341,7 +396,7 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
     return <SourceLinks references={refs} onInspect={setReference} />;
   }
   async function save() {
-    if (!reviewAvailable || !inputsCurrent) {
+    if (!activity.current.active || !reviewAvailable || !inputsCurrent) {
       dispatch({
         type: "message",
         message:
@@ -363,19 +418,30 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
         expectedRaw.current,
         record,
         () =>
+          activity.current.active &&
+          activity.current.epoch === activityEpoch &&
           revision.current === startedAt &&
           workspaceIdentity(authoredRef.current) === inputIdentity,
       );
       expectedRaw.current = raw;
       setHasDraft(true);
-      if (revision.current === startedAt && raw)
+      if (
+        activity.current.active &&
+        activity.current.epoch === activityEpoch &&
+        revision.current === startedAt &&
+        raw
+      )
         dispatch({
           type: "persist",
           record: JSON.parse(raw) as StoredDecision,
           message: `Saved locally: ${actionLabels[decision.action as Action]}. Next review: ${decision.reviewDate}.`,
         });
     } catch (error) {
-      if (revision.current === startedAt)
+      if (
+        activity.current.active &&
+        activity.current.epoch === activityEpoch &&
+        revision.current === startedAt
+      )
         dispatch({
           type: "failure",
           message: `Browser storage failed. ${error instanceof Error ? error.message : "Your form is preserved."} You can export the prepared record.`,
@@ -385,7 +451,7 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
     }
   }
   function restore() {
-    if (!reviewAvailable || !inputsCurrent) {
+    if (!activity.current.active || !reviewAvailable || !inputsCurrent) {
       dispatch({
         type: "message",
         message:
@@ -423,7 +489,7 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
     }
   }
   async function clearDraft() {
-    if (writeInFlight.current) return;
+    if (!activity.current.active || writeInFlight.current) return;
     const startedAt = revision.current;
     writeInFlight.current = true;
     try {
@@ -432,27 +498,46 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
         expectedRaw.current,
         null,
         () =>
+          activity.current.active &&
+          activity.current.epoch === activityEpoch &&
           revision.current === startedAt &&
           workspaceIdentity(authoredRef.current) === inputIdentity,
       );
       expectedRaw.current = null;
       setHasDraft(false);
-      revision.current++;
-      dispatch({ type: "clear" });
+      if (
+        activity.current.active &&
+        activity.current.epoch === activityEpoch &&
+        revision.current === startedAt
+      ) {
+        revision.current++;
+        dispatch({ type: "clear" });
+      }
     } catch (error) {
-      dispatch({
-        type: "message",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Could not clear browser storage. Current form remains available.",
-      });
+      if (
+        activity.current.active &&
+        activity.current.epoch === activityEpoch &&
+        revision.current === startedAt
+      )
+        dispatch({
+          type: "message",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Could not clear browser storage. Current form remains available.",
+        });
     } finally {
       writeInFlight.current = false;
     }
   }
   function download() {
-    if (!saved || !reviewAvailable || !inputsCurrent) return;
+    if (
+      !activity.current.active ||
+      !saved ||
+      !reviewAvailable ||
+      !inputsCurrent
+    )
+      return;
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" }),
     );
@@ -462,6 +547,7 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  if (!active) return null;
   return (
     <>
       <a className="skip" href="#review-stage">
@@ -478,9 +564,12 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
         </div>
       </header>
       <main className="shell">
+        {caseNavigation}
         <div className="context">
           <div>
-            <p className="eyebrow">Pending decision · Quality regression</p>
+            <p className="eyebrow">
+              Pending decision · {caseLabel(packet.packet_id)}
+            </p>
             <h1>{packet.decision.question}</h1>
             <p className="muted">{packet.workflow.label}</p>
           </div>
@@ -526,24 +615,28 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
         </nav>
         <section id="review-stage" aria-labelledby="stage-title">
           <div className="section-intro">
-            <p className={`pill ${stage === 0 ? "danger" : ""}`}>
+            <p
+              className={`pill ${stage === 0 ? (criteriaMet ? "success" : incompleteMeasurement ? "" : "danger") : ""}`}
+            >
               {stage === 0
-                ? "Broad expansion unsupported"
+                ? criteriaMet
+                  ? "Demo criteria met for requested scope"
+                  : incompleteMeasurement
+                    ? "Evidence incomplete · expansion unavailable"
+                    : "Broad expansion unsupported"
                 : stage === 1
                   ? "Separate capacity scenario"
                   : "Human judgment · local record"}
             </p>
             <h2 id="stage-title" tabIndex={-1} ref={heading}>
-              {stage === 0
-                ? "A better average hides a complex-case regression"
-                : stages[stage]}
+              {stage === 0 ? evidenceHeading : stages[stage]}
             </h2>
             <p>
               {stage === 0
                 ? reviewAvailable
-                  ? review.findings.find(
+                  ? (review.findings.find(
                       (finding) => finding.materiality === "critical",
-                    )?.explanation
+                    )?.explanation ?? review.findings[0]?.explanation)
                   : "The deterministic evidence remains available. No live findings or recommendation have been accepted for this request."
                 : stage === 1
                   ? "Explore what released time could be worth. These assumptions do not change the quality criteria."
@@ -609,11 +702,22 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
                                   baseline.quality_rate) *
                                 100
                               : null;
+                          const unmet = checks.gates.some(
+                            (gate) =>
+                              gate.id.endsWith(`:${slice}`) &&
+                              gate.status !== "pass",
+                          );
+                          const observedFailure = checks.gates.some(
+                            (gate) =>
+                              (gate.id === `quality:${slice}` ||
+                                gate.id === `decline:${slice}`) &&
+                              gate.status === "fail",
+                          );
                           return (
                             <tr
                               key={slice}
                               className={
-                                slice === "complex"
+                                observedFailure
                                   ? "risk-row"
                                   : slice === "overall"
                                     ? "total-row"
@@ -622,8 +726,10 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
                             >
                               <th scope="row" className="capitalize">
                                 {slice}
-                                {slice === "complex" && (
-                                  <span className="detail risk">
+                                {unmet && (
+                                  <span
+                                    className={`detail ${observedFailure ? "risk" : ""}`}
+                                  >
                                     Criteria unmet
                                   </span>
                                 )}
@@ -715,7 +821,11 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
                           : "Packet sources remain inspectable; live review references have not passed checks."}
                       </dd>
                       <dt>Policy compliance</dt>
-                      <dd>Broad expansion fails the demonstration criteria.</dd>
+                      <dd>
+                        {criteriaMet
+                          ? "The requested scope meets the demonstration criteria. This is not operational approval."
+                          : "Expansion is unavailable because demonstration criteria are unmet or unknown."}
+                      </dd>
                       <dt>Semantic support</dt>
                       <dd>
                         {isLive
@@ -737,24 +847,37 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
                       <div key={variant}>
                         <span className="eyebrow">{variant}</span>
                         <strong>
-                          {num(work.totals[variant]?.total_minutes)} min
+                          {work.totals[variant]?.total_minutes == null
+                            ? "Not available"
+                            : `${num(work.totals[variant].total_minutes)} min`}
                         </strong>
                         <span>
-                          {num(
-                            work.totals[variant]?.minutes_per_eligible_case,
-                            1,
-                          )}{" "}
-                          min / eligible case
+                          {work.totals[variant]?.minutes_per_eligible_case ==
+                          null
+                            ? "Total minutes per eligible case unknown"
+                            : `${num(work.totals[variant].minutes_per_eligible_case, 1)} min / eligible case`}
                         </span>
                         <span className="detail">
                           {num(work.totals[variant]?.eligible)} eligible cases
                         </span>
+                        {!!work.totals[variant]?.missing_components.length && (
+                          <span className="detail">
+                            Missing components:{" "}
+                            {work.totals[variant].missing_components
+                              .map((component) =>
+                                component.replaceAll(".", " "),
+                              )
+                              .join(", ")}
+                            .
+                          </span>
+                        )}
                       </div>
                     ))}
                   </div>
                   <p>
-                    Includes handling, review, correction and fallback for every
-                    eligible case.
+                    A complete total requires handling, review, correction and
+                    fallback for every eligible case. Missing components remain
+                    unknown, not zero.
                   </p>
                   <details>
                     <summary>Inspect human-work components</summary>
@@ -874,11 +997,7 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
                         ? "Live model recommendation"
                         : "Authored recommendation"}
                     </p>
-                    <h3>
-                      {isLive
-                        ? actionLabels[review.proposed_action as Action]
-                        : "Revise before broad expansion"}
-                    </h3>
+                    <h3>{actionLabels[review.proposed_action as Action]}</h3>
                     <p>{review.action_rationale}</p>
                     <hr />
                     <h3>What evidence comes next?</h3>
@@ -893,8 +1012,9 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
                       <dd>{review.next_evidence.owner_role}</dd>
                     </dl>
                     <p className="notice">
-                      Demonstration criteria are unmet. A positive capacity
-                      scenario cannot justify broad expansion.
+                      {criteriaMet
+                        ? "Demo criteria permit consideration of the requested scope. Set monitoring conditions; this is not operational approval."
+                        : "Demonstration criteria are unmet or unknown. A positive capacity scenario cannot justify expansion."}
                     </p>
                     <p className="fine">
                       {isLive
@@ -968,8 +1088,9 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
                 <p>{packet.economics.cost_scope}</p>
                 {sources(packet.economics.source_refs)}
                 <p className="notice">
-                  Quality criteria remain unmet. Modeled value does not override
-                  them.
+                  {criteriaMet
+                    ? "Demo criteria are met for the requested scope. Modeled capacity value is still an assumption, not verified savings."
+                    : "Demonstration criteria remain unmet or unknown. Modeled value does not override them."}
                 </p>
               </div>
               <section
@@ -1285,7 +1406,7 @@ export function Workspace({ data: authored }: { data: ReviewWorkspace }) {
                       : "No accepted live recommendation"}
                   </dd>
                   <dt>Demo criteria</dt>
-                  <dd>Unmet · expansion unavailable</dd>
+                  <dd>{criteriaSummary}</dd>
                   <dt>Useful realization</dt>
                   <dd>{pct(parseScenario(fields).realization_rate)}</dd>
                   <dt>Modeled value less cost</dt>

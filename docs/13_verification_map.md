@@ -39,7 +39,7 @@ Test files in the table are relative to `tests/` or `web/tests/` as named. The m
 
 | Capability | Present today | Next evidence required |
 | --- | --- | --- |
-| Supported and incomplete cases in the Next.js app; B08 | Canonical data, authored reviews, core checks and original three-case wireframe exist. The current Next.js loader permits only quality-regression. | Per-case app messaging, allowlist, action availability and correctly bound drafts; positive and incomplete browser journeys |
+
 | Live evidence reviewer; B04 | Provider/endpoint implementation, trusted binding/provenance, independent schema/reference/policy checks and deterministic transport tests | Authorized configured provider smoke run on approved evidence; retain actual output/usage and versions |
 | Bounded correction and request lifecycle; B05 | Deterministic timeout/parse/reference/second-failure tests, one-repair accounting, retained outputs and browser supersession/error paths | Authorized real provider smoke complements software lifecycle evidence; no model-quality inference |
 | Retrieval / RAG | Source-span lookup and inspection exist; query-time retrieval does not | Explicit retrieval task, versioned selection record, critical-evidence coverage and comparison with the full-packet baseline |
@@ -59,3 +59,10 @@ For a UI change, inspect the visible result as well as the automated assertions.
 `web/tests/live-server.spec.ts` injects providers and HTTP responses to exercise exact payload exclusion/inclusion, invalid request/changed binding rejection before calls, trusted model provenance, schema/reference/policy failures, one-repair termination, refusal/incomplete/network faults, total deadlines and cancellation. `live-contract.spec.ts` verifies client acceptance boundaries, including each stale binding dimension and misleading ready envelopes. `live-review.spec.ts` drives controlled responses through the browser to check edit preservation, failure/retry, out-of-order completion, record/export binding, storage/save races and bounded waiting. These are test-only responses, not actual model observations.
 
 The production browser test server sets `REVIEW_LIVE_ENABLED=false`; the real unconfigured endpoint path is also exercised without provider calls. All other live browser paths are intercepted. Inspect the retained live ready/error screenshots with the existing authored screenshots. The full harness includes these tests alongside the preserved foundation/fixture checks.
+
+
+## Three-case software checks (B08)
+
+`case-boundary.spec.ts` checks all three approved provider payloads, distinct evidence digests, unknown IDs/versions, mutation isolation, cross-case binding rejection before calls, null work components and incompatible draft restore. Source/span IDs may repeat; packet identity may not be omitted.
+
+`cases.spec.ts` exercises supported-pilot scope/source/decision export, missing-evidence denominators and unknowns, case/back navigation with unsaved fields, separate saved histories/restores, delayed live output after A→B→A, and a waiting save invalidated by that same round trip. Exported live records must bind packet snapshot, review, request and run. Controlled live headings name demo criteria rather than declaring semantic support. Narrow screenshots and geometry checks include the unknown-status label. Native select type-ahead tests keyboard case navigation; macOS headless Chromium arrow-popup behavior is not claimed as verified. These checks supplement the preserved regression and live-boundary suites.

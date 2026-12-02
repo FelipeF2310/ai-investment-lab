@@ -5,8 +5,10 @@ import { loadApprovedPacket } from "./approved-packet";
 import { createLiveBinding, loadLiveConfig } from "./live-config";
 export type { ReviewWorkspace } from "../domain/workspace";
 import { validateSchemaBoundary } from "./schema-boundary";
-import packet from "../../../data/demo/quality-regression.json";
-import review from "../../../data/example-reviews/quality-regression.json";
+import regressionReview from "../../../data/example-reviews/quality-regression.json";
+import supportedReview from "../../../data/example-reviews/supported-pilot.json";
+import missingReview from "../../../data/example-reviews/missing-evidence.json";
+import { APPROVED_CASES, type ApprovedCaseId } from "../domain/cases";
 import policy from "../../../config/demo-policy-v1.json";
 import {
   assessReview,
@@ -18,16 +20,22 @@ import {
   type Review,
 } from "../domain";
 
-// Explicit imports are the allowlist. Never derive an import/file path from a request.
+// Authored answers are joined only here, never in the provider's packet registry.
+const examples = {
+  "quality-regression": regressionReview,
+  "supported-pilot": supportedReview,
+  "missing-evidence": missingReview,
+} satisfies Record<ApprovedCaseId, unknown>;
 export function loadReview(
   id: string,
   version?: string,
 ): ReviewWorkspace | null {
-  if (
-    id !== "quality-regression" ||
-    (version !== undefined && version !== packet.packet_version)
-  )
-    return null;
+  const entry = APPROVED_CASES.find((entry) => entry.id === id);
+  if (!entry) return null;
+  const review = examples[entry.id];
+  const approved = loadApprovedPacket(id, version ?? review.packet_version);
+  if (!approved) return null;
+  const packet = approved.packet;
   const schemaCheck = validateSchemaBoundary(packet, review);
   const packetCheck = validatePacket(packet);
   const reviewCheck = validateReview(review, packet);
@@ -42,7 +50,6 @@ export function loadReview(
       "The approved evidence or authored review failed validation.",
     );
   }
-  const approved = loadApprovedPacket(packet.packet_id, packet.packet_version)!;
   return {
     liveBinding: createLiveBinding(approved, loadLiveConfig()),
     contentDigest: createHash("sha256")
@@ -66,4 +73,8 @@ export function loadReview(
       maximumDecline: policy.maximum_subgroup_decline_pp,
     },
   };
+}
+
+export function loadReviewCases(): ReviewWorkspace[] {
+  return APPROVED_CASES.map(({ id }) => loadReview(id)!);
 }
