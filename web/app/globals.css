@@ -412,6 +412,7 @@ aside ul {
 }
 .rationale-comparison {
   width: 100%;
+  min-width: 0;
   table-layout: fixed;
   margin-block: 20px;
   background: var(--color-surface);

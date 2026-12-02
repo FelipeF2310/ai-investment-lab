@@ -147,6 +147,24 @@ test("25% to 40% preserves rationale, exposes both scenarios and blocks a new re
     body: await page.screenshot({ fullPage: true }),
     contentType: "image/png",
   });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrowLayout = await region.evaluate((element) => ({
+    pageWidth: document.documentElement.scrollWidth,
+    viewport: window.innerWidth,
+    cells: Array.from(element.querySelectorAll("th, td"), (cell) => {
+      const bounds = cell.getBoundingClientRect();
+      return { left: bounds.left, right: bounds.right };
+    }),
+  }));
+  expect(narrowLayout.pageWidth).toBeLessThanOrEqual(narrowLayout.viewport);
+  for (const cell of narrowLayout.cells) {
+    expect(cell.left).toBeGreaterThanOrEqual(0);
+    expect(cell.right).toBeLessThanOrEqual(narrowLayout.viewport);
+  }
+  await testInfo.attach("narrow-rationale-review-sign-change", {
+    body: await region.screenshot(),
+    contentType: "image/png",
+  });
   await reaffirm(page);
   await expect(page.getByLabel("Rationale", { exact: true })).toHaveValue(
     rationale25,
