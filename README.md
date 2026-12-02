@@ -22,7 +22,7 @@ In the separate economic scenario, changing useful capacity realization from 40%
 
 ## GitHub repository
 
-Source: [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab) (private). The default branch is `main`. [GitHub Actions](https://github.com/FelipeF2310/ai-investment-lab/actions) runs foundation checks and the web build/browser suite on pushes and pull requests. Repository creation does not deploy the app.
+Source: [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab) (public). The default branch is `main`. [GitHub Actions](https://github.com/FelipeF2310/ai-investment-lab/actions) runs foundation checks and the web build/browser suite on pushes and pull requests. Repository creation does not deploy the app.
 
 ## Run locally
 
@@ -37,19 +37,35 @@ npm run dev --prefix web
 
 Open `http://127.0.0.1:3000` for the React application. It implements the **quality-regression** path in explicit authored-example mode. Stop with Ctrl+C. No model key is needed.
 
-Production and browser checks:
+### Verify a change
+
+Install the test browser once after installing the locked web dependencies:
 
 ```bash
-npm run typecheck --prefix web
-npm run build --prefix web
-npm run start --prefix web
-# In web/, install the test browser once, then run the suite:
 cd web
 npx playwright install chromium
-npm test
+cd ..
 ```
 
-Browser tests start their own production server on `127.0.0.1:3105`; build first and keep that port free. The suite covers the regression review, source focus, economics, draft/export failure states, narrow layouts, unapproved/version-mismatched routes, schema boundaries and concurrent browser saves. `web/package-lock.json` pins the actual dependencies.
+Then use the repository verification harness:
+
+```bash
+npm run doctor
+npm run verify -- --scope full
+```
+
+The harness runs the existing checks, records their actual outcomes, and writes a revision-bound summary and logs under `.artifacts/verification/`. `--scope core` runs the dependency-free tests and fixture checks; `--scope web` runs type checking, production build and the web suite. A passing scope is evidence for that scope only. Missing dependencies or a browser block are reported explicitly.
+
+Playwright starts and stops its own production server on `127.0.0.1:3105`; keep that port free. The suite exercises exact evidence, source focus, economics, draft/export failure states, narrow layouts, approved routes, schema boundaries and concurrent saves. See the [verification map](docs/13_verification_map.md) for coverage and limits.
+
+For an interactive production preview, use a separate terminal session:
+
+```bash
+npm run build --prefix web
+npm run start --prefix web
+```
+
+Open `http://127.0.0.1:3000` and stop the server with Ctrl+C. This preview is separate from the automated test server.
 
 The original three-example wireframe remains available with `npm run preview` from the root at `http://127.0.0.1:4173`. It needs no installation. The Next.js app currently loads only quality-regression; supported and missing-evidence application paths follow in B08.
 
@@ -87,15 +103,21 @@ The dependency-free modules in `core/` return explicit available, partial, unava
 | `data/` | Synthetic inputs and clearly labeled example reviews |
 | `design/` | Standalone structural wireframe |
 | `evaluation/` | Development/acceptance cases, evaluator labels, and results templates |
-| `prompts/` and `AGENTS.md` | Implementation handoff and coding-assistant instructions |
-| `tests/` and `scripts/` | Repeatable checks and local preview |
+| `AGENTS.md`, `prompts/` and `tasks/` | Agent guidance, selected-task contracts and continuation brief |
+| `tests/` and `scripts/` | Development verification harness, behavioral checks and local preview |
 | `web/` | Next.js App Router application, typed core adapter, source drawer, local decision record and browser tests |
 | `.github/` and `CONTRIBUTING.md` | CI configuration, pull-request template, and development workflow |
 
 ## Next build and extension points
 
-B01–B03 are implemented for the authored regression path, with economics and local decision/export brought forward from B06/B07. The next slice is B04/B05: a real server-side reviewer, trusted live provenance, explicit errors and at most one checked correction. Other scenarios, model evaluation and user testing remain. No additional ideas were supplied beyond the placeholder; see feature intake.
+B01–B03 are implemented for the authored regression path, with economics and local decision/export brought forward from B06/B07. The next slice is B04/B05: a real server-side reviewer, trusted live provenance, explicit errors and at most one checked correction. Other scenarios, model evaluation and user testing remain. The [B04/B05 task brief](tasks/B04-B05_live_review.md) is queued for a subsequent development session; adding the development harness does not execute that product work.
 
-Use the [Codex and GitHub workflow](docs/10_codex_and_github.md) to implement and review changes. Capture additional ideas through [feature intake](docs/11_feature_intake.md): identify the user decision, expected behavior, required evidence, and an acceptance case before expanding the interface. New workflows, evidence formats, review methods, and integrations should preserve the existing contracts or introduce an explicit version change.
+## Develop with agents
+
+Use the [Codex setup](docs/10_codex_and_github.md) and [agent development workflow](docs/12_agent_development.md). One lead owns a selected task and its integration. Delegate bounded investigation or review when it helps; parallel edits need explicit file ownership and compatible interfaces. Agents return changes and observable verification evidence, with unresolved work identified.
+
+Codex provides the agent execution environment. This repository provides task context, checks, browser journeys and retained verification artifacts. Development delegation is separate from the product's planned single-reviewer workflow.
+
+Use [tasks/TEMPLATE.md](tasks/TEMPLATE.md) for new work and [prompts/BUILD_HANDOFF.md](prompts/BUILD_HANDOFF.md) to continue a selected task. Capture additional ideas through [feature intake](docs/11_feature_intake.md): identify the user decision, expected behavior, required evidence, and an acceptance case before expanding the interface. New workflows, evidence formats, review methods, and integrations should preserve the existing contracts or introduce an explicit version change.
 
 This foundation was created with **AI-assisted research, documentation, and implementation**. The portfolio should make product choices and verification evidence visible, distinguish generated examples from observed results, and describe subsequent contributions accurately. It does not imply that every line was manually authored or that the proposed business benefits have been demonstrated.

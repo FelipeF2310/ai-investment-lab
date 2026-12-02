@@ -4,9 +4,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: "list",
+  reporter: [["list"], ["html", { open: "never" }]],
   workers: 2,
-  use: { baseURL: "http://127.0.0.1:3105", trace: "retain-on-failure" },
+  use: {
+    baseURL: "http://127.0.0.1:3105",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "npm run start -- --port 3105",

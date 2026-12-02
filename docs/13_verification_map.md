@@ -1,0 +1,54 @@
+# Verification map
+
+Use this map to turn an implementation claim into an observable check. It describes the current authored application and the explicitly unfinished capabilities. Source paths and test names are the entry points; inspect the current tests before changing a behavior.
+
+## Commands and evidence
+
+Run commands from the repository root:
+
+```bash
+npm run doctor
+npm run verify -- --scope core
+npm run verify -- --scope web
+# Alternatively, run both scopes together:
+npm run verify
+```
+
+`core` runs the root behavior tests and synthetic-fixture validation. `web` runs web type checking, production build and the Playwright suite. `full`, the default, includes both. The runner preserves available results even when a later prerequisite is blocked and returns a nonzero result for a failed or blocked required check. Follow the actual summary for what ran.
+
+If installation is needed, follow the commands in the [README](../README.md). Doctor diagnoses; it does not install. The browser suite starts its own production server, waits for readiness on `http://127.0.0.1:3105` and cleans up that process. Keep the port free and avoid running a separate server for this suite. Interactive development uses port `3000`; the original wireframe uses `4173`.
+
+Each verification run writes `.artifacts/verification/<run>/summary.json` and step logs. Read its scope, status, source identity, executed steps and any stale-source indication before citing it. The run's `browser-report/` and `browser-results/` hold the Playwright report, screenshots and retained failure traces, keeping evidence separate from later runs. Direct `npm test --prefix web` uses the usual `web/playwright-report/` and `web/test-results/` instead. CI retains relevant artifacts. These outputs are ignored local artifacts, not source files to commit. Review outputs before sharing. A report's presence alone does not mean that its checks passed.
+
+## Implemented behavior
+
+| Behavior / requirement | Reproduce or inspect | Existing enforcement / driver | Relevant negative case |
+| --- | --- | --- | --- |
+| Review the defined regression; F01–F03, F11 | Open `/` or `/?packet=quality-regression`; inspect the complex row and `View source pilot-data / m4`; close with Escape | `core/calculations.mjs`; `web/components/review/source-drawer.tsx`; `review.spec.ts` test “regression evidence, exact totals, source focus and keyboard stages” | Overall 95.6% → 96.2% must not hide complex 92% → 80%; focus returns to the opening control |
+| Preserve missingness, denominators and complete human work; F02, F05 | Inspect fixture-derived quality/coverage and all human-work components | `tests/core.test.mjs`, `tests/invariants.test.mjs`, `scripts/validate-fixtures.mjs`; web exact-total assertions | Zero denominators, missing correction work, unresolved outcomes, invalid counts, missing slices and changed row ordering |
+| Reject malformed or unapproved input; F02, F05, F10 | Inspect `web/lib/server/reviews.ts` and `schema-boundary.ts`; request an unknown packet or mismatched version | `web/tests/boundary.spec.ts`; `review.spec.ts` test “unapproved packets and private fixture paths are not served” | Unknown fields, malformed dates, coercion attempts, invalid reference and arbitrary file/fixture paths |
+| Calculate a separate economic scenario; F07 | `Test assumptions` → `Use 25% realization`; then clear or invalidate an input | Shared `computeEconomics`; root scenario/invariant tests; browser sensitivity test | $6,000 → −$750; blank remains unavailable, unsafe/overflowing inputs never become saved numbers; edits survive stage changes |
+| Preserve current human decision and provenance; F09, F10 | `Record decision`; fill required fields; save, export, reload, restore and edit | `web/lib/domain/decision.ts`; browser save/export/restore and malformed-draft tests | Export is read back and asserted; edited or restored state needs a new save; wrong bindings and blocked expansion cannot masquerade as current |
+| Handle competing or failed local saves; F10 | Exercise two tabs, held locks, missing Web Locks and storage faults through the browser tests | `web/lib/domain/draft-storage.ts`; boundary reducer tests; browser concurrency and recovery tests | Late saves cannot overwrite edits or newer drafts; blocked lock wait terminates; history and user work survive |
+| Keep task controls accessible; F11 | Keyboard stages/source dialog, field error focus, narrow viewport | Browser source/error/narrow tests and boundary token-contrast check | Lost focus, unreachable actions, uncontained overflow or an error disconnected from its field |
+| State what checks establish; F03–F05 | Inspect the authored-example label and the separate check explanations | `validateReview` / `assessReview`; `review.spec.ts` test “explicit check scopes do not conflate structural validity with semantics or human judgment” | A resolved citation must not imply semantic support, a live model run or human approval |
+
+Test files in the table are relative to `tests/` or `web/tests/` as named. The map intentionally groups checks by user behavior instead of reproducing every assertion. The [experience specification](02_experience_spec.md) remains the behavioral authority.
+
+## Planned capability and the evidence still needed
+
+| Capability | Present today | Next evidence required |
+| --- | --- | --- |
+| Supported and incomplete cases in the Next.js app; B08 | Canonical data, authored reviews, core checks and original three-case wireframe exist. The current Next.js loader permits only quality-regression. | Per-case app messaging, allowlist, action availability and correctly bound drafts; positive and incomplete browser journeys |
+| Live evidence reviewer; B04 | Prompt, JSON contract, checks and architecture specification | Configured provider exercised on approved evidence; trusted provenance; actual output plus independent structural/reference/policy checks |
+| Bounded correction and request lifecycle; B05 | Correction prompt and specified stopping rules | Fault-injected timeout/parse/reference/second-failure tests, one-repair accounting, retained outputs, superseded-response rejection and honest error UI |
+| Retrieval / RAG | Source-span lookup and inspection exist; query-time retrieval does not | Explicit retrieval task, versioned selection record, critical-evidence coverage and comparison with the full-packet baseline |
+| Model usefulness and PM effectiveness; B09/B10 | Evaluation protocol and cases; no measured model/user results | Actual frozen-configuration runs and adjudicated source-support/critical-error/useful-completion scoring; task-based human observations and total effort/cost |
+
+Authored examples, fixture validity and browser journeys establish software behavior. The model and user evaluations in [04_evaluation_plan.md](04_evaluation_plan.md) address different claims. Keep those result sets distinct.
+
+## Maintaining the harness
+
+When a meaningful defect appears, first reproduce the observable failure. Prefer a check at its owning boundary and show that it fails on the bad variant. Update this map only when the relevant behavior, driver or coverage changes. A new rule written here does not enforce itself.
+
+For a UI change, inspect the visible result as well as the automated assertions. For a concurrency change, exercise the competing or delayed events. For a model boundary, use deterministic fault injection without paid calls while developing, then separately record an authorized live smoke run. Never weaken a fixture, skip a failing check or relabel a blocker to obtain a green completion report.

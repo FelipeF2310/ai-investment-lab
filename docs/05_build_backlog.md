@@ -1,14 +1,18 @@
-# Build backlog and tomorrow's sequence
+# Build backlog and current sequence
 
-This is an ordered implementation backlog. It starts from the supplied working domain functions, example packets, and structural wireframe. The authored quality-regression web path is implemented; the live model adapter is the next build. Time boxes below are planning suggestions, not delivery guarantees.
+The authored quality-regression application is implemented in `web/`, including shared calculations, source inspection and local decision drafts/export. The current development groundwork establishes agent ownership, task contracts and a repeatable verification harness. B04/B05 is the next product implementation; the original ticket order is retained below with current status recorded explicitly.
 
-## Tomorrow's first hour
+## Start the next session
 
-1. **First 10 minutes:** read `START_HERE.md` and the short product brief. State the one user, workflow and decision in your own words.
-2. **Next 15 minutes:** open the wireframe. Complete the regression scenario, open its evidence, change realization from 40% to 25%, then draft a decision.
-3. **Next 10 minutes:** run `npm test` and `npm run check` from the foundation directory. Inspect failures before adding UI code. These commands use no live model or paid service.
-4. **Next 10 minutes:** open the builder prompt and confirm the local project folder is available to your coding assistant. The package has a proposed default stack; an existing supported builder stack may be retained.
-5. **Remaining time:** begin B01–B03. The first target is one complete regression path with real source inspection and deterministic calculations.
+1. Read `AGENTS.md`, the selected task and the implementation-status table below. Inspect the relevant source before assuming a capability is absent.
+2. Run `npm run doctor` and the relevant scoped verification command. Record a blocked prerequisite separately from an application failure; use the [verification map](13_verification_map.md).
+3. Assign bounded work using [the agent development workflow](12_agent_development.md). Record exact file ownership and integration responsibilities before parallel edits.
+4. For the next product slice, use [tasks/B04-B05_live_review.md](../tasks/B04-B05_live_review.md). Preserve the existing Next.js app and deterministic boundaries.
+5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
+
+## Development groundwork
+
+This slice addresses stale starting instructions, ambiguous agent handoffs and verification evidence that was difficult to retain. It adds a task template, a bounded delegation workflow, a behavior-to-check map and commands wrapping the existing tests. It adds no product-runtime agent hierarchy and makes no model calls. The [workflow](12_agent_development.md) records the operating contract; implementation and execution claims must be supported by the current change's checks and CI run.
 
 ## Ordered tickets
 
@@ -26,9 +30,9 @@ This is an ordered implementation backlog. It starts from the supplied working d
 | B10 | P0 / B09 | Freeze the version and assess candidate acceptance cases. | Rubric/version frozen before looking at results; repeated trials are identified correctly; any reuse after tuning is disclosed. Maps F12. |
 | B11 | P1 / B10 | Refine layout, copy and demo narrative using observed failures. | Improvements address concrete issues; keyboard and error-state review remains intact; presentation claims match measurements. Maps F11, F12. |
 
-## First-day target
+## Next product milestone
 
-Complete one end-to-end regression review with genuine evidence inspection and calculations, then connect the live reviewer if the chosen environment and model access are ready. A successfully connected model is not the same as a validated reviewer. Continue with the other scenarios and evaluation before claiming the full prototype is ready.
+Implement the full-packet live reviewer and its bounded error/correction lifecycle while preserving the existing authored path. Deterministic adapter fault tests can run before provider credentials or spending are available. B04/B05 is not complete until an authorized real model run has exercised the implemented boundary; successful connection alone does not establish reviewer quality. Complete the other scenarios and evaluation before claiming the full prototype is ready.
 
 ## Build order matters
 
@@ -58,7 +62,7 @@ Use a simple board: Backlog → Ready → In progress → Review → Done. Keep 
 | B07 | Authored regression subset implemented | Next evidence, local human record, export and stale-draft checks. Live original/revised run records await B04/B05. |
 | B08–B11 | Backlog | Other application scenarios, real model evaluation, human usability review, controlled assessment and refinement. |
 
-This ordering brings the non-model economic/decision UI forward to satisfy the requested complete path. It increases persistence/validation work now while preserving a separate live adapter slice. No additional user ideas were supplied; see feature intake.
+This ordering brings the non-model economic/decision UI forward to satisfy the requested complete path. It increases persistence/validation work now while preserving a separate live adapter slice. The development agent/harness groundwork is separate from this product scope. Capture additional product ideas in feature intake.
 
 ## D01 refinement of the existing first path
 
@@ -68,4 +72,4 @@ This ordering brings the non-model economic/decision UI forward to satisfy the r
 | B02/B03: semantic visual tokens, reusable labels/source/error controls, explicit check meanings | Existing journey and exact evidence remain; legible table details; keyboard/modal/narrow layout preserved | 14 browser tests passed; accessible error focus/descriptions and representative palette contrast passed; screenshots inspected | `DESIGN.md` summarizes visual intent; experience specification remains authoritative. No broad assistive-technology audit. |
 | B06/B07 authored subset: guarded saves, retained history, undo restore and explicit recovery | Concurrent tabs cannot silently overwrite; edits invalidate waiting saves; timeout terminates; failure preserves work; prior records remain in export | Two-tab concurrency, edit-during-wait, missing/blocked locks, storage faults, restore/export/history checks all passed within the 20-test web suite | Browser-local history remains editable and quota-limited. No durable server persistence or live-run history yet. |
 
-B04/B05 remains the next implementation slice. Add request/content/policy/configuration version binding, stale-response rejection, server-owned provenance, one bounded correction, timeout and model/network fault-injection acceptance there. Additional reasoning stages require measured benefit; no persona agents or orchestration framework are planned.
+B04/B05 remains the next implementation slice. Add request/content/policy/configuration version binding, stale-response rejection, server-owned provenance, one bounded correction, timeout and model/network fault-injection acceptance there. Additional product-runtime reasoning stages require measured benefit. Development agents may assist implementation under the separate bounded workflow; that does not add agents to the product.
