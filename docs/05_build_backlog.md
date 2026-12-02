@@ -32,6 +32,8 @@ This slice addresses stale starting instructions, ambiguous agent handoffs and v
 
 ## Next product milestone
 
+**Design first:** execute [B11A Phase A](../tasks/B11A_design_directions.md): two working directions, two focused rendered critiques and a recommendation. Stop at “Phase A ready for design feedback.” Carry the selected direction through Phase B only after feedback. B09 scoring/human walkthroughs and retrieval remain paused until the design milestone is completed and reviewed.
+
 The [Sol/CLI slice](../tasks/B09_sol_cli_continuation.md) captured and inspected its real smoke and completed all 16 valid development cases at frozen `7c50ae8`; D10/D18 rejected before dispatch. Native CLI continuation was exercised. Score the retained observations with the existing rubric and arrange actual human walkthroughs; neither structural validity nor the D01–D03 developer spot-check closes B09. The cumulative campaign used 34/200 total requests, $0.832152 retained reservations and $0.375252 estimated usage cost. Do not replay claimed groups. Next implement retrieval-dependent generation and a fair full-document comparison, then evidence-led B11 refinement and B10 frozen assessment. Preserve six-development/two-fresh-assessment document allocation from the supplied execution plan. No bundle publication, merge or deployment is included.
 
 ## Build order matters
@@ -62,7 +64,8 @@ Use a simple board: Backlog → Ready → In progress → Review → Done. Keep 
 | B07 | Three-case example/live software implemented | Local human record, export/history and stale-draft checks; live records retain original/corrected run outputs. Actual provider evidence remains B04/B05 acceptance. |
 | B08 | Done for software demonstration | Three approved journeys, per-case preservation, scoped positive/missing-evidence presentation; [task](../tasks/B08_three_case_demo.md). No actual provider evidence claimed. |
 | B09 | Actual development captures complete; scoring and human evaluation OPEN | [Current task](../tasks/B09_sol_cli_continuation.md): 16 ready development reviews, two zero-request invalid inputs, supported smoke inspection and native hook exercise. 15 extracted files/27 passages preserved. No formal scores or participant observations; captures alone do not close B09. |
-| B11 → B10 | Backlog | Refine from development/user evidence before frozen reserved assessment. |
+| B11A | Phase A ready for design feedback | Decision brief versus Evidence workspace; working authored previews and rendered critique; human feedback pending. |
+| B11 → B10 | Paused behind design feedback and Phase B | Refine from development/user evidence before frozen reserved assessment. |
 
 This ordering brings the non-model economic/decision UI forward to satisfy the requested complete path. It increases persistence/validation work now while preserving a separate live adapter slice. The development agent/harness groundwork is separate from this product scope. Capture additional product ideas in feature intake.
 

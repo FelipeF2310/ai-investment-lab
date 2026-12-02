@@ -2,6 +2,8 @@
 
 Status: proposed interface for an interview prototype. All examples are synthetic. This is a product-specific composition of established interaction patterns, not a universal industry process or Humana design standard.
 
+**Phase A design comparison:** [B11A](../tasks/B11A_design_directions.md) adds two authored preview routes alongside the baseline. Decision brief prioritizes interpretation and continuation; Evidence workspace prioritizes comparison with an inline source pane. All three cases and existing state protections remain. The direction is pending Felipe's feedback; assumptions and decision recording still use the inherited screens. The nonmodal pane permits continued comparison, moves focus to selected source content, and supports Escape/Close with trigger return. It does not trap focus like the baseline modal. This experiment does not yet change the selected end-to-end experience below.
+
 ## 1. The task and its completion
 
 An AI product manager is preparing a decision with an operations owner. They must assess a proposed change to an administrative member-service case-summary workflow. Success means they can state a justified next action, identify the evidence and assumptions behind it, and record what would change that action.

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { DesignEvidence, DesignContext } from "@/components/design/design-evidence";
 import { caseLabel } from "@/lib/domain/cases";
 import type { ReviewWorkspace } from "@/lib/domain/workspace";
 import {
@@ -88,10 +89,12 @@ export function Workspace({
   data: authored,
   active = true,
   caseNavigation,
+  presentation,
 }: {
   data: ReviewWorkspace;
   active?: boolean;
   caseNavigation?: ReactNode;
+  presentation?: "decision-brief" | "evidence-workspace";
 }) {
   // Inactive cases retain their bounded in-session state but render no DOM.
   // An epoch prevents A -> B -> A from reviving work started before departure.
@@ -549,7 +552,7 @@ export function Workspace({
   }
   if (!active) return null;
   return (
-    <>
+    <div className={presentation ? `design-preview design-${presentation}` : undefined}>
       <a className="skip" href="#review-stage">
         Skip to review
       </a>
@@ -565,6 +568,7 @@ export function Workspace({
       </header>
       <main className="shell">
         {caseNavigation}
+        {presentation ? <DesignContext data={data} /> : <>
         <div className="context">
           <div>
             <p className="eyebrow">
@@ -595,13 +599,14 @@ export function Workspace({
             <strong>Review owner</strong> {packet.decision.owner_role}
           </p>
         </div>
-        <LiveControls
+        </>}
+        {!presentation && <LiveControls
           state={live}
           history={runHistory}
           onMode={changeMode}
           onStart={requestLive}
           onCancel={cancelLive}
-        />
+        />}
         <nav className="steps" aria-label="Review stages">
           {stages.map((label, index) => (
             <button
@@ -614,7 +619,8 @@ export function Workspace({
           ))}
         </nav>
         <section id="review-stage" aria-labelledby="stage-title">
-          <div className="section-intro">
+          {presentation && stage > 0 && <p className="inherited-notice">Phase A preview: this {stage === 1 ? "assumptions" : "decision"} screen uses the inherited design. Your work is preserved.</p>}
+          {(!presentation || stage > 0) && <div className="section-intro">
             <p
               className={`pill ${stage === 0 ? (criteriaMet ? "success" : incompleteMeasurement ? "" : "danger") : ""}`}
             >
@@ -643,7 +649,9 @@ export function Workspace({
                   : "Choose the next step and explain what would change your decision. This records your judgment; it does not execute an investment or rollout."}
             </p>
           </div>
-          {stage === 0 && (
+          }
+          {stage === 0 && presentation && <DesignEvidence data={data} direction={presentation} onSource={setReference} onContinue={() => navigate(1)} headingRef={heading} />}
+          {stage === 0 && !presentation && (
             <div className="review-layout">
               <div className="main-col">
                 <section className="section">
@@ -1463,7 +1471,7 @@ export function Workspace({
           <span>
             {isLive
               ? "Live review mode · human judgment remains required"
-              : "Authored example mode · live review available by explicit request"}
+              : presentation ? "Authored example mode · no live requests in design preview" : "Authored example mode · live review available by explicit request"}
           </span>
         </footer>
       </main>
@@ -1472,6 +1480,6 @@ export function Workspace({
         reference={reference}
         onClose={() => setReference(null)}
       />
-    </>
+    </div>
   );
 }

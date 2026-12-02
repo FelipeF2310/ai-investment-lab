@@ -48,3 +48,7 @@ Use `@web/components/review/primitives.tsx` for status labels, source actions an
 - Do not add metrics, visual certainty, autonomous agents or orchestration to make the prototype appear sophisticated.
 
 The section order and external-reference notation follow the emerging [Google Labs DESIGN.md convention](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md). No parser or token-generation dependency is introduced. Selected pattern sources and their application live in the experience specification, rather than being duplicated here.
+
+## Phase A alternatives, pending feedback
+
+The baseline remains at `/`. Experimental `/design/decision-brief` puts the finding beside its implication and uses the existing modal source drawer. `/design/evidence-workspace` keeps a decision rail beside a denser comparison and nonmodal source pane. Both use scoped `web/app/design.css`, canonical facts and the existing state/record behavior. Neither is a selected replacement yet. Assumptions and decision stages remain inherited and explicitly labeled. See [B11A](tasks/B11A_design_directions.md) for rendered evidence, critique and the direction checkpoint.
