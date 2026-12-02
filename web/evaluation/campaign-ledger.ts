@@ -2,12 +2,15 @@ import { open, mkdir, readFile, readdir, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { digest } from "../lib/server/approved-packet";
 import type { LiveUsage } from "../lib/domain/live-review";
+import type { ProviderInputCount } from "../lib/server/provider-readiness";
+import type { ProviderDiagnostic } from "../lib/server/provider-diagnostics";
 
 export type CampaignConfig = {
   campaign_id: string;
   authorized: boolean;
   model: string;
   service_tier: "default";
+  reasoning_effort: "medium";
   max_calls: number;
   budget_microusd: number;
   max_input_tokens: number;
@@ -21,36 +24,35 @@ export type CampaignConfig = {
     verified_at: string;
     source_url: string;
   };
-  token_accounting: {
-    method: "utf8_bytes_plus_envelope";
-    overhead_tokens: number;
-    verified: boolean;
-  };
+  token_accounting: { method: "provider_input_tokens"; verified: boolean };
 };
-const integer = (v: unknown, min: number, max: number): v is number =>
+const integer = (
+  v: unknown,
+  min: number,
+  max = Number.MAX_SAFE_INTEGER,
+): v is number =>
   Number.isSafeInteger(v) && Number(v) >= min && Number(v) <= max;
 export function validateCampaign(value: CampaignConfig): CampaignConfig {
   if (
     !value ||
     !/^[a-z0-9-]{1,80}$/.test(value.campaign_id) ||
     value.authorized !== true ||
-    value.model !== "gpt-5.4-mini-2026-03-17" ||
+    value.model !== "gpt-6.2-sol" ||
     value.service_tier !== "default" ||
+    value.reasoning_effort !== "medium" ||
     !integer(value.max_calls, 1, 200) ||
     !integer(value.budget_microusd, 1, 10_000_000) ||
     !integer(value.max_input_tokens, 1, 20_000) ||
     !integer(value.max_output_tokens, 1, 4_000) ||
     value.max_calls_per_review !== 2 ||
     !integer(value.timeout_ms, 1, 30_000) ||
-    !value.pricing ||
-    value.pricing.input_usd_per_million !== 0.75 ||
-    value.pricing.output_usd_per_million !== 4.5 ||
+    value.pricing?.input_usd_per_million !== 2 ||
+    value.pricing?.output_usd_per_million !== 10 ||
     !value.pricing.version ||
     !Number.isFinite(Date.parse(value.pricing.verified_at)) ||
     value.pricing.source_url !==
-      "https://developers.openai.com/api/docs/models/gpt-5.4-mini" ||
-    value.token_accounting?.method !== "utf8_bytes_plus_envelope" ||
-    !integer(value.token_accounting.overhead_tokens, 1024, 20_000) ||
+      "https://developers.openai.com/api/docs/models/gpt-6.2-sol" ||
+    value.token_accounting?.method !== "provider_input_tokens" ||
     typeof value.token_accounting.verified !== "boolean"
   )
     throw new Error("Invalid or unauthorized campaign configuration.");
@@ -90,18 +92,20 @@ export async function writeExclusive(path: string, value: unknown) {
   }
 }
 export type Reservation = {
-  version: "1";
+  version: "2";
+  kind: "count" | "generation";
   dispatch_id: string;
   trial_id: string;
   attempt: number;
   sequence: number;
   created_at: string;
-  input_bound: number;
+  input_bound: number | null;
   reserved_microusd: number;
   payload_digest: string;
+  count_request_id: string | null;
 };
 export type Observation = {
-  version: "1";
+  version: "2";
   dispatch_id: string;
   ended_at: string;
   outcome: "completed" | "failed";
@@ -114,6 +118,8 @@ export type Observation = {
     responseId: string | null;
     usage: LiveUsage;
   } | null;
+  count: ProviderInputCount | null;
+  diagnostic: ProviderDiagnostic | null;
   accounting_violation: string | null;
 };
 export class CampaignRefusal extends Error {
@@ -124,15 +130,13 @@ export class CampaignRefusal extends Error {
       | "allowance_ceiling"
       | "unresolved_dispatch"
       | "ownership"
-      | "trial_identity",
+      | "trial_identity"
+      | "count_binding",
     message: string,
   ) {
     super(message);
   }
 }
-export const inputTokenBound = (payload: unknown, config: CampaignConfig) =>
-  Buffer.byteLength(JSON.stringify(payload), "utf8") +
-  config.token_accounting.overhead_tokens;
 export class CampaignLedger {
   private closed = false;
   private busy = false;
@@ -172,6 +176,10 @@ export class CampaignLedger {
       throw error;
     }
   }
+  static async inspect(directory: string, config: CampaignConfig) {
+    // Read-only: never creates or resets the campaign. Caller handles ENOENT.
+    return new CampaignLedger(directory, validateCampaign(config)).summary();
+  }
   async close() {
     if (!this.closed) {
       this.closed = true;
@@ -204,21 +212,27 @@ export class CampaignLedger {
         await readFile(resolve(this.directory, "dispatches", name), "utf8"),
       );
       if (
-        r.version !== "1" ||
+        r.version !== "2" ||
+        !["count", "generation"].includes(r.kind) ||
         r.dispatch_id !== name.slice(0, -17) ||
         r.sequence !== reservations.length + 1 ||
         !/^[A-Za-z0-9-]{1,100}$/.test(r.trial_id) ||
         !integer(r.attempt, 1, 2) ||
         !Number.isFinite(Date.parse(r.created_at)) ||
-        !integer(r.input_bound, 1, this.config.max_input_tokens) ||
-        r.reserved_microusd !== this.reservationCost(r.input_bound) ||
-        !/^[a-f0-9]{64}$/.test(r.payload_digest)
+        !/^[a-f0-9]{64}$/.test(r.payload_digest) ||
+        (r.kind === "count"
+          ? r.input_bound !== null ||
+            r.count_request_id !== null ||
+            r.reserved_microusd !== 0
+          : !integer(r.input_bound, 0, this.config.max_input_tokens) ||
+            r.reserved_microusd !== this.reservationCost(r.input_bound) ||
+            typeof r.count_request_id !== "string")
       )
         throw new Error("Invalid campaign reservation; dispatch disabled.");
-      if (
-        r.attempt !==
-        reservations.filter((p) => p.trial_id === r.trial_id).length + 1
-      )
+      const prior = reservations.filter(
+        (p) => p.trial_id === r.trial_id && p.kind === r.kind,
+      );
+      if (r.attempt !== prior.length + 1)
         throw new Error("Duplicate or out-of-order trial dispatch.");
       reservations.push(r);
     }
@@ -229,25 +243,47 @@ export class CampaignLedger {
       const r = reservations.find((r) => r.dispatch_id === o.dispatch_id);
       if (
         !r ||
-        o.version !== "1" ||
+        o.version !== "2" ||
         name !== `${o.dispatch_id}.observation.json` ||
         !["completed", "failed"].includes(o.outcome) ||
-        !Number.isFinite(Date.parse(o.ended_at)) ||
+        !Number.isFinite(Date.parse(o.ended_at))
+      )
+        throw new Error("Invalid campaign observation; dispatch disabled.");
+      if (r.kind === "count") {
+        if (
+          o.estimated_microusd !== 0 ||
+          o.output !== null ||
+          o.accounting_violation !== null ||
+          (o.outcome === "completed"
+            ? !this.validCount(o.count, r)
+            : o.count !== null)
+        )
+          throw new Error("Invalid count observation; dispatch disabled.");
+      } else if (
+        o.count !== null ||
         this.usageAssessment(o.usage).estimate !== o.estimated_microusd ||
         this.usageAssessment(o.usage).violation !== o.accounting_violation
       )
         throw new Error("Invalid campaign observation; dispatch disabled.");
       observations.push(o);
+    }
+    for (const r of reservations.filter((r) => r.kind === "generation")) {
+      const c = reservations.find((c) => c.dispatch_id === r.count_request_id);
+      const o = observations.find((o) => o.dispatch_id === r.count_request_id);
       if (
-        o.accounting_violation ||
-        (o.usage.input_tokens !== null &&
-          o.usage.input_tokens > r.input_bound) ||
-        (o.usage.output_tokens !== null &&
-          o.usage.output_tokens > this.config.max_output_tokens)
+        !c ||
+        c.kind !== "count" ||
+        c.sequence >= r.sequence ||
+        c.trial_id !== r.trial_id ||
+        c.attempt !== r.attempt ||
+        c.payload_digest !== r.payload_digest ||
+        o?.outcome !== "completed" ||
+        o.count?.input_tokens !== r.input_bound ||
+        Date.parse(r.created_at) < Date.parse(o.ended_at) ||
+        Date.parse(r.created_at) - Date.parse(c.created_at) >
+          this.config.timeout_ms
       )
-        throw new Error(
-          "Provider usage exceeded reservation bounds; observation preserved, campaign stopped.",
-        );
+        throw new Error("Invalid persisted count binding; dispatch disabled.");
     }
     const reserved = reservations.reduce((n, r) => n + r.reserved_microusd, 0);
     if (
@@ -255,8 +291,26 @@ export class CampaignLedger {
       reserved > this.config.budget_microusd
     )
       throw new Error("Campaign allowance exceeded; dispatch disabled.");
+    const violations = observations
+      .filter((o) => {
+        const r = reservations.find((r) => r.dispatch_id === o.dispatch_id)!;
+        return (
+          r.kind === "generation" &&
+          (o.accounting_violation ||
+            (o.usage.input_tokens !== null &&
+              o.usage.input_tokens !== r.input_bound) ||
+            (o.usage.output_tokens !== null &&
+              o.usage.output_tokens > this.config.max_output_tokens) ||
+            (o.output?.model != null && o.output.model !== this.config.model))
+        );
+      })
+      .map((o) => o.dispatch_id);
     return {
       dispatches: reservations.length,
+      total_provider_requests: reservations.length,
+      count_requests: reservations.filter((r) => r.kind === "count").length,
+      generation_requests: reservations.filter((r) => r.kind === "generation")
+        .length,
       committed_microusd: reserved,
       observed_estimate_microusd: observations.reduce(
         (n, o) => n + (o.estimated_microusd ?? 0),
@@ -265,7 +319,7 @@ export class CampaignLedger {
       unknown_usage_reservation_microusd: reservations
         .filter(
           (r) =>
-            !observations.find(
+            !observations.some(
               (o) =>
                 o.dispatch_id === r.dispatch_id &&
                 o.estimated_microusd !== null,
@@ -274,17 +328,43 @@ export class CampaignLedger {
         .reduce((n, r) => n + r.reserved_microusd, 0),
       unresolved_dispatch_ids: reservations
         .filter(
-          (r) => !observations.some((o) => o.dispatch_id === r.dispatch_id),
+          (r) =>
+            !observations.some(
+              (o) =>
+                o.dispatch_id === r.dispatch_id &&
+                (r.kind === "count"
+                  ? o.outcome === "completed" ||
+                    o.diagnostic?.http_status != null
+                  : o.estimated_microusd !== null),
+            ),
         )
         .map((r) => r.dispatch_id),
+      accounting_violation_dispatch_ids: violations,
       reservations,
       observations,
       invoice_confirmed_microusd: null,
     };
   }
-  reservationCost(inputBound: number) {
+  private validCount(
+    count: ProviderInputCount | null,
+    r: Reservation,
+  ): count is ProviderInputCount {
+    return (
+      !!count &&
+      integer(count.input_tokens, 0) &&
+      count.payload_digest === r.payload_digest &&
+      Number.isFinite(Date.parse(count.counted_at)) &&
+      Date.parse(count.counted_at) >= Date.parse(r.created_at) &&
+      Date.parse(count.counted_at) <= Date.now() &&
+      Date.parse(count.counted_at) - Date.parse(r.created_at) <=
+        this.config.timeout_ms &&
+      (count.request_id === null ||
+        /^req_[A-Za-z0-9]{1,96}$/.test(count.request_id))
+    );
+  }
+  reservationCost(tokens: number) {
     return Math.ceil(
-      inputBound * this.config.pricing.input_usd_per_million +
+      tokens * this.config.pricing.input_usd_per_million +
         this.config.max_output_tokens *
           this.config.pricing.output_usd_per_million,
     );
@@ -293,18 +373,34 @@ export class CampaignLedger {
     if (
       !usage ||
       ![usage.input_tokens, usage.output_tokens, usage.total_tokens].every(
-        (v) => v === null || integer(v, 0, Number.MAX_SAFE_INTEGER),
-      )
+        (v) => v === null || integer(v, 0),
+      ) ||
+      (usage.input_tokens !== null &&
+        usage.output_tokens !== null &&
+        usage.total_tokens !== null &&
+        usage.input_tokens + usage.output_tokens !== usage.total_tokens)
     )
       throw new Error("Invalid usage observation.");
-    if (usage.input_tokens === null || usage.output_tokens === null)
-      return null;
-    return Math.ceil(
-      usage.input_tokens * this.config.pricing.input_usd_per_million +
-        usage.output_tokens * this.config.pricing.output_usd_per_million,
-    );
+    return usage.input_tokens === null || usage.output_tokens === null
+      ? null
+      : Math.ceil(
+          usage.input_tokens * this.config.pricing.input_usd_per_million +
+            usage.output_tokens * this.config.pricing.output_usd_per_million,
+        );
   }
-  async reserve(trialId: string, attempt: number, payload: unknown) {
+  reserveCount(trial: string, attempt: number, payload: unknown) {
+    return this.reserveRequest("count", trial, attempt, payload);
+  }
+  reserve(trial: string, attempt: number, payload: unknown, countId?: string) {
+    return this.reserveRequest("generation", trial, attempt, payload, countId);
+  }
+  private async reserveRequest(
+    kind: Reservation["kind"],
+    trialId: string,
+    attempt: number,
+    payload: unknown,
+    countId?: string,
+  ) {
     if (this.closed || this.busy)
       throw new CampaignRefusal(
         "ownership",
@@ -315,21 +411,21 @@ export class CampaignLedger {
       if (!this.config.token_accounting.verified)
         throw new CampaignRefusal(
           "accounting_unverified",
-          "Conservative token accounting is not verified; dispatch disabled.",
-        );
-      const inputBound = inputTokenBound(payload, this.config);
-      if (inputBound > this.config.max_input_tokens)
-        throw new CampaignRefusal(
-          "input_ceiling",
-          "Input exceeds the conservative token ceiling; evidence was not truncated.",
+          "Provider token accounting is not verified; dispatch disabled.",
         );
       const s = await this.summary();
+      if (s.accounting_violation_dispatch_ids.length)
+        throw new Error(
+          "Provider usage or provenance disagrees with counted reservation; observation preserved, campaign stopped.",
+        );
       if (s.unresolved_dispatch_ids.length)
         throw new CampaignRefusal(
           "unresolved_dispatch",
-          "Unresolved dispatched attempt requires reconciliation; never blindly repeat it.",
+          "Unresolved dispatched request requires reconciliation; never blindly repeat it.",
         );
-      const prior = s.reservations.filter((r) => r.trial_id === trialId);
+      const prior = s.reservations.filter(
+        (r) => r.trial_id === trialId && r.kind === kind,
+      );
       if (
         !/^[A-Za-z0-9-]{1,100}$/.test(trialId) ||
         attempt !== prior.length + 1 ||
@@ -339,18 +435,54 @@ export class CampaignLedger {
           "trial_identity",
           "Duplicate or invalid trial attempt.",
         );
-      const cost = this.reservationCost(inputBound);
+      const payloadDigest = digest(payload);
+      let inputBound: number | null = null;
+      if (kind === "generation") {
+        const c = s.reservations.find((r) => r.dispatch_id === countId);
+        const o = s.observations.find((o) => o.dispatch_id === countId);
+        if (
+          !c ||
+          c.kind !== "count" ||
+          c.trial_id !== trialId ||
+          c.attempt !== attempt ||
+          c.payload_digest !== payloadDigest ||
+          o?.outcome !== "completed" ||
+          !this.validCount(o.count, c) ||
+          Date.now() - Date.parse(c.created_at) > this.config.timeout_ms
+        )
+          throw new CampaignRefusal(
+            "count_binding",
+            "A fresh successful provider count bound to this exact request is required.",
+          );
+        inputBound = o.count.input_tokens;
+        if (inputBound > this.config.max_input_tokens)
+          throw new CampaignRefusal(
+            "input_ceiling",
+            "Input exceeds the provider-counted token ceiling; evidence was not truncated.",
+          );
+      } else {
+        const generations = s.reservations.filter(
+          (r) => r.trial_id === trialId && r.kind === "generation",
+        );
+        if (generations.length !== attempt - 1)
+          throw new CampaignRefusal(
+            "trial_identity",
+            "Correction counting requires the prior generation.",
+          );
+      }
+      const cost = inputBound === null ? 0 : this.reservationCost(inputBound);
       if (
         s.dispatches >= this.config.max_calls ||
         s.committed_microusd + cost > this.config.budget_microusd
       )
         throw new CampaignRefusal(
           "allowance_ceiling",
-          "Campaign call or dollar ceiling reached.",
+          "Campaign request or dollar ceiling reached.",
         );
       const id = `call-${String(s.dispatches + 1).padStart(3, "0")}`;
       const reservation: Reservation = {
-        version: "1",
+        version: "2",
+        kind,
         dispatch_id: id,
         trial_id: trialId,
         attempt,
@@ -358,7 +490,8 @@ export class CampaignLedger {
         created_at: new Date().toISOString(),
         input_bound: inputBound,
         reserved_microusd: cost,
-        payload_digest: digest(payload),
+        payload_digest: payloadDigest,
+        count_request_id: countId ?? null,
       };
       await writeExclusive(
         resolve(this.directory, "dispatches", `${id}.reservation.json`),
@@ -376,32 +509,74 @@ export class CampaignLedger {
       return { estimate: null, violation: "invalid_provider_usage" };
     }
   }
+  async observeCount(
+    reservation: Reservation,
+    count: ProviderInputCount | null,
+    diagnostic: ProviderDiagnostic | null = null,
+  ) {
+    if (
+      reservation.kind !== "count" ||
+      (count && !this.validCount(count, reservation))
+    )
+      throw new Error("Invalid count binding.");
+    return this.writeObservation(reservation, {
+      outcome: count ? "completed" : "failed",
+      usage: { input_tokens: null, output_tokens: null, total_tokens: null },
+      estimated_microusd: 0,
+      error_code: count ? null : "count_failed",
+      output: null,
+      count,
+      diagnostic,
+      accounting_violation: null,
+    });
+  }
   async observe(
     reservation: Reservation,
-    observation: Omit<
+    observation: Pick<
       Observation,
-      | "version"
-      | "dispatch_id"
-      | "ended_at"
-      | "estimated_microusd"
-      | "accounting_violation"
-    >,
+      "outcome" | "usage" | "error_code" | "output"
+    > & { diagnostic?: ProviderDiagnostic | null },
   ) {
-    const value = {
-      version: "1",
-      dispatch_id: reservation.dispatch_id,
-      ended_at: new Date().toISOString(),
+    if (reservation.kind !== "generation")
+      throw new Error(
+        "Generation observation requires a generation reservation.",
+      );
+    return this.writeObservation(reservation, {
       ...observation,
+      diagnostic: observation.diagnostic ?? null,
+      count: null,
       estimated_microusd: this.usageAssessment(observation.usage).estimate,
       accounting_violation: this.usageAssessment(observation.usage).violation,
-    };
+    });
+  }
+  private async writeObservation(
+    reservation: Reservation,
+    observation: Omit<Observation, "version" | "dispatch_id" | "ended_at">,
+  ) {
+    const stored = JSON.parse(
+      await readFile(
+        resolve(
+          this.directory,
+          "dispatches",
+          `${reservation.dispatch_id}.reservation.json`,
+        ),
+        "utf8",
+      ),
+    );
+    if (digest(stored) !== digest(reservation))
+      throw new Error("Observation reservation changed.");
     await writeExclusive(
       resolve(
         this.directory,
         "dispatches",
         `${reservation.dispatch_id}.observation.json`,
       ),
-      value,
+      {
+        version: "2",
+        dispatch_id: reservation.dispatch_id,
+        ended_at: new Date().toISOString(),
+        ...observation,
+      },
     );
   }
 }

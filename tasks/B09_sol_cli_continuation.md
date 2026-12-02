@@ -1,0 +1,54 @@
+# B09: Sol execution and bounded CLI continuation
+
+Status: software verified, native CLI continuation exercised, genuine smoke inspected, and all 16 valid development captures completed. Formal scoring and human walkthroughs remain open; B09 is not complete. Model observations are frozen at `7c50ae8f115493e39fc1a41aad801df6c3ea5180`; the later documentation commit records their results without changing that execution identity.
+
+Base: clean `90fb3b34c2ddbb0951b4c68430f6663df563577b`, descendant branch `codex/sol-cli-continuation`. Delivery: [draft PR #6](https://github.com/FelipeF2310/ai-investment-lab/pull/6), stacked on PR #5. All five draft parent PRs remain unmerged. Current authoritative assignment is the updated Downloads `AI_Investment_Lab_Next_Codex_Task (1).md` and execution plan `(1)`. Unsuffixed copies are older and were not used as the current assignment.
+
+## Authority and shared boundary
+
+The user selected `gpt-6.2-sol` with medium reasoning, Standard/default tier. The cumulative $10 and 200-provider-request allowance remains granted, including failed/aborted requests and free input counts. Preserve the campaign ID and prior ledger; initial inspection found no actual ledger, no configured root/web `.env.local`, and no environment API key. No allowance reset or repeated spending approval. At most 20,000 provider-counted input tokens and 4,000 total output tokens; two generation attempts and one 30-second review deadline including counts. No automatic retries, fallback, paid tools, merges, deployments or corpus publication.
+
+The lead owns a request journal that records count and generation requests separately under one serialized campaign. Count identity covers the immutable generation payload; projection includes actual messages/instructions/reasoning and full output schema. Every correction is counted independently. A successful count is not model quality or generation-access proof. Unknown generation usage keeps its full reservation; count/actual-input mismatch or unfamiliar returned model is retained and stops further generation. Current documented alias is accepted exactly; no invented dated snapshot is whitelisted.
+
+## Exact concurrent ownership
+
+| Actual worker | Exclusive writable paths |
+| --- | --- |
+| `provider_readiness` | `web/lib/server/provider-readiness.ts`, `provider-diagnostics.ts`; `web/tests/provider-readiness.spec.ts`; ignored `.artifacts/provider-readiness/**` |
+| `cli_handoff` | `scripts/milestone-state.mjs`, `milestone-hook.mjs`, `milestone-cli.mjs`; `tests/milestone.test.mjs`; ignored `.artifacts/cli-handoff/**` |
+| Lead | Existing provider/config/runner/ledger/shared types and tests; campaign config; root commands; `.codex/hooks.json`; task/config/docs; Git and verification port 3105; actual provider dispatch |
+
+Two real implementation workers ran concurrently with these disjoint files. The provider_readiness slot was then reused for read-only change review; no child hierarchy was added. The lead integrated both implementations. Extraction implementation and ignored index were preserved.
+
+## Acceptance and activation
+
+The approved task sequence and six-transition/two-repair limits live in `tasks/sol-cli-continuation.json`; runtime state and completion outputs stay ignored. Hooks validate repo/worktree/branch/session/state identity, deduplicate turns, require actual candidate verification and persist interruption. They cannot call APIs, execute assistant prose, reset a paid group or restart a stopped user session. Completion separates software, provider and human acceptance and points to the existing campaign journal rather than creating another ledger.
+
+Installed CLI: `codex-cli 0.172.0`, `hooks` stable/enabled. The user trusted both exact definitions through `/hooks`. A supervised isolated native CLI exercise at `7c50ae8` produced three continuations and four Stop notifications, then stopped at its missing-credential gate and automatically emitted completion JSON/Markdown. The main integration session was preserved. No trust bypass or agent changes to global configuration occurred. GPT-6 Pro cross-session connection remains **unconfigured**.
+
+## Verification / execution record
+
+Baseline `npm run doctor` passed using existing dependencies and pinned browser. Prior clean base verification is PR #5's retained push CI. Worker A passed 23 controlled transport tests; Worker B passed 14 CLI-state tests. Lead integration passed 15 campaign tests before adding the final capacity regression. These are software mechanics only; the full harness includes all added tests. Final full-candidate results, revision/fingerprint and evidence paths are emitted by `npm run milestone -- complete` under ignored `.artifacts/milestones/sol-cli-continuation/` and summarized on the draft PR. This avoids changing the source revision the completion artifact certifies.
+
+Focused review identified and reproduced two consequential issues: completed provider gates never emitted `completed`, and unknown generation usage could permit later dispatch. Integration now derives completion from bound captures/inspection; uncertain count outcomes and unknown generation usage block further requests while retaining reservations. Added regressions cover both, exact/changed/stale counts, input mismatch in either direction, count/generation timeouts, unfamiliar model preservation and 16 valid plus two zero-request invalid development fixtures. A 20ms generation-timeout test expired during durable count writes; it now allows 1s for reaching the deliberately hanging generation, still testing timeout with no retry. The real 30-second limit did not change.
+
+Initial offline preflight had no credentials and zero requests. Credentials became available locally after software/native verification; the subsequent actual execution below supersedes that initial blocker. Native hook discovery initially failed because the second CLI ran from the home directory. Installed CLI `hooks/list` confirmed zero hooks there and two error-free definitions in the repository. The first native exercise exposed repeated Stop events sharing a turn ID. The lead changed deduplication to hash notification content within that turn (without retaining/executing prose), preserving exact-duplicate and lifetime bounds; a regression traverses software, verification and delivery before the credential blocker. Focused follow-up review found no additional defect. Distinct Stops with identical message/active fields in one turn remain conservatively deduplicated.
+
+### Actual execution, December 2, 2026
+
+The clean frozen `7c50ae8` passed the full local harness: **53 root tests**, fixtures, TypeScript, production build and **107 web/browser tests**, with no failures, flakes or skips. Summary: `.artifacts/verification/2026-12-02T04-58-37.669Z-59a5c39e/summary.json`. Branch CI `46813698520` passed for that revision; PR CI `46813703595` passed for synthetic merge `70af76a48551b98426251cd597fd085845c9394f`. Downloaded reports were inspected. Post-run documentation has separate final PR checks.
+
+- Quality-regression smoke: one count and one generation; **4,514 counted/actual input tokens**, 1,456 output tokens, 19,923 ms, requested/returned `gpt-6.2-sol`. Schema, references and policy passed. Lead and independent `provider_readiness` inspection found the consequential quality, subgroup regression, complete-work, economic-assumption and recommendation claims supported by supplied citations. The action was a bounded routine-only evaluation, retaining baseline handling for complex cases. This is one integration smoke, not a reliability study.
+- Development: **16/16 valid cases returned ready**, each on the initial generation; **D10/D18 rejected locally with zero requests**. All 18 planned entries were recorded; no unattempted cases, corrections, failures or source-identity changes. Development input counts ranged 3,662–4,584, output 1,147–1,443, elapsed 14,012–19,905 ms. Every count matched actual input usage. These are structural execution results, not semantic pass rates.
+- Cumulative canonical ledger: **17 count + 17 generation = 34/200 requests**; **$0.832152 committed reservation**, **$0.375252 usage-derived estimate**, no unknown-usage reservations, unresolved dispatches or accounting violations. Remaining conservative capacity: **166 requests and $9.167848**. Invoice-confirmed charges are unavailable. No readiness-only count, retry, fallback or additional model service ran.
+- A separate read-only developer spot-check inspected D01–D03 against supplied packets and found no consequential unsupported claim: scoped supported pilot, subgroup regression, and incomplete coverage/work respectively. This is not formal scoring. No acceptance cases or evaluator labels were used; participant observations remain zero.
+
+Local evidence under `evaluation/runs/campaign-felipe-ail-2026-12-01/`: smoke `batch-a0fd4e3a-3611-41f1-8b9a-50d9d6140d47`, bound `smoke-inspection.json`, development `batch-90043cfb-d3f0-4728-a0fc-0a58d23ad973`. Reconciled results and spot-check are in `.artifacts/cli-handoff/actual-execution-reconciliation.json` and `development-spot-check.json`. The verified-source completion is `.artifacts/milestones/sol-cli-continuation/completion-7c50ae8f1154-e3b0c44298fc-b363abd9-27ee-4572-9c13-175816634864.json` (with readable Markdown).
+
+A background Next dev session changed only generated `web/next-env.d.ts` imports after smoke. The source gate blocked inspection until those bytes were backed up and the verified imports temporarily restored. The entire development batch then remained clean/source-bound. The background dev version was restored afterward and excluded from the documentation commit. Its preserved working-tree change is not model-execution source.
+
+Existing extraction remains local-only: `native-corpus-1-ca6b20e2e6324428951f79973153426e`, canonical index digest `149033494fd0ef8d517032a506583803a4bba028acb96eebac9441eea54b2f39`; 15 files, 27 passages, 12 records, 43 reconciled spans, three unknown work cells. No extraction source or corpus asset is in this diff.
+
+## Next dependency
+
+Score the preserved paired development observations with the existing rubric and record consequential disputes; arrange actual human walkthroughs. Do not replay the claimed smoke/development groups. The broader plan next adds retrieval-dependent generation and a fair document comparison; that implementation is outside this slice. B09 remains open until actual scored findings and walkthrough evidence exist. Keep browser live execution disabled and credentials local. For future CLI sessions, launch with `codex -C /Users/felipefurtado/Projects/ai-investment-lab`; home-directory sessions do not load these trusted hooks. Post-run documentation does not retroactively change the frozen model observations. No merge, deployment or corpus publication occurred.

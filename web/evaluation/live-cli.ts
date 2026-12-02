@@ -1,6 +1,8 @@
-import { loadLiveConfig } from "../lib/server/live-config";
 import {
   campaignDirectory,
+  campaignExecutionConfig,
+  readinessCount,
+  writeProviderDiagnostic,
   livePreflight,
   loadCampaignConfig,
   runLiveBatch,
@@ -13,19 +15,18 @@ export default async function main() {
     console.info(JSON.stringify(await livePreflight(), null, 2));
     return;
   }
+  if (command === "status") {
+    console.info(JSON.stringify(await writeProviderDiagnostic(), null, 2));
+    return;
+  }
+  if (command === "readiness-count") {
+    console.info(JSON.stringify(await readinessCount(), null, 2));
+    return;
+  }
   if (command !== "smoke" && command !== "development")
     throw new Error("Choose preflight, smoke or development explicitly.");
   const campaign = await loadCampaignConfig();
-  const loaded = loadLiveConfig();
-  const config = {
-    ...loaded,
-    enabled: true,
-    model: campaign.model,
-    timeoutMs: campaign.timeout_ms,
-    maxOutputTokens: campaign.max_output_tokens,
-    serviceTier: "default" as const,
-    reasoningEffort: "none" as const,
-  };
+  const config = campaignExecutionConfig(campaign);
   const result = await runLiveBatch({
     campaign,
     config,

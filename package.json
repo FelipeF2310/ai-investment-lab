@@ -14,6 +14,7 @@
     "doctor": "node scripts/doctor.mjs",
     "verify": "node scripts/verify.mjs",
     "prepare:evaluation": "npm run prepare:evaluation --prefix web",
-    "evaluate:live": "node scripts/evaluate-live.mjs"
+    "evaluate:live": "node scripts/evaluate-live.mjs",
+    "milestone": "node scripts/milestone-cli.mjs"
   }
 }

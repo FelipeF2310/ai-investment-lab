@@ -5,6 +5,12 @@ import type {
   LiveErrorCode,
   LiveUsage,
 } from "../domain/live-review";
+import { digest } from "./approved-packet";
+import {
+  providerDiagnostic,
+  readProviderDiagnostic,
+  type ProviderDiagnostic,
+} from "./provider-diagnostics";
 import type { ApprovedPacket } from "./approved-packet";
 import type { LiveConfig } from "./live-config";
 
@@ -38,6 +44,7 @@ export class ProviderFault extends Error {
   constructor(
     public readonly code: LiveErrorCode,
     public readonly observation?: Partial<ProviderOutput>,
+    public readonly diagnostic?: ProviderDiagnostic,
   ) {
     super(code);
   }
@@ -140,8 +147,21 @@ const tokenCount = (value: unknown) =>
     ? value
     : null;
 
-export function openAIProvider(fetcher: typeof fetch = fetch): ReviewProvider {
+export function openAIProvider(
+  fetcher: typeof fetch = fetch,
+  countedPayload?: ReturnType<typeof providerPayload>,
+): ReviewProvider {
   return async (input) => {
+    const payload = countedPayload ?? providerPayload(input);
+    if (
+      countedPayload &&
+      digest(countedPayload) !== digest(providerPayload(input))
+    )
+      throw new ProviderFault(
+        "provider_error",
+        undefined,
+        providerDiagnostic("request_mismatch"),
+      );
     let response: Response;
     try {
       response = await fetcher("https://api.openai.com/v1/responses", {
@@ -152,14 +172,23 @@ export function openAIProvider(fetcher: typeof fetch = fetch): ReviewProvider {
           "Content-Type": "application/json",
           Authorization: `Bearer ${input.config.apiKey}`,
         },
-        body: JSON.stringify(providerPayload(input)),
+        body: JSON.stringify(payload),
       });
     } catch {
-      throw new ProviderFault("provider_error");
+      throw new ProviderFault(
+        "provider_error",
+        undefined,
+        providerDiagnostic(
+          input.signal.aborted ? "cancelled" : "network_error",
+        ),
+      );
     }
     if (!response.ok) {
-      void response.body?.cancel().catch(() => {});
-      throw new ProviderFault("provider_error");
+      throw new ProviderFault(
+        "provider_error",
+        undefined,
+        await readProviderDiagnostic(response, input.signal),
+      );
     }
     let value: Record<string, unknown> | null;
     try {
