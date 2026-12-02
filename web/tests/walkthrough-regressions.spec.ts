@@ -343,14 +343,15 @@ test("missing evidence carries the actual expansion request across views while k
   ).toBeVisible();
   await view(page, "Evidence");
   await expect(
-    page.getByText(missingPacket.decision.proposed_scope, { exact: true }),
+    page
+      .locator(".journey-request")
+      .getByText(missingPacket.decision.proposed_scope, { exact: true }),
   ).toBeVisible();
-  await page
+  const scopeClaim = page
     .locator("details")
-    .filter({ has: page.locator("summary").filter({ hasText: /^scope/i }) })
-    .locator("summary")
-    .click();
-  await page
+    .filter({ has: page.locator("summary").filter({ hasText: /^scope/i }) });
+  await scopeClaim.locator("summary").click();
+  await scopeClaim
     .getByRole("button", { name: "View source proposal / p1", exact: true })
     .click();
   await expect(page.getByRole("dialog").locator(".cited")).toContainText(
