@@ -29,4 +29,7 @@ export type ReviewWorkspace = {
   liveBinding?: LiveBinding;
   // Present only for a successfully accepted current live review, never restored from storage.
   liveRun?: LiveRun;
+  // Narrow server-computed compatibility for an explicitly identified authored
+  // proposal wording correction. Never a client-supplied or live-run override.
+  legacyDraftBindings?: { contentDigest: string; notice: string }[];
 };

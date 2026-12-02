@@ -17,7 +17,7 @@
   },
   "decision": {
     "question": "What next investment step is justified for the candidate case-summary workflow?",
-    "proposed_scope": "A further supervised pilot in the same service team and eligible population.",
+    "proposed_scope": "Expand the candidate throughout the same team based on the available quality and speed figures.",
     "owner_role": "AI product manager with operations and finance reviewers",
     "requested_action": "expand"
   },

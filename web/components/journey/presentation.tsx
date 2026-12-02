@@ -9,6 +9,8 @@ import {
   actionLabels,
   initialScenario,
   parseScenario,
+  sameScenario,
+  scenarioLabels,
   type Action,
   type Decision,
   type ScenarioFields,
@@ -600,19 +602,139 @@ export function JourneyEvidence({
   );
 }
 
+export function RationaleReview({
+  priorFields,
+  fields,
+  previouslyAffirmed,
+  onReaffirm,
+  onEdit,
+}: {
+  priorFields: ScenarioFields;
+  fields: ScenarioFields;
+  previouslyAffirmed: boolean;
+  onReaffirm: () => void;
+  onEdit: () => void;
+}) {
+  const prior = computeEconomics(parseScenario(priorFields));
+  const current = computeEconomics(parseScenario(fields));
+  const calculations = [
+    [
+      "Released hours",
+      number(prior.released_hours, 1),
+      number(current.released_hours, 1),
+    ],
+    [
+      "Potential capacity value",
+      money(prior.potential_capacity_value),
+      money(current.potential_capacity_value),
+    ],
+    [
+      "Modeled realized capacity value",
+      money(prior.realized_capacity_value),
+      money(current.realized_capacity_value),
+    ],
+    [
+      "Modeled value less recurring cost",
+      money(prior.value_less_incremental_cost),
+      money(current.value_less_incremental_cost),
+    ],
+    ["Break-even realization", breakEven(prior), breakEven(current)],
+  ];
+  function breakEven(result: typeof current) {
+    return result.break_even_status === "available"
+      ? percent(result.break_even_realization_rate)
+      : result.break_even_status === "unattainable"
+        ? "Unattainable within 0–100%"
+        : result.break_even_status === "not_applicable"
+          ? "Undefined with zero potential value"
+          : "Unknown";
+  }
+  return (
+    <section
+      className="notice rationale-review"
+      aria-label="Review rationale after scenario changes"
+    >
+      <h3>Review rationale after scenario changes</h3>
+      <p id="rationale-review-description">
+        Your rationale is preserved. Before saving or exporting, review it
+        against the current scenario. Update the rationale, or explicitly keep
+        it for these assumptions. Other decision edits do not confirm it.
+      </p>
+      {!previouslyAffirmed && (
+        <p>
+          No prior scenario affirmation is recorded for this text. The earlier
+          assumptions retained with the rationale are shown for comparison.
+        </p>
+      )}
+      <table className="rationale-comparison">
+        <caption>Scenario inputs and monthly calculations</caption>
+        <thead>
+          <tr>
+            <th scope="col">Input or result</th>
+            <th scope="col">
+              {previouslyAffirmed
+                ? "Previously affirmed scenario"
+                : "Earlier scenario"}
+            </th>
+            <th scope="col">Current scenario</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(Object.keys(scenarioLabels) as (keyof ScenarioFields)[]).map(
+            (key) => (
+              <tr key={key}>
+                <th scope="row">{scenarioLabels[key]}</th>
+                <td>{priorFields[key].trim() || "Unknown"}</td>
+                <td>{fields[key].trim() || "Unknown"}</td>
+              </tr>
+            ),
+          )}
+          {calculations.map(([label, before, after]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{before}</td>
+              <td>{after}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="fine">
+        Capacity value is modeled, not verified cash savings. Keeping your
+        rationale records your review; it does not validate its claims or adopt
+        the assessment.
+      </p>
+      {current.status === "invalid" && (
+        <p>Correct invalid scenario inputs before affirming this rationale.</p>
+      )}
+      <div className="rationale-review-actions">
+        <button type="button" onClick={onEdit}>
+          Edit rationale
+        </button>
+        <button
+          type="button"
+          onClick={onReaffirm}
+          disabled={current.status === "invalid"}
+        >
+          Keep rationale for this scenario
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function BriefPreview({
   data,
   decision,
   fields,
+  rationalePending = false,
 }: {
   data: ReviewWorkspace;
   decision: Decision;
   fields: ScenarioFields;
+  rationalePending?: boolean;
 }) {
   const economics = computeEconomics(parseScenario(fields));
-  const changed =
-    JSON.stringify(fields) !==
-    JSON.stringify(initialScenario(data.packet.economics));
+  const changed = !sameScenario(fields, initialScenario(data.packet.economics));
   return (
     <article className="journey-brief" aria-label="Decision brief preview">
       <header>
@@ -637,6 +759,13 @@ export function BriefPreview({
         <p className={!decision.rationale ? "journey-empty" : undefined}>
           {decision.rationale || "Your rationale will appear here."}
         </p>
+        {rationalePending && (
+          <p className="notice">
+            Rationale review pending for the current scenario. This working
+            preview cannot be saved or exported until you update or reaffirm the
+            rationale.
+          </p>
+        )}
         <h4>Evidence carried forward</h4>
         <table className="journey-brief-evidence">
           <caption className="sr-only">

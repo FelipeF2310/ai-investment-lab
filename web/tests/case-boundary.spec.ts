@@ -9,6 +9,7 @@ import { providerPayload } from "../lib/server/live-provider";
 import { executeLiveReview } from "../lib/server/live-execution";
 import { validateSchemaBoundary } from "../lib/server/schema-boundary";
 import {
+  affirmRationale,
   createRecord,
   initialScenario,
   restoreDraft,
@@ -181,7 +182,12 @@ test("authored records retain packet identity and cannot restore another case wi
   for (const workspace of workspaces) {
     const fields = initialScenario(workspace.packet.economics);
     fields.monthly_cases = "";
-    const record = createRecord(decision, fields, workspace);
+    const record = createRecord(
+      decision,
+      fields,
+      workspace,
+      affirmRationale(decision.rationale, fields, "rationale_updated"),
+    );
     expect(record.binding.packet_id).toBe(workspace.packet.packet_id);
     expect(record.evidence_snapshot.packet_id).toBe(workspace.packet.packet_id);
     expect(record.assumptions.monthly_cases).toBeNull();

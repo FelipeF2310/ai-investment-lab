@@ -407,6 +407,39 @@ aside ul {
   font-size: var(--text-label);
   margin: 20px 0;
 }
+.rationale-review {
+  max-width: 900px;
+}
+.rationale-comparison {
+  width: 100%;
+  table-layout: fixed;
+  margin-block: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.rationale-comparison caption {
+  text-align: left;
+  font-weight: 650;
+  padding-bottom: 8px;
+}
+.rationale-comparison th,
+.rationale-comparison td {
+  padding: 10px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rationale-comparison th:first-child {
+  width: 42%;
+}
+.rationale-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rationale-review-actions button {
+  white-space: normal;
+  text-align: left;
+}
 .action-bar {
   display: flex;
   align-items: center;

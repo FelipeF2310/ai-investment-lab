@@ -183,3 +183,10 @@ The readable Decision brief carries scope, human action/rationale/condition/owne
 The helper explains that edits remain in this tab, **Save local draft** validates and stores in this browser, and **Export JSON record** downloads the prepared content-bound record with evidence, assumptions and retained history. Changes require re-save. A storage failure preserves the prepared export while reporting that persistence failed. Restoration remains explicit and version-bound. The readable brief is an on-screen preview, not a separate unbound Markdown download or operational approval.
 
 Returning to Overview and switching working views never remounts the per-case state. Case switching preserves its form/scenario and cancels pending live work in the retained live interface. Existing revision/epoch/input-binding guards remain authoritative. No new arithmetic, provider behavior, evidence mutation or draft schema is introduced.
+
+
+## Confirmed walkthrough repairs — December 2, 2026
+
+After a reviewer enters a rationale, scenario changes must preserve the text and show its prior scenario alongside current assumptions and calculated results. New save/export is blocked until the reviewer updates the rationale or explicitly confirms that it still applies. The record persists the affirmed scenario and the type/time of affirmation; this is not an AI review or proof that the wording is sound. Returning to prior numerically equivalent assumptions does not require an unnecessary confirmation. Restore/undo, navigation and per-case drafts carry the appropriate affirmation; older drafts remain readable/restorable and require review before a new save.
+
+The decision requested always represents the actual proposal, separately from the assessment and Your decision. Missing evidence requests expansion throughout the same team, matching proposal/p1. Its authored Test further assessment and outstanding outcome/work measurements must remain clearly distinct. The original connected-checkout walkthrough is agent-operated; design approval, agent review and actual human usability observations remain separate.

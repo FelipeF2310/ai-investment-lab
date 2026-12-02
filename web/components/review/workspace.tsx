@@ -10,6 +10,7 @@ import {
   JourneyAssessment,
   JourneyEvidence,
   BriefPreview,
+  RationaleReview,
 } from "@/components/journey/presentation";
 import { caseLabel } from "@/lib/domain/cases";
 import type { ReviewWorkspace } from "@/lib/domain/workspace";
@@ -31,6 +32,7 @@ import {
 } from "@/lib/domain";
 import {
   actionLabels,
+  affirmRationale,
   createRecord,
   decisionIssues,
   type DecisionIssue,
@@ -39,10 +41,13 @@ import {
   initialScenario,
   parseScenario,
   restoreDraft,
+  rationaleAffirmed,
+  sameScenario,
   scenarioLabels,
   type Action,
   type Decision,
   type ScenarioFields,
+  type RationaleAffirmation,
 } from "@/lib/domain/decision";
 import { StatusLabel, FieldError, SourceLinks } from "./primitives";
 import {
@@ -179,13 +184,32 @@ export function Workspace({
     initialScenario(packet.economics),
   );
   const [decision, setDecision] = useState<Decision>(emptyDecision);
+  const [affirmation, setAffirmation] = useState<RationaleAffirmation | null>(
+    null,
+  );
+  // Legacy drafts have no affirmation. Retain their actual saved scenario so
+  // later edits can still be compared without inventing a prior affirmation.
+  const [rationaleScenario, setRationaleScenario] = useState<ScenarioFields>(
+    () => initialScenario(packet.economics),
+  );
+  const rationalePending =
+    !!decision.rationale.trim() &&
+    !rationaleAffirmed(decision.rationale, fields, affirmation);
   const [adoptConfirm, setAdoptConfirm] = useState(false);
-  const [undoAdoption, setUndoAdoption] = useState<Decision | null>(null);
+  const [undoAdoption, setUndoAdoption] = useState<{
+    decision: Decision;
+    affirmation: RationaleAffirmation | null;
+    rationaleScenario: ScenarioFields;
+    notice: string;
+  } | null>(null);
   const [adoptionMessage, setAdoptionMessage] = useState("");
+  const [restoreNotice, setRestoreNotice] = useState("");
   const [draft, dispatch] = useReducer(draftTransition, initialDraftState);
   const status = draft.message;
   const saved =
-    inputsCurrent && (draft.kind === "saved" || draft.kind === "export_only")
+    inputsCurrent &&
+    !rationalePending &&
+    (draft.kind === "saved" || draft.kind === "export_only")
       ? draft.record
       : null;
   const [errors, setErrors] = useState<DecisionIssue[]>([]);
@@ -195,6 +219,9 @@ export function Workspace({
   const [undoRestore, setUndoRestore] = useState<{
     decision: Decision;
     fields: ScenarioFields;
+    affirmation: RationaleAffirmation | null;
+    rationaleScenario: ScenarioFields;
+    notice: string;
   } | null>(null);
   const errorFor = (field: DecisionIssue["field"]) =>
     errors.find((issue) => issue.field === field)?.message;
@@ -203,9 +230,7 @@ export function Workspace({
   const stageChanged = useRef(false);
   const errorBox = useRef<HTMLDivElement>(null);
   const economics = computeEconomics(parseScenario(fields));
-  const changed =
-    JSON.stringify(fields) !==
-    JSON.stringify(initialScenario(packet.economics));
+  const changed = !sameScenario(fields, initialScenario(packet.economics));
   useEffect(() => {
     try {
       expectedRaw.current = localStorage.getItem(storageKey);
@@ -281,7 +306,10 @@ export function Workspace({
     previousIdentity.current = inputIdentity;
     setAdoptConfirm(false);
     setUndoAdoption(null);
+    setUndoRestore(null);
     setAdoptionMessage("");
+    setRationaleScenario(affirmation?.scenario_fields ?? rationaleScenario);
+    setAffirmation(null);
     stopRequest();
     dirty();
     dispatchLive({ type: "mode", mode: live.mode });
@@ -417,8 +445,23 @@ export function Workspace({
       checks.blocked_actions.includes(review.proposed_action)
     )
       return;
-    setUndoAdoption(decision);
+    setUndoAdoption({
+      decision,
+      affirmation,
+      rationaleScenario,
+      notice: restoreNotice,
+    });
     setUndoRestore(null);
+    setRestoreNotice("");
+    const assessmentScenario = initialScenario(packet.economics);
+    setAffirmation(
+      affirmRationale(
+        review.action_rationale,
+        assessmentScenario,
+        "assessment_adopted",
+      ),
+    );
+    setRationaleScenario(assessmentScenario);
     setDecision({
       ...decision,
       action: review.proposed_action as Action,
@@ -428,7 +471,10 @@ export function Workspace({
     });
     setAdoptConfirm(false);
     setAdoptionMessage(
-      "Authored action, rationale and condition adopted. Review them as your decision. Your existing owner and date were kept.",
+      "Authored action, rationale and condition adopted. Review them as your decision. Your existing owner and date were kept." +
+        (sameScenario(fields, assessmentScenario)
+          ? ""
+          : " The assessment uses the original packet scenario. Review its rationale against your edited assumptions before saving."),
     );
     dirty();
   }
@@ -436,8 +482,34 @@ export function Workspace({
     setAdoptConfirm(false);
     setUndoAdoption(null);
     setAdoptionMessage("");
+    if (key === "rationale" && value.trim() !== decision.rationale.trim()) {
+      setAffirmation(
+        value.trim()
+          ? affirmRationale(value, fields, "rationale_updated")
+          : null,
+      );
+      setRationaleScenario(fields);
+      if (value.trim()) setRestoreNotice("");
+    }
     setDecision((current) => ({ ...current, [key]: value }));
     dirty();
+  }
+  function reaffirmRationale() {
+    if (!decision.rationale.trim() || economics.status === "invalid") return;
+    setAffirmation(
+      affirmRationale(decision.rationale, fields, "explicit_reaffirmation"),
+    );
+    setRationaleScenario(fields);
+    setRestoreNotice("");
+    dirty();
+    dispatch({
+      type: "message",
+      message:
+        "Rationale kept for the current scenario. Save the draft to prepare an export.",
+    });
+    document
+      .getElementById(stage === 2 ? "rationale" : "realization_rate")
+      ?.focus();
   }
   function source(ref: SourceRef, label = "View source") {
     return (
@@ -464,10 +536,10 @@ export function Workspace({
       return;
     }
     if (writeInFlight.current) return;
-    const issues = decisionIssues(decision, fields, data);
+    const issues = decisionIssues(decision, fields, data, affirmation);
     setErrors(issues);
     if (issues.length) return;
-    const record = createRecord(decision, fields, data);
+    const record = createRecord(decision, fields, data, affirmation);
     const startedAt = revision.current;
     dispatch({ type: "prepare", record });
     writeInFlight.current = true;
@@ -533,11 +605,22 @@ export function Workspace({
         return;
       }
       const restored = restoreDraft(raw, data);
-      setUndoRestore({ decision, fields });
+      setUndoRestore({
+        decision,
+        fields,
+        affirmation,
+        rationaleScenario,
+        notice: restoreNotice,
+      });
       revision.current++;
       expectedRaw.current = raw;
       setDecision(restored.decision);
       setFields(restored.fields);
+      setAffirmation(restored.affirmation);
+      setRationaleScenario(
+        restored.affirmation?.scenario_fields ?? restored.fields,
+      );
+      setRestoreNotice(restored.notice ?? "");
       setErrors([]);
       dispatch({ type: "restore" });
     } catch (error) {
@@ -596,6 +679,7 @@ export function Workspace({
     if (
       !activity.current.active ||
       !saved ||
+      rationalePending ||
       !reviewAvailable ||
       !inputsCurrent
     )
@@ -1197,6 +1281,18 @@ export function Workspace({
                 </aside>
               </div>
             )}
+            {(stage === 1 || stage === 2) && rationalePending && (
+              <RationaleReview
+                priorFields={affirmation?.scenario_fields ?? rationaleScenario}
+                fields={fields}
+                previouslyAffirmed={affirmation !== null}
+                onReaffirm={reaffirmRationale}
+                onEdit={() => {
+                  if (stage !== 2) navigate(2);
+                  else document.getElementById("rationale")?.focus();
+                }}
+              />
+            )}
             {stage === 1 && (
               <div className="finance-layout">
                 <div>
@@ -1342,6 +1438,8 @@ export function Workspace({
                         <strong>Save local draft</strong> stores a valid record
                         in this browser. <strong>Export JSON record</strong>{" "}
                         downloads the prepared record. Re-save after edits.
+                        After changing a scenario, review and update your
+                        rationale or explicitly keep it for the new assumptions.
                       </p>
                       <details className="brief-save-help">
                         <summary>How saving and exporting work</summary>
@@ -1398,7 +1496,12 @@ export function Workspace({
                         <button
                           type="button"
                           onClick={() => {
-                            setDecision(undoAdoption);
+                            setDecision(undoAdoption.decision);
+                            setAffirmation(undoAdoption.affirmation);
+                            setRationaleScenario(
+                              undoAdoption.rationaleScenario,
+                            );
+                            setRestoreNotice(undoAdoption.notice);
                             setUndoAdoption(null);
                             setAdoptionMessage(
                               "Your previous human draft was restored.",
@@ -1425,6 +1528,11 @@ export function Workspace({
                       </>
                     )}
                   </div>
+                  {restoreNotice && (
+                    <p className="notice" role="status">
+                      {restoreNotice}
+                    </p>
+                  )}
                   {undoRestore && (
                     <p className="notice">
                       Previous edits are available.{" "}
@@ -1433,6 +1541,9 @@ export function Workspace({
                         onClick={() => {
                           setDecision(undoRestore.decision);
                           setFields(undoRestore.fields);
+                          setAffirmation(undoRestore.affirmation);
+                          setRationaleScenario(undoRestore.rationaleScenario);
+                          setRestoreNotice(undoRestore.notice);
                           setUndoRestore(null);
                           dirty();
                         }}
@@ -1605,7 +1716,16 @@ export function Workspace({
                       <button
                         className="primary"
                         type="submit"
-                        disabled={draft.kind === "saving" || !reviewAvailable}
+                        disabled={
+                          draft.kind === "saving" ||
+                          !reviewAvailable ||
+                          rationalePending
+                        }
+                        aria-describedby={
+                          rationalePending
+                            ? "rationale-review-description"
+                            : undefined
+                        }
                       >
                         {draft.kind === "saving"
                           ? "Saving local draft…"
@@ -1614,7 +1734,9 @@ export function Workspace({
                       <button
                         type="button"
                         onClick={download}
-                        disabled={!saved || !reviewAvailable}
+                        disabled={
+                          !saved || !reviewAvailable || rationalePending
+                        }
                       >
                         Export JSON record
                       </button>
@@ -1647,6 +1769,7 @@ export function Workspace({
                     data={data}
                     decision={decision}
                     fields={fields}
+                    rationalePending={rationalePending}
                   />
                 ) : (
                   <aside>
