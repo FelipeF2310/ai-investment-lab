@@ -12,7 +12,7 @@ The strategic reason to pursue this theme is grounded in Humana's public priorit
 
 Open the extracted project folder in Codex. Use the [Codex and GitHub workflow](docs/10_codex_and_github.md) for local/cloud setup, the first build message, and publishing the source to your own repository. Capture your additional ideas in [feature intake](docs/11_feature_intake.md) before extending the backlog. The web application lives in `web/`; its README explains commands, current scope and the server boundary.
 
-The repository includes a reviewer-facing README, GitHub CI configuration, a pull-request template, and contribution guidance. Remote publication and a GitHub CI run have not occurred.
+The repository includes a reviewer-facing README, GitHub CI configuration, a pull-request template, and contribution guidance. The source is now in the private [GitHub repository](https://github.com/FelipeF2310/ai-investment-lab); current CI runs are linked from the root README.
 
 ## Read in this order
 

@@ -1,5 +1,11 @@
 # Verification record
 
+## GitHub setup — December 1, 2026
+
+Created the private repository [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab) and pushed the initial source commit `b558c40` to `main`. Local `main` tracks `origin/main`. Reviewed the 74 staged files for credential patterns and unintended generated/dependency files; none were found. `.env.example` contains empty credential placeholders; actual environment files, dependencies, build output and browser artifacts are ignored. Synthetic evaluator fixtures remain repository source and are still excluded from application/model inputs. No application deployment was performed.
+
+The earlier entries below describe the state at their recorded checkpoints; their pre-publication statements are historical.
+
 ## D01 design/reliability refinement — December 1, 2026
 
 The previous first-path results below are retained as history. This refinement was checked locally using the same Node/Next/React/Playwright runtime; Ajv and ajv-formats versions are pinned in `web/package-lock.json`.

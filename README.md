@@ -20,6 +20,10 @@ The [clickable wireframe](design/wireframe.html) follows three stages: **review 
 
 In the separate economic scenario, changing useful capacity realization from 40% to 25% moves modeled value less recurring cost from **$6,000 to −$750 per month**. These are calculations under supplied assumptions, not measured savings.
 
+## GitHub repository
+
+Source: [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab) (private). The default branch is `main`. [GitHub Actions](https://github.com/FelipeF2310/ai-investment-lab/actions) runs foundation checks and the web build/browser suite on pushes and pull requests. Repository creation does not deploy the app.
+
 ## Run locally
 
 Use **Node 22+** (Node 24 recommended). From the repository root:

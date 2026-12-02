@@ -6,7 +6,7 @@ This directory is a repository-ready foundation. Open the whole directory in Cod
 
 The package now includes a runnable authored quality-regression React application in `web/`, in addition to the original wireframe and domain checks. See the root README for actual commands. The live model adapter is the next slice. The original first-build handoff below is retained as historical setup guidance; use the backlog's implementation-status table when continuing.
 
-The handoff has not created a GitHub repository, pushed a commit, configured a remote environment, or deployed a site. Those actions happen in the user's chosen account and environment.
+The project is now published privately at [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab), with `main` tracking `origin/main`. The first source commit contains the foundation and implemented authored review path. No site deployment or live model configuration was performed. The extraction/creation instructions below are retained for reference; do not reinitialize or create another repository for this checkout.
 
 ## 1. Extract the source folder
 
