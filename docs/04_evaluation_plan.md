@@ -111,3 +111,14 @@ These design choices draw on the earlier course review: [RLEF](https://arxiv.org
 ## Software verification added during D01 refinement
 
 Generated deterministic checks now cover permutation/scale invariants and scenario monotonicity. Web boundary tests cover standards validation and binding; browser tests cover workflow, accessible field errors, draft transitions, concurrent writers and injected storage/lock failures. These use approved demo inputs, not evaluator labels. They are engineering acceptance checks, not model accuracy or human task-effectiveness measurements. Model/network fault injection and request supersession tests belong to B04/B05 once the actual adapter exists.
+
+
+## B09 preparation scope
+
+The initial runner covers only the three existing approved public demonstration packets. It exercises the existing bounded execution/checking boundary with controlled valid, corrected, unresolved and provider-failure outputs. This is a mechanics rehearsal, not an evaluation of model quality or of the 18-case development set. Result captures are versioned and explicitly controlled; actual provider calls are zero, actual usage/cost are unmeasured, and semantic/human judgments remain blank. A ready envelope establishes schema/reference/policy checks only. It is not useful-completion or semantic-support evidence.
+
+The independent document bundle remains Git-ignored and local-only under `fixtures/document-corpus/v0.1/`; the public repository must not publish it. Its 15 source files form an explicit allowlist separate from evaluator answers/questions and developer metadata. Asset hash/page/CSV verification does not test document extraction into the application, query-time retrieval or a model response. Neither the corpus nor evaluator material enters this structured-packet runner.
+
+Use [the preparation task](../tasks/B09_preparation.md) for actual execution evidence and [the preparation materials](../evaluation/preparation/README.md) for runner, scoring and walkthrough instructions. The scoring sheet contains no labels or prefilled model judgments. Acceptance inputs/answers remain outside runner preparation and prompt iteration. Existing fixture-validity checks are preserved but do not score or tune acceptance cases. Public demos are reused development material, never a sealed benchmark.
+
+Before actual evaluation: obtain explicit provider/model/spend authorization, finish the one-run smoke and material cited-claim inspection, freeze the scoped configuration/rubric, and recruit human reviewers for the walkthrough. Record false acceptance, premature abstention, material support with denominators, initial versus corrected outputs, all calls/failures/costs and preparation/verification/correction/fallback time. Do not mark B09 complete without actual evaluation and task observations.

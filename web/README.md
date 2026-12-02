@@ -46,3 +46,8 @@ The root package remains dependency-free and its canonical schemas, fixtures, do
 Provider calls are disabled by default. Next.js reads local configuration from `web/.env.local`; the Playwright driver forces live execution off even if credentials exist. Tests inject deterministic providers or intercept browser responses. A real authorized smoke run is still required for B04/B05 live acceptance. B08 adds three-case navigation and truthful presentation. RAG, broad model/user evaluation and deployment remain outside this slice.
 
 Visual implementation guidance lives in [DESIGN.md](../DESIGN.md), linked to the existing experience specification. No model or agent framework was added. Browser-local writes require Web Locks; unsupported/busy storage offers export instead. Saved history can exhaust browser quota, at which point the app preserves edits and offers export. Clearing the stored draft also clears its local history. Old drafts without a matching content digest are not automatically restored.
+
+
+## Development preparation
+
+From this directory, `npm run prepare:evaluation` invokes the separate `evaluation/playwright.config.ts` driver. It reuses Playwright only to load TypeScript and execute a controlled preparation entry point; no browser/server or provider call is involved. The normal `npm test` suite verifies the runner's boundaries alongside application tests. The capture contract lives in `lib/domain/development-evaluation.ts`; preparation is not actual B09 evaluation. See [the preparation materials](../evaluation/preparation/README.md).

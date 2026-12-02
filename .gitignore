@@ -15,3 +15,6 @@ web/tsconfig.tsbuildinfo
 
 # Local development-harness evidence; CI retains it as run artifacts.
 .artifacts/
+
+# Local-only document bundle: repository is public; never publish source/evaluator assets.
+/fixtures/document-corpus/

@@ -10,6 +10,7 @@
     "check": "node scripts/validate-fixtures.mjs",
     "preview": "node scripts/preview.mjs",
     "doctor": "node scripts/doctor.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "prepare:evaluation": "npm run prepare:evaluation --prefix web"
   }
 }

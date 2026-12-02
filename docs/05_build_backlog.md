@@ -7,7 +7,7 @@ The three-case authored application is implemented in `web/`, including shared c
 1. Read `AGENTS.md`, the selected task and the implementation-status table below. Inspect the relevant source before assuming a capability is absent.
 2. Run `npm run doctor` and the relevant scoped verification command. Record a blocked prerequisite separately from an application failure; use the [verification map](13_verification_map.md).
 3. Assign bounded work using [the agent development workflow](12_agent_development.md). Record exact file ownership and integration responsibilities before parallel edits.
-4. For the next product slice, use [tasks/B08_three_case_demo.md](../tasks/B08_three_case_demo.md). Preserve the existing Next.js app and deterministic boundaries.
+4. For the current preparation slice, use [tasks/B09_preparation.md](../tasks/B09_preparation.md). B08 remains the verified three-case foundation. Preserve the existing Next.js app and deterministic boundaries.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
 ## Development groundwork
@@ -32,7 +32,7 @@ This slice addresses stale starting instructions, ambiguous agent handoffs and v
 
 ## Next product milestone
 
-Complete a truthful three-case demonstration in B08 while keeping the authorized B04/B05 real-provider smoke open until actual execution and claim inspection occur. Preparing a compatible model request or passing controlled software tests does not satisfy that row. B08 can proceed independently of provider authorization. The next evaluation task is B09: a bounded development evaluation and small task-based usability review, under separately specified scope and spending; broad evaluation is not part of B08.
+Prepare B09 with a local-only additive document bundle, a narrow controlled runner for the three approved demonstrations, versioned result capture, a blank scoring sheet and a human walkthrough protocol. Keep the B04/B05 real-provider smoke open until an authorized execution and cited-claim inspection occur. Preparation does not authorize spending or complete B09. Actual development evaluation and a small task-based usability review follow a frozen scoped plan and explicit provider/spend authorization. Document retrieval, broad evaluation and deployment remain outside this slice.
 
 ## Build order matters
 
@@ -61,7 +61,8 @@ Use a simple board: Backlog → Ready → In progress → Review → Done. Keep 
 | B06 | Three-case software implemented | All scenario inputs, unknown/invalid handling and per-case in-session/local-draft preservation, covered by B08. |
 | B07 | Three-case example/live software implemented | Local human record, export/history and stale-draft checks; live records retain original/corrected run outputs. Actual provider evidence remains B04/B05 acceptance. |
 | B08 | Done for software demonstration | Three approved journeys, per-case preservation, scoped positive/missing-evidence presentation; [task](../tasks/B08_three_case_demo.md). No actual provider evidence claimed. |
-| B09–B11 | Backlog | Actual model evaluation, human usability review, controlled assessment and refinement. |
+| B09 | Preparation implemented/exercised; actual evaluation OPEN | [Task](../tasks/B09_preparation.md): local assets, controlled runner/capture, scoring and walkthrough protocol. No measured model or participant results. |
+| B10–B11 | Backlog | Reserved acceptance assessment and refinement after actual development evidence. |
 
 This ordering brings the non-model economic/decision UI forward to satisfy the requested complete path. It increases persistence/validation work now while preserving a separate live adapter slice. The development agent/harness groundwork is separate from this product scope. Capture additional product ideas in feature intake.
 

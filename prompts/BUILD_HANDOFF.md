@@ -1,6 +1,6 @@
 # Continue a selected task in Codex
 
-Use this message with the existing repository open. Replace the task placeholder with one task path or a concrete instruction. [B08](../tasks/B08_three_case_demo.md) records the three-case milestone; [B04/B05](../tasks/B04-B05_live_review.md) retains the provider-smoke evidence gap; this prompt does not authorize every backlog item.
+Use this message with the existing repository open. Replace the task placeholder with one task path or a concrete instruction. [B09 preparation](../tasks/B09_preparation.md) records the current asset/runner work; [B08](../tasks/B08_three_case_demo.md) remains the three-case milestone; [B04/B05](../tasks/B04-B05_live_review.md) retains the provider-smoke evidence gap; this prompt does not authorize every backlog item.
 
 ```text
 Continue AI Investment Lab from the current repository.
