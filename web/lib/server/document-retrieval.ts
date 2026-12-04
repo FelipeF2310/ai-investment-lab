@@ -458,6 +458,9 @@ export type DocumentSelection = {
   topK?: number;
   excludePassageIds?: string[];
 };
+// Historical recordings retain v1; new selections identify their changed
+// retrieval policy without rewriting prior contexts or provider observations.
+export const DOCUMENT_RETRIEVAL_VERSION = "lexical-tfidf-source-coverage-2" as const;
 export type DocumentContext = {
   mode: DocumentSelection["mode"];
   corpus_version: string;
@@ -465,7 +468,7 @@ export type DocumentContext = {
   pack_id: string;
   query: string;
   retrieval_config: {
-    version: "lexical-tfidf-1";
+    version: "lexical-tfidf-1" | typeof DOCUMENT_RETRIEVAL_VERSION;
     top_k: number;
     excluded_passage_ids: string[];
     max_context_bytes: number;
@@ -548,13 +551,34 @@ export function selectDocumentContext(
     .sort(
       (a, b) => b.score - a.score || (a.passage_id < b.passage_id ? -1 : 1),
     );
-  const ids =
-    selection.mode === "full_documents"
-      ? eligible.map((p) => p.passage_id).sort()
-      : ranked
-          .filter((p) => p.score > 0)
-          .slice(0, topK)
-          .map((p) => p.passage_id);
+  let ids: string[];
+  if (selection.mode === "full_documents") {
+    ids = eligible.map((p) => p.passage_id).sort();
+  } else {
+    const positive = ranked.filter((p) => p.score > 0);
+    const sourceByPassage = new Map(
+      eligible.map((p) => [p.passage_id, p.locator.document_id]),
+    );
+    const selected = new Set<string>();
+    const coveredSources = new Set<string>();
+    // Cover positively matching sources before spending remaining slots on
+    // additional passages from one source. Coverage is not semantic support.
+    for (const candidate of positive) {
+      if (selected.size === topK) break;
+      const source = sourceByPassage.get(candidate.passage_id)!;
+      if (coveredSources.has(source)) continue;
+      coveredSources.add(source);
+      selected.add(candidate.passage_id);
+    }
+    for (const candidate of positive) {
+      if (selected.size === topK) break;
+      selected.add(candidate.passage_id);
+    }
+    // Keep the existing global score/tie-break order in the supplied context.
+    ids = positive
+      .filter((p) => selected.has(p.passage_id))
+      .map((p) => p.passage_id);
+  }
   const passages = ids.map((id) =>
     structuredClone(eligible.find((p) => p.passage_id === id)!),
   );
@@ -565,7 +589,7 @@ export function selectDocumentContext(
     pack_id: selection.packId,
     query: selection.query,
     retrieval_config: {
-      version: "lexical-tfidf-1" as const,
+      version: DOCUMENT_RETRIEVAL_VERSION,
       top_k: topK,
       excluded_passage_ids: excluded,
       max_context_bytes: 128_000,
