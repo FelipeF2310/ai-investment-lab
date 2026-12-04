@@ -23,6 +23,7 @@ import {
   validateCampaign,
   writeExclusive,
   type CampaignConfig,
+  type GenerationContinuation,
 } from "./campaign-ledger";
 import { createCampaignProvider } from "./campaign-provider";
 import {
@@ -50,6 +51,7 @@ type Options = {
   studyPlanDigest?: string;
   // Separate attributable repair candidate; never replay an original study group.
   targeted?: { cycle: 1 | 2; predecessor_sha256: string };
+  generationContinuation?: GenerationContinuation;
   // One additive assessment allocation after the original exposed case became
   // regression material. This is not another repair cycle or replay namespace.
   freshAssessment?: {
@@ -403,6 +405,27 @@ export async function runDocumentBatch(options: Options) {
       .size !== 1
   )
     throw new Error("Comparison configuration changed.");
+  const continuation = options.generationContinuation;
+  if (continuation) {
+    const approved =
+      continuation.approved_trials?.[options.kind === "smoke" ? 0 : 1];
+    if (
+      targeted?.cycle !== 2 ||
+      options.freshAssessment ||
+      !["smoke", "development"].includes(options.kind) ||
+      trials.length !== 1 ||
+      !same(continuation.source, before) ||
+      continuation.plan_digest !== options.studyPlanDigest ||
+      !same(approved, {
+        trial_id: trials[0].trial_id,
+        case_id: trials[0].case_id,
+        context_digest: trials[0].context.context_digest,
+      })
+    )
+      throw new Error(
+        "Continuation must bind this verified targeted stage and input.",
+      );
+  }
   const inspection =
     !controlled && options.kind !== "smoke"
       ? await assertDocumentSmokeInspection(
@@ -420,6 +443,8 @@ export async function runDocumentBatch(options: Options) {
   let stopped: string | null = null;
   try {
     await assertFreshAssessment(options, trials);
+    if (continuation)
+      await ledger.authorizeGenerationContinuation(continuation);
     const prior = await ledger.summary();
     const capacity = {
       max_total_requests: trials.length * 4,
@@ -428,7 +453,7 @@ export async function runDocumentBatch(options: Options) {
         trials.length * 2 * ledger.reservationCost(campaign.max_input_tokens),
     };
     if (
-      prior.unresolved_dispatch_ids.length ||
+      prior.dispatch_blocker_ids.length ||
       prior.accounting_violation_dispatch_ids.length ||
       prior.total_provider_requests + capacity.max_total_requests >
         campaign.max_calls ||
@@ -466,6 +491,9 @@ export async function runDocumentBatch(options: Options) {
       const study = {
         study_plan_digest: options.studyPlanDigest,
         ...(targeted ? { targeted } : {}),
+        ...(continuation
+          ? { generation_continuation_digest: digest(continuation) }
+          : {}),
         ...(options.freshAssessment
           ? { fresh_assessment: options.freshAssessment }
           : {}),
@@ -598,7 +626,7 @@ export async function runDocumentBatch(options: Options) {
       if (
         !capture.comparison_valid ||
         result.status !== "ready" ||
-        accounting.unresolved_dispatch_ids.length ||
+        accounting.dispatch_blocker_ids.length ||
         accounting.accounting_violation_dispatch_ids.length
       ) {
         stopped = !capture.comparison_valid

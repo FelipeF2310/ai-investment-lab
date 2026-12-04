@@ -8,12 +8,17 @@ import { sourceIdentity } from "../../scripts/verify.mjs";
 import {
   createDocumentIndexLoader,
   selectDocumentContext,
+  DOCUMENT_RETRIEVAL_VERSION,
+  documentDigest,
 } from "../lib/server/document-retrieval";
 import { campaignExecutionConfig } from "./live-runner";
 import { CampaignLedger } from "./campaign-ledger";
 import type { CampaignConfig } from "./campaign-ledger";
 import type { LiveConfig } from "../lib/server/live-config";
-import type { DocumentContext } from "../lib/server/document-retrieval";
+import type {
+  DocumentContext,
+  RuntimeDocumentIndex,
+} from "../lib/server/document-retrieval";
 import {
   canonicalDocumentCampaign,
   documentRepositoryRoot,
@@ -57,6 +62,16 @@ export default async function main() {
   }
   if (command === "targeted-smoke" || command === "targeted-development") {
     await targeted(command, campaign, config, directory);
+    return;
+  }
+  if (command === "retrieval-smoke" || command === "retrieval-development") {
+    await targeted(
+      command === "retrieval-smoke" ? "targeted-smoke" : "targeted-development",
+      campaign,
+      config,
+      directory,
+      true,
+    );
     return;
   }
   if (
@@ -598,17 +613,45 @@ export function assertFreshReconciliation(
 
 // This is an additive, bounded regression candidate. Inputs are copied from
 // hash-pinned prior captures, never from unattempted assessment sources.
+export function reselectTargetedContext(
+  prior: DocumentContext,
+  index: RuntimeDocumentIndex,
+): DocumentContext {
+  const { context_digest, ...body } = prior;
+  if (
+    documentDigest(body) !== context_digest ||
+    prior.mode !== "retrieved_documents" ||
+    prior.retrieval_config.version !== "lexical-tfidf-1" ||
+    prior.retrieval_config.top_k !== 8 ||
+    prior.retrieval_config.excluded_passage_ids.length !== 0 ||
+    prior.index_digest !== index.index_digest ||
+    prior.corpus_version !== index.corpus_version ||
+    !index.pack_ids.includes(prior.pack_id)
+  )
+    throw new Error("Pinned historical development context/index required.");
+  return selectDocumentContext(index, {
+    packId: prior.pack_id,
+    mode: prior.mode,
+    query: prior.query,
+    topK: prior.retrieval_config.top_k,
+    excludePassageIds: prior.retrieval_config.excluded_passage_ids,
+  });
+}
+
 async function targeted(
   command: "targeted-smoke" | "targeted-development",
   campaign: CampaignConfig,
   config: LiveConfig,
   directory: string,
+  currentRetrieval = false,
 ) {
   const plan = JSON.parse(
     await readFile(
       resolve(
         documentRepositoryRoot,
-        ".artifacts/thursday/document-study/targeted-execution.json",
+        currentRetrieval
+          ? ".artifacts/rag-live-followup/execution.json"
+          : ".artifacts/thursday/document-study/targeted-execution.json",
       ),
       "utf8",
     ),
@@ -626,6 +669,8 @@ async function targeted(
     plan.groups.development.length > 2
   )
     throw new Error("Invalid bounded targeted allocation.");
+  if (currentRetrieval && !plan.reselection)
+    throw new Error("Current-retrieval command requires explicit reselection.");
   const predecessorBytes = await readFile(
     resolve(directory, "document-study-plan.json"),
   );
@@ -638,6 +683,57 @@ async function targeted(
   const allTrials = [...plan.groups.smoke, ...plan.groups.development];
   if (new Set(allTrials.map((t) => t.trial_id)).size !== allTrials.length)
     throw new Error("Targeted trial identities must be distinct.");
+  let developmentIndex: RuntimeDocumentIndex | undefined;
+  let developmentPacks: string[] = [];
+  if (plan.reselection) {
+    if (
+      plan.cycle !== 2 ||
+      plan.groups.development.length !== 1 ||
+      plan.reselection.version !== DOCUMENT_RETRIEVAL_VERSION ||
+      !plan.generation_continuation
+    )
+      throw new Error(
+        "Explicit two-review current-retrieval allocation required.",
+      );
+    const originalBytes = await readFile(
+      resolve(
+        documentRepositoryRoot,
+        ".artifacts/thursday/document-study/execution.json",
+      ),
+    );
+    if (
+      createHash("sha256").update(originalBytes).digest("hex") !==
+      plan.reselection.development_plan_sha256
+    )
+      throw new Error("Original development allocation changed.");
+    const original = JSON.parse(originalBytes.toString());
+    developmentPacks = original.development_pack_ids;
+    if (
+      !Array.isArray(developmentPacks) ||
+      developmentPacks.length !== 6 ||
+      new Set(developmentPacks).size !== 6
+    )
+      throw new Error("Original six-pack development allocation required.");
+    const corpusRoot = await realpath(
+      original.development_index.repositoryRoot,
+    );
+    if (
+      ![
+        await realpath(documentRepositoryRoot),
+        "/Users/felipefurtado/Projects/ai-investment-lab",
+      ].includes(corpusRoot)
+    )
+      throw new Error("Unapproved local corpus root.");
+    developmentIndex = await createDocumentIndexLoader({
+      ...original.development_index,
+      repositoryRoot: corpusRoot,
+      allowedPackIds: developmentPacks,
+    })();
+  } else if (plan.generation_continuation) {
+    throw new Error(
+      "Generation continuation requires explicit v2 reselection.",
+    );
+  }
   const contexts = new Map<
     string,
     { trial_id: string; case_id: string; context: DocumentContext }
@@ -669,10 +765,21 @@ async function targeted(
       throw new Error(
         "Targeted inputs must be attributable historical observations with new trial identities.",
       );
+    if (
+      developmentIndex &&
+      (!item.capture_path.startsWith("document-development-") ||
+        prior.kind !== "development" ||
+        !developmentPacks.includes(prior.context?.pack_id))
+    )
+      throw new Error(
+        "Only original development inputs may guide reselection.",
+      );
     contexts.set(item.trial_id, {
       trial_id: item.trial_id,
       case_id: prior.request.binding.case_id,
-      context: prior.context,
+      context: developmentIndex
+        ? reselectTargetedContext(prior.context, developmentIndex)
+        : prior.context,
     });
   }
   let smokeInspection: string | undefined;
@@ -690,6 +797,25 @@ async function targeted(
       throw new Error("Targeted smoke identity missing.");
     smokeInspection = resolve(directory, claim.batch_id, "inspection.json");
   }
+  const { generation_continuation: continuation, ...allocation } = plan;
+  if (
+    continuation &&
+    (continuation.plan_digest !== digest(allocation) ||
+      digest(continuation.approved_trials) !==
+        digest(
+          allTrials.map((item) => {
+            const trial = contexts.get(item.trial_id)!;
+            return {
+              trial_id: trial.trial_id,
+              case_id: trial.case_id,
+              context_digest: trial.context.context_digest,
+            };
+          }),
+        ))
+  )
+    throw new Error(
+      "Continuation does not bind this exact two-review allocation.",
+    );
   const result = await runDocumentBatch({
     kind,
     campaign,
@@ -704,7 +830,8 @@ async function targeted(
     },
     verification: plan.verification,
     smokeInspection,
-    studyPlanDigest: digest(plan),
+    studyPlanDigest: continuation ? digest(allocation) : digest(plan),
+    generationContinuation: continuation,
   });
   const {
     reservations: _reservations,

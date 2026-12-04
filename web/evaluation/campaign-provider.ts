@@ -123,7 +123,7 @@ export function createCampaignProvider(options: {
         const accounting = await ledger.summary();
         if (
           accounting.accounting_violation_dispatch_ids.length ||
-          accounting.unresolved_dispatch_ids.length ||
+          accounting.dispatch_blocker_ids.length ||
           output.model !== campaign.model
         )
           throw new ProviderFault("provider_error", output);

@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const command = process.argv[2] ?? "preflight";
-if (process.argv.length > 3 || !["preflight", "smoke", "development", "ablation", "assessment", "targeted-smoke", "targeted-development", "assessment-followup-smoke", "assessment-followup"].includes(command)) {
-  console.error("Usage: node scripts/evaluate-documents.mjs preflight|smoke|development|ablation|assessment|targeted-smoke|targeted-development|assessment-followup-smoke|assessment-followup");
+if (process.argv.length > 3 || !["preflight", "smoke", "development", "ablation", "assessment", "targeted-smoke", "targeted-development", "retrieval-smoke", "retrieval-development", "assessment-followup-smoke", "assessment-followup"].includes(command)) {
+  console.error("Usage: node scripts/evaluate-documents.mjs preflight|smoke|development|ablation|assessment|targeted-smoke|targeted-development|retrieval-smoke|retrieval-development|assessment-followup-smoke|assessment-followup");
   process.exit(2);
 }
 // This CLI alone reads local credentials. Browser/build configuration stays off.
