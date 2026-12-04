@@ -11,6 +11,7 @@ import {
 } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mock } from "node:test";
 import {
   CampaignLedger,
   type CampaignConfig,
@@ -48,6 +49,14 @@ const campaign = (changes: Partial<CampaignConfig> = {}): CampaignConfig => ({
   ...changes,
 });
 const owners: CampaignLedger[] = [];
+test.beforeEach(() => {
+  // Durable writes and CI scheduling are real; only the test's deadline clock
+  // advances explicitly. They must not expire an 80ms policy fixture by chance.
+  mock.timers.enable({
+    apis: ["Date", "setTimeout"],
+    now: new Date("2026-12-03T12:00:00.000Z"),
+  });
+});
 const temporary = async () => {
   await mkdir(artifactRoot, { recursive: true });
   return mkdtemp(resolve(artifactRoot, "controlled-"));
@@ -61,7 +70,15 @@ async function acquire(config = campaign(), directory?: string) {
   return ledger;
 }
 test.afterEach(async () => {
-  for (const ledger of owners.splice(0)) await ledger.close();
+  try {
+    const closed = await Promise.allSettled(
+      owners.splice(0).map((ledger) => ledger.close()),
+    );
+    for (const result of closed)
+      if (result.status === "rejected") throw result.reason;
+  } finally {
+    mock.timers.reset();
+  }
 });
 const waitForDeadline = async (
   ledger: CampaignLedger,
@@ -69,8 +86,7 @@ const waitForDeadline = async (
 ) => {
   const remaining =
     Date.parse(reservation.created_at) + ledger.config.timeout_ms - Date.now();
-  if (remaining >= 0)
-    await new Promise((resolve) => setTimeout(resolve, remaining + 10));
+  if (remaining >= 0) mock.timers.tick(remaining + 1);
 };
 async function failedCount(ledger: CampaignLedger, trial = "abandoned-trial") {
   const reservation = await ledger.reserveCount(trial, 1, {});
@@ -116,7 +132,12 @@ test("shared count timeout generates nothing; explicit abandonment preserves evi
   const directory = await temporary();
   let generationCalls = 0;
   let countCalls = 0;
-  const result = await runLiveBatch({
+  let countSignal: AbortSignal | undefined;
+  let reportCountStarted!: () => void;
+  const countStarted = new Promise<void>((resolve) => {
+    reportCountStarted = resolve;
+  });
+  const running = runLiveBatch({
     campaign: config,
     config: {
       ...loadLiveConfig({ NODE_ENV: "test" }),
@@ -134,8 +155,10 @@ test("shared count timeout generates nothing; explicit abandonment preserves evi
       dirty: false,
       patch_sha256: "b".repeat(64),
     }),
-    controlledCounter: async () => {
+    controlledCounter: async (_prepared, signal) => {
       countCalls++;
+      countSignal = signal;
+      reportCountStarted();
       return new Promise(() => {});
     },
     controlledProvider: async () => {
@@ -143,6 +166,19 @@ test("shared count timeout generates nothing; explicit abandonment preserves evi
       throw new Error("Generation must not follow an expired count.");
     },
   });
+  await Promise.race([
+    countStarted,
+    running.then(() => {
+      throw new Error("The batch ended before its controlled counter started.");
+    }),
+  ]);
+  mock.timers.tick(config.timeout_ms - 1);
+  expect(countCalls).toBe(1);
+  expect(generationCalls).toBe(0);
+  expect(countSignal?.aborted).toBe(false);
+  mock.timers.tick(1);
+  expect(countSignal?.aborted).toBe(true);
+  const result = await running;
   expect(countCalls).toBe(1);
   expect(generationCalls).toBe(0);
   expect(result.summary.stopped).toBe("timeout");
