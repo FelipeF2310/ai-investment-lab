@@ -326,14 +326,20 @@ test("wrong evidence, configuration, baseline, scope and raised limits cannot au
       ],
     }),
     (value) =>
-      ({ ...value, max_additional_requests: 9 }) as GenerationContinuation,
+      ({
+        ...value,
+        max_additional_requests: 9,
+      }) as unknown as GenerationContinuation,
     (value) =>
-      ({ ...value, max_additional_generations: 5 }) as GenerationContinuation,
+      ({
+        ...value,
+        max_additional_generations: 5,
+      }) as unknown as GenerationContinuation,
     (value) =>
       ({
         ...value,
         max_additional_reserved_microusd: 320001,
-      }) as GenerationContinuation,
+      }) as unknown as GenerationContinuation,
   ];
   for (const change of changes) {
     await expect(
