@@ -384,13 +384,7 @@ async function freshAssessment(
       "utf8",
     ),
   );
-  if (
-    reconciliation.status !== "passed" ||
-    digest(reconciliation.pack_ids?.slice().sort()) !==
-      digest(plan.assessment_pack_ids.slice().sort()) ||
-    reconciliation.index_digest !== plan.assessment_index?.indexDigest
-  )
-    throw new Error("Independent two-pack reconciliation required.");
+  assertFreshReconciliation(reconciliation, plan);
   if (
     !Array.isArray(plan.readiness) ||
     plan.readiness.length !== 3 ||
@@ -573,6 +567,33 @@ async function freshAssessment(
       2,
     ),
   );
+}
+
+export function assertFreshReconciliation(
+  reconciliation: {
+    status?: string;
+    pack_ids?: string[];
+    index_digest?: string;
+    rubric_sha256?: string;
+  },
+  plan: {
+    assessment_pack_ids: string[];
+    assessment_index: { indexDigest: string };
+    rubric: { sha256: string };
+  },
+) {
+  if (
+    reconciliation.status !== "passed" ||
+    !Array.isArray(reconciliation.pack_ids) ||
+    digest(reconciliation.pack_ids.slice().sort()) !==
+      digest(plan.assessment_pack_ids.slice().sort()) ||
+    reconciliation.index_digest !== plan.assessment_index.indexDigest ||
+    !/^[a-f0-9]{64}$/.test(plan.rubric.sha256) ||
+    reconciliation.rubric_sha256 !== plan.rubric.sha256
+  )
+    throw new Error(
+      "Independent two-pack and exact-rubric reconciliation required.",
+    );
 }
 
 // This is an additive, bounded regression candidate. Inputs are copied from

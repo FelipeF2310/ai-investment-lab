@@ -9,6 +9,7 @@ import {
   type CampaignConfig,
 } from "../evaluation/campaign-ledger";
 import { runDocumentBatch } from "../evaluation/document-runner";
+import { assertFreshReconciliation } from "../evaluation/document-cli";
 import {
   documentDigest,
   selectDocumentContext,
@@ -232,6 +233,41 @@ async function allocated(directory: string) {
       files[name] = await readFile(resolve(directory, name), "utf8");
   return files;
 }
+
+test("independent reconciliation binds the exact rubric bytes as well as the same index and packs", () => {
+  const v1 = sha("Controlled rubric v1: original scoring definitions.\n");
+  const v2 = sha("Controlled rubric v2: revised scoring definitions.\n");
+  const plan = {
+    assessment_pack_ids: [...reservedPacks],
+    assessment_index: { indexDigest: "d".repeat(64) },
+    rubric: { sha256: v2 },
+  };
+  const receipt = {
+    status: "passed",
+    pack_ids: [...reservedPacks].reverse(),
+    index_digest: plan.assessment_index.indexDigest,
+    rubric_sha256: v2,
+  };
+  expect(() => assertFreshReconciliation(receipt, plan)).not.toThrow();
+  // Keep the same passed status, index and packs: only rubric identity changes.
+  expect(() =>
+    assertFreshReconciliation(receipt, { ...plan, rubric: { sha256: v1 } }),
+  ).toThrow(/exact-rubric reconciliation/);
+  expect(() =>
+    assertFreshReconciliation({ ...receipt, rubric_sha256: v1 }, plan),
+  ).toThrow(/exact-rubric reconciliation/);
+  const { rubric_sha256: ignored, ...missingRubric } = receipt;
+  void ignored;
+  expect(() => assertFreshReconciliation(missingRubric, plan)).toThrow(
+    /exact-rubric reconciliation/,
+  );
+  expect(() =>
+    assertFreshReconciliation(
+      { ...receipt, rubric_sha256: "invalid-but-matching" },
+      { ...plan, rubric: { sha256: "invalid-but-matching" } },
+    ),
+  ).toThrow(/exact-rubric reconciliation/);
+});
 
 test("one known development smoke and two fresh paired packs preserve original and unattempted-plan evidence", async () => {
   const { options, originals, calls } = await setup();
