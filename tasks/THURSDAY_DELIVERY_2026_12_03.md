@@ -1,6 +1,6 @@
 # Thursday delivery — December 3, 2026, 5 p.m. Eastern
 
-Status: application/document implementation and bounded development study delivered for review; reserved assessment **blocked** and human walkthrough **pending**. Earlier-engine native canary **verified**; typed-checkpoint extension and delivery-root native activation require their separate evidence. The fixed acceptance contract is `thursday-delivery-2026-12-03.json`; ignored runtime reports hold actual checkpoints. This record is a readable handoff, not a second mutable control state.
+Status: application/document implementation and bounded development study delivered for review; Felipe's positive UI feedback **received December 3**; structured human walkthrough evidence remains **incomplete** and reserved assessment **blocked**. Earlier-engine native canary **verified**; typed-checkpoint extension and delivery-root native activation require their separate evidence. The fixed acceptance contract is `thursday-delivery-2026-12-03.json`; ignored runtime reports hold actual checkpoints. This record is a readable handoff, not a second mutable control state.
 
 ## Preserved candidate and direction
 
@@ -129,3 +129,11 @@ Independent review identified an Undo restore snapshot that could revive old aff
 This repair changes current application inputs, so old provider observations remain attributed to their frozen commits and are not claimed as fresh evidence for this candidate. No application-provider calls were made for the repair; call-065 remains blocked and the campaign ledger is untouched. Medium/low walkthrough findings remain queued. The original connected checkout, preview and recorded walkthrough are preserved.
 
 The clean `276d7a7` candidate passed 98 root tests and 170 web/browser tests, fixtures, TypeScript and build (`2026-12-02T20-23-25.799Z-292b83c9`). Independent rendered review then passed ten functional checks, including actual exports, but found the new comparison table inherited a 670px minimum width at a 390px viewport. The scoped CSS override removes that minimum, and the original sign-change regression now checks that all prior/current cells fit the narrow viewport. The final source-bound harness and independent visual recheck are retained separately; passing the earlier harness did not establish narrow readability. Human feedback remains pending. No design exploration or provider activity was introduced.
+
+### December 3 — actual user feedback on the repaired application
+
+After delivery of `20270036e0143aa833737fca1626472f8ee04982` at `http://127.0.0.1:3213/` and the requested scenario-change/Missing evidence walkthrough, Felipe replied: **“it seems like it's working as intended”**. Record this as positive first-person feedback on the delivered application, separate from agent-operated checks. No new defect was reported. Exact completed steps, chosen action, duration and participant-comprehension observations were not supplied; do not invent them or mark the full B09 walkthrough protocol complete.
+
+That application commit passed the full Node 24 harness: 98 root tests, 170 web/browser tests, fixtures, TypeScript and build (`2026-12-02T21-14-58.383Z-4faa29fa`). Independent rendered recheck passed 12 checks, including both comparison views at 390px and actual exported affirmation/history (`.artifacts/thursday/review/walkthrough-repairs/post-css-review.md`). Draft PR #9 contains the fixes. This feedback update changes documentation only; those verification results remain attributed to the tested application commit.
+
+The approved design remains closed. Native activation, unresolved call-065 accounting and remaining model/human evaluation gates are unchanged. No campaign activity, merge or deployment accompanies this feedback record; historical evidence and pause/resume bookmarks remain intact.
