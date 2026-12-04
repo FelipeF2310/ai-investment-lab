@@ -1,6 +1,8 @@
 # B11A: connected design implementation
 
-Status: connected application implemented and verified; ready for Felipe’s design review. Felipe rejected the overall Phase A direction; the reset concept was a good first step but needed first-time orientation. The current handoff supersedes both the two-alternative task and numerical-analysis-first opening. Human review of this integrated version remains pending.
+Status: **design accepted by Felipe and closed on December 2, 2026**, by explicit session instruction: “The design direction is approved and closed.” The approved connected application is preserved at `9f39d180b42cc72cb3bec9f97fbdf7df7037e84f` / draft PR #8. The current design brief and Reset Concept HTML are fixed references. No new design exploration is authorized by the Thursday implementation task. Design acceptance is actual feedback; it does not establish task comprehension, a B09 participant walkthrough, or model quality.
+
+Current continuation: [Thursday delivery](THURSDAY_DELIVERY_2026_12_03.md). Its parallel implementation/evaluation sequence supersedes the old pause instruction below while preserving the exact historical B09 bookmark. Historical “pending feedback” entries below describe their original checkpoints, not current design status.
 
 The Phase A record below is retained as historical evidence, including its then-pending feedback and inherited-screen limitations; it is not the current implementation instruction.
 

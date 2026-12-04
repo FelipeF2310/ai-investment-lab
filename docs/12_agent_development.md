@@ -28,6 +28,8 @@ The scope syntax in the table lists alternatives; use one value, for example `np
 5. Run the required checks against the integrated candidate. Use the [verification map](13_verification_map.md) to select relevant browser journeys and negative cases. A scoped pass establishes only that scope.
 6. Review the diff against the task, reconcile findings with evidence and leave the completion record. Update current instructions when commands or behavior change.
 
+Milestone completion is a handoff inside this flow, not task completion. In the existing task's transition table, record the completed unit's evidence, remaining acceptance conditions, the next eligible unit and its owner together. The coordinator starts that unit in the same run. A helper returns to the coordinator; Felipe does not relay assignments. Keep independent work moving when one gate is external. End only at the assigned outcome, explicit interruption, an applicable limit, or when all remaining work needs an external dependency. Preserve historical deadlines and counters; never reinterpret an expired automatic supervisor as renewed continuation capacity.
+
 Use a task file for a multi-session change, coordination or a consequential boundary. A typo or small local correction can carry the same essentials in the prompt and completion message. There is no need to create a planning file for every edit.
 
 The [Sol execution and bounded CLI continuation slice](../tasks/B09_sol_cli_continuation.md) is implemented and exercised, including a supported actual smoke inspection and 16 development captures at frozen `7c50ae8`. Capture/extraction remains preserved. Provider-readiness and CLI-continuation workers owned disjoint paths; the lead integrated accounting/contracts, verified and dispatched. The existing $10/200-total-request authorization includes free counting and generation; preserve its ledger and claimed groups. Exact counts replace the old unverified byte bound. B09 formal scoring and human walkthroughs remain open. The trusted native hooks were exercised; the separate GPT-6 Pro cross-session connection remains unconfigured.
@@ -92,6 +94,35 @@ These are project choices informed by the research, not a claim that a course ma
 The papers study particular systems and tasks; they do not validate this prototype or establish its business value. [Product evaluation](04_evaluation_plan.md) remains a separate empirical task.
 
 ## Bounded CLI milestone
+
+The Sol section below describes its completed historical milestone. Current work uses the additive [Thursday task](../tasks/THURSDAY_DELIVERY_2026_12_03.md) and fixed `tasks/thursday-delivery-2026-12-03.json` contract. Do not reset or relabel Sol state.
+
+### Thursday supervisor
+
+`scripts/task-hook.mjs` is the single allowlisted dispatcher for Stop, Interrupt, SessionStart and supported PostToolUse boundaries. `.artifacts/milestones/active.json` explicitly selects one initialized task and owner. Missing/invalid selection is a diagnostic and no continuation; it never falls back to Sol. Run from the exact worktree root. After inspecting actual native session metadata:
+
+```sh
+npm run deadline -- init --session "$CODEX_THREAD_ID" --transcript-path /actual/observed/root/transcript.jsonl
+node scripts/task-hook.mjs select thursday-delivery-2026-12-03 --session "$CODEX_THREAD_ID"
+npm run deadline -- status --session "$CODEX_THREAD_ID"
+npm run deadline -- checkpoint supervision --session "$CODEX_THREAD_ID" --evidence .artifacts/verification/ACTUAL-RUN/summary.json
+npm run deadline -- acceptance document_smoke --session "$CODEX_THREAD_ID" --evidence .artifacts/thursday/ACTUAL-TYPED-RECEIPTS.json
+npm run deadline -- audit --session "$CODEX_THREAD_ID" --evidence .artifacts/thursday/ACTUAL-AUDIT.json
+npm run deadline -- watch --session "$CODEX_THREAD_ID" --follow
+npm run deadline -- complete --session "$CODEX_THREAD_ID"
+```
+
+Replace placeholders with actual observed paths; these commands do not fabricate evidence. Checkpoints parse required commands, exits, counts, artifacts and current source. A filtered or skipped suite cannot satisfy a full gate. Mechanical passes leave native, document, provider and human gates visibly open. `acceptance STAGE` validates typed, hash-bound receipts for corpus, retrieval, document smoke, development comparison/ablation and reserved assessment. Corpus uses `local_assets`; controlled responses cannot establish actual-provider gates. The validator checks the exhaustive generation-file boundary against the historical model commit, exact provider payload/ledger/capture bindings, all inspection targets and complete denominators. It preserves review qualifications and separates completed historical observations from current dispatch eligibility. Partial assessment cannot pass. Current source or receipt changes invalidate the checkpoint. Human and delivery gates remain explicitly unsupported rather than accepting arbitrary success flags. Audit receipts bind all G01–G08, actual helpers and disjoint ownership, artifact hashes, corpus allocation, canonical ledger identity, blockers and next eligible work. A due notification is not a completed audit.
+
+`cancel` persists an interruption. Only following Felipe's explicit instruction use `resume --explicit-user-resume`; this preserves all counters. `reconcile --reason TEXT` handles changed implementation/configuration without changing fixed goals/bounds or resetting capacity, invalidates activation and requests an audit. Never delete runtime state or steal a lock. The watcher writes only its observational status and cannot restart the CLI, run tools, spend money or establish coordinator progress.
+
+The lifetime bounds are 24 automatic continuations, with six reserved for packaging, and two repairs per failing stage. Goal audits become due every 30 minutes, at consequential failures and phase/deadline transitions; tool/Stop boundaries deliver them without wall-clock preemption. After feature cutover, stabilize and package with unmet requirements visible. At the final deadline or continuation cap, the hook emits actual status without requiring another turn.
+
+Native status is separate: `activate --evidence PATH` validates correlated native-canary receipts and establishes `canary_verified`; the matching delivery-root SessionStart is required for `native_verified`. Controlled test events cannot establish native operation. The canary has its own two-continuation state and no campaign access. No application-provider call belongs in a hook.
+
+Observed host detail (Codex CLI 0.172.0): linked-worktree hook discovery uses the original checkout's `.codex/hooks.json`, while commands execute in the selected worktree. The integration thread was opened in `/Users/felipefurtado` and loads no project hooks there. Complete implementation/tests, inspect the exact discovered definitions, then request normal `/hooks` trust for changed definitions. Preserve the existing session; do not edit trust caches or use bypass flags. A running authenticated CLI and awake Mac are required. Automatic restart and the GPT-6 Pro bridge are not implemented.
+
+### Historical Sol workflow
 
 `tasks/sol-cli-continuation.json` is the approved sequence: software → current full verification → inspected smoke → eligible development; independent delivery depends on verification and can finish while credentials are missing. Runtime state is ignored and bound to repository/worktree/branch, lead session and config checksum. Source edits invalidate completion evidence. Do not change the approved config after initialization without explicit reconciliation; never delete state to reset bounds.
 

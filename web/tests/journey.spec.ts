@@ -362,6 +362,11 @@ test("unknown and invalid scenarios survive Overview without clearing the indepe
   page,
 }) => {
   await page.goto("/?packet=missing-evidence");
+  await fillDecision(
+    page,
+    "Test further",
+    "Complete unresolved outcomes and missing staff-work measurements.",
+  );
   await view(page, "Value scenario");
   await page.getByLabel("Monthly cases", { exact: true }).fill("");
   await expect(page.locator("output")).toHaveText("Not available");
@@ -373,12 +378,26 @@ test("unknown and invalid scenarios survive Overview without clearing the indepe
   await expect(page.getByLabel("Monthly cases", { exact: true })).toHaveValue(
     "",
   );
-  await fillDecision(
-    page,
-    "Test further",
-    "Complete unresolved outcomes and missing staff-work measurements.",
-  );
+  await view(page, "Decision brief");
   await expect(page.getByRole("radio", { name: /^Expand/ })).toBeDisabled();
+  const rationaleReview = page.getByRole("region", {
+    name: "Review rationale after scenario changes",
+    exact: true,
+  });
+  const keepRationale = page.getByRole("button", {
+    name: "Keep rationale for this scenario",
+    exact: true,
+  });
+  await expect(rationaleReview).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Save local draft", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Export JSON record", exact: true }),
+  ).toBeDisabled();
+  await expect(keepRationale).toBeEnabled();
+  await keepRationale.click();
+  await expect(rationaleReview).toHaveCount(0);
   await page
     .getByRole("button", { name: "Save local draft", exact: true })
     .click();
@@ -386,6 +405,8 @@ test("unknown and invalid scenarios survive Overview without clearing the indepe
   const { record } = await downloadRecord(page);
   expect(record.assumptions.monthly_cases).toBeNull();
   expect(record.economics.status).toBe("unavailable");
+  expect(record.rationale_affirmation.method).toBe("explicit_reaffirmation");
+  expect(record.rationale_affirmation.scenario_fields.monthly_cases).toBe("");
   expect(record.quality.totals.candidate.unresolved).toBe(40);
   expect(record.quality.totals.candidate.coverage_rate).toBe(0.96);
   expect(record.human_work.totals.candidate.total_minutes).toBeNull();
@@ -396,18 +417,26 @@ test("unknown and invalid scenarios survive Overview without clearing the indepe
   ).toHaveAttribute("aria-invalid", "true");
   await view(page, "Overview");
   await view(page, "Decision brief");
-  await page
-    .getByRole("button", { name: "Save local draft", exact: true })
-    .click();
+  await expect(rationaleReview).toBeVisible();
+  await expect(rationaleReview).toContainText(
+    "Correct invalid scenario inputs before affirming this rationale.",
+  );
+  await expect(keepRationale).toBeDisabled();
   await expect(
-    page.getByRole("alert", { name: "Decision validation errors" }),
-  ).toContainText("Correct invalid assumptions");
+    page.getByRole("button", { name: "Save local draft", exact: true }),
+  ).toBeDisabled();
   await expect(
     page.getByRole("button", { name: "Export JSON record", exact: true }),
   ).toBeDisabled();
   await expect(page.getByLabel("Rationale", { exact: true })).toHaveValue(
     "Complete unresolved outcomes and missing staff-work measurements.",
   );
+  await expect(page.getByRole("radio", { name: /^Expand/ })).toBeDisabled();
+  const retained = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("ai-investment-lab:v1:missing-evidence")!),
+  );
+  expect(retained.assumptions.monthly_cases).toBeNull();
+  expect(retained.rationale_affirmation).toEqual(record.rationale_affirmation);
 });
 
 for (const { packet, review, action } of cases) {

@@ -1,4 +1,5 @@
-// Additive offline contracts. Document mode is not connected to generation yet.
+// Evidence identities shared by extraction and the bounded document runner.
+// Canonical-packet and supplied-document acceptance remain distinct.
 export type EvidenceContext =
   | {
       mode: "canonical_packet";

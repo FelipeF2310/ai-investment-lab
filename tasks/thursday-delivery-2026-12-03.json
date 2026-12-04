@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "mode": "delivery",
+  "task_id": "thursday-delivery-2026-12-03",
+  "task_path": "tasks/THURSDAY_DELIVERY_2026_12_03.md",
+  "goal": [
+    {
+      "id": "G01",
+      "description": "Clear opening and connected journey",
+      "evidence": "Actual application supports Overview \u2192 Evidence \u2192 Value scenario \u2192 Decision brief; purpose, proposal, assessment and next action precede numerical detail."
+    },
+    {
+      "id": "G02",
+      "description": "Correct behavior across all three cases",
+      "evidence": "Quality regression, supported pilot and missing evidence retain their distinct meanings, actions, unknowns, drafts and exports."
+    },
+    {
+      "id": "G03",
+      "description": "Genuine document-grounded generation",
+      "evidence": "Query-time retrieval selects permitted passages; those passages enter the actual model request; accepted citations resolve to supplied evidence."
+    },
+    {
+      "id": "G04",
+      "description": "Human authority and reliable state",
+      "evidence": "Deterministic calculations, explicit recommendation adoption, human-owned decision, case-specific draft preservation, stale-result rejection and bound exports work."
+    },
+    {
+      "id": "G05",
+      "description": "Honest evaluation",
+      "evidence": "B09 captures are preserved and scored at their actual scope; same-corpus full-document/retrieval comparison and reserved assessment have traceable inputs, outputs, denominators and limitations."
+    },
+    {
+      "id": "G06",
+      "description": "Observed experience",
+      "evidence": "Rendered journey inspection, Felipe's actual design feedback and actual human walkthrough evidence are recorded separately."
+    },
+    {
+      "id": "G07",
+      "description": "Reviewable interview delivery",
+      "evidence": "Runnable revision, GitHub entry point, setup, architecture/evaluation explanation, concise presentation and labeled recorded fallback."
+    },
+    {
+      "id": "G08",
+      "description": "Proven unattended development",
+      "evidence": "New native continuation, periodic goal audit, durable checkpoints, interruption and context recovery have actual activation evidence."
+    }
+  ],
+  "max_continuations": 24,
+  "packaging_reserve": 6,
+  "max_repairs_per_stage": 2,
+  "audit_interval_ms": 1800000,
+  "checkpoint_stale_ms": 2700000,
+  "max_events": 512,
+  "deadlines": {
+    "feature_freeze": "2026-12-03T12:00:00-05:00",
+    "demo_freeze": "2026-12-03T14:00:00-05:00",
+    "package_check": "2026-12-03T16:00:00-05:00",
+    "final": "2026-12-03T17:00:00-05:00"
+  },
+  "campaign": {
+    "root": "/Users/felipefurtado/Projects/ai-investment-lab",
+    "path": "evaluation/runs/campaign-felipe-ail-2026-12-01",
+    "config_path": "evaluation/campaign.v1.json"
+  },
+  "stages": [
+    {
+      "id": "supervision",
+      "kind": "implementation",
+      "dependencies": [],
+      "acceptance_ids": [
+        "G08"
+      ],
+      "paths": [
+        "scripts/deadline-supervisor.mjs",
+        "scripts/deadline-cli.mjs",
+        "scripts/task-hook.mjs",
+        "tests/deadline-supervisor.test.mjs",
+        "tests/task-hook.test.mjs",
+        ".codex/hooks.json",
+        "scripts/deadline-evidence.mjs",
+        "tests/deadline-evidence.test.mjs"
+      ],
+      "requires": [
+        "native_activation"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "ui",
+      "kind": "verification",
+      "dependencies": [],
+      "acceptance_ids": [
+        "G01",
+        "G02",
+        "G04",
+        "G06"
+      ],
+      "paths": [
+        "web/components/",
+        "web/app/",
+        "web/tests/journey.spec.ts"
+      ],
+      "requires": [],
+      "scope": "web"
+    },
+    {
+      "id": "retrieval",
+      "kind": "implementation",
+      "dependencies": [],
+      "acceptance_ids": [
+        "G03",
+        "G04"
+      ],
+      "paths": [
+        "web/lib/server/document-retrieval.ts",
+        "web/lib/server/document-context.ts",
+        "web/tests/document-retrieval.spec.ts",
+        "web/tests/document-context.spec.ts"
+      ],
+      "requires": [
+        "document_context"
+      ],
+      "scope": "web"
+    },
+    {
+      "id": "corpus",
+      "kind": "implementation",
+      "dependencies": [],
+      "acceptance_ids": [
+        "G03",
+        "G05"
+      ],
+      "paths": [
+        "scripts/corpus/",
+        "fixtures/document-corpus/"
+      ],
+      "requires": [
+        "six_plus_two_packs"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "historical_scoring",
+      "kind": "human",
+      "dependencies": [],
+      "acceptance_ids": [
+        "G05"
+      ],
+      "paths": [
+        "evaluation/"
+      ],
+      "requires": [
+        "historical_semantic_review"
+      ]
+    },
+    {
+      "id": "integration",
+      "kind": "verification",
+      "dependencies": [
+        "ui",
+        "retrieval"
+      ],
+      "acceptance_ids": [
+        "G01",
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "paths": [
+        "web/",
+        "contracts/",
+        "prompts/"
+      ],
+      "requires": [],
+      "scope": "full"
+    },
+    {
+      "id": "document_smoke",
+      "kind": "provider",
+      "dependencies": [
+        "integration"
+      ],
+      "acceptance_ids": [
+        "G03",
+        "G05"
+      ],
+      "paths": [
+        "evaluation/"
+      ],
+      "requires": [
+        "actual_document_smoke",
+        "cited_claim_inspection"
+      ]
+    },
+    {
+      "id": "development_comparison",
+      "kind": "provider",
+      "dependencies": [
+        "document_smoke",
+        "corpus"
+      ],
+      "acceptance_ids": [
+        "G03",
+        "G05"
+      ],
+      "paths": [
+        "evaluation/"
+      ],
+      "requires": [
+        "same_corpus_comparison",
+        "passage_removal"
+      ]
+    },
+    {
+      "id": "human_walkthrough",
+      "kind": "human",
+      "dependencies": [
+        "ui"
+      ],
+      "acceptance_ids": [
+        "G06"
+      ],
+      "paths": [
+        "evaluation/"
+      ],
+      "requires": [
+        "actual_human_walkthrough"
+      ]
+    },
+    {
+      "id": "assessment",
+      "kind": "provider",
+      "dependencies": [
+        "development_comparison"
+      ],
+      "acceptance_ids": [
+        "G05"
+      ],
+      "paths": [
+        "evaluation/"
+      ],
+      "requires": [
+        "frozen_candidate",
+        "reserved_assessment"
+      ]
+    },
+    {
+      "id": "final_verification",
+      "kind": "verification",
+      "dependencies": [
+        "integration"
+      ],
+      "acceptance_ids": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G07"
+      ],
+      "paths": [
+        "web/",
+        "scripts/",
+        "tests/"
+      ],
+      "requires": [],
+      "scope": "full"
+    },
+    {
+      "id": "delivery",
+      "kind": "delivery",
+      "dependencies": [],
+      "acceptance_ids": [
+        "G07"
+      ],
+      "paths": [
+        "README.md",
+        "docs/",
+        "tasks/"
+      ],
+      "requires": [
+        "draft_pr",
+        "public_safe_package",
+        "independent_reconciliation"
+      ]
+    }
+  ]
+}

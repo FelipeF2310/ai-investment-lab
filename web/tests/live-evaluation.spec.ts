@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { tmpdir } from "node:os";
+import { mock } from "node:test";
 import {
   CampaignLedger,
   type CampaignConfig,
@@ -197,22 +198,33 @@ test("exact input ceiling and fresh immutable count binding reject generation", 
   expect(r.reserved_microusd).toBe(40000);
   expect((await ledger.summary()).count_requests).toBe(2);
   await ledger.close();
-  const stale = await CampaignLedger.acquire(await temporary(), {
-    ...campaign(),
-    timeout_ms: 10,
-  });
-  const old = await stale.reserveCount("stale", 1, {});
-  await stale.observeCount(old, {
-    payload_digest: old.payload_digest,
-    input_tokens: 100,
-    counted_at: new Date().toISOString(),
-    request_id: null,
-  });
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  await expect(stale.reserve("stale", 1, {}, old.dispatch_id)).rejects.toThrow(
-    "fresh",
-  );
-  await stale.close();
+  // Real durable writes must not consume this fixture's 10ms policy window.
+  // Advance only its clock after the successful count has been observed.
+  mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  let stale: CampaignLedger | undefined;
+  try {
+    stale = await CampaignLedger.acquire(await temporary(), {
+      ...campaign(),
+      timeout_ms: 10,
+    });
+    const old = await stale.reserveCount("stale", 1, {});
+    await stale.observeCount(old, {
+      payload_digest: old.payload_digest,
+      input_tokens: 100,
+      counted_at: new Date().toISOString(),
+      request_id: null,
+    });
+    mock.timers.tick(20);
+    await expect(
+      stale.reserve("stale", 1, {}, old.dispatch_id),
+    ).rejects.toThrow("fresh");
+  } finally {
+    try {
+      await stale?.close();
+    } finally {
+      mock.timers.reset();
+    }
+  }
 });
 test("unauthorized config and any counted/actual mismatch stop; evidence survives", async () => {
   await expect(
@@ -436,7 +448,9 @@ test("shared timeout preserves unknown generation cost; over-limit count blocks 
     ),
   );
   expect(refusal.reason).toBe("input_ceiling");
-  expect(refusal.provider_dispatched).toBe(false);
+  expect(refusal.generation_dispatched).toBe(false);
+  expect(refusal.count_request_reserved).toBe(true);
+  expect(refusal.count_dispatch_id).toBe("call-001");
 });
 
 test("malformed usage is preserved before accounting stops subsequent dispatch", async () => {

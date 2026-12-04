@@ -10,7 +10,7 @@ This project was developed for Felipe Furtado's product-management interview pre
 
 ## Try the demonstration
 
-The [clickable wireframe](design/wireframe.html) follows three stages: **review evidence → test assumptions → record a decision**. It contains explicitly authored reviews, not live AI responses.
+The React application follows **Overview → Evidence → Value scenario → Decision brief** across three public synthetic examples. It preserves source inspection, scenario work, explicit recommendation adoption and case-bound drafts/exports. The [original wireframe](design/wireframe.html) remains a historical reference. Authored examples are labeled and make no model requests.
 
 | Example | What the reviewer discovers |
 | --- | --- |
@@ -35,7 +35,7 @@ export CORPUS_PYTHON="$PWD/.artifacts/corpus-venv/bin/python"
 npm test
 npm run check
 npm ci --prefix web
-npm run dev --prefix web
+REVIEW_LIVE_ENABLED=false npm run dev --prefix web
 ```
 
 Open `http://127.0.0.1:3000` for the React application. Use **Example case** to review quality-regression, supported-pilot or missing-evidence in explicit authored-example mode. Stop with Ctrl+C. No model key is needed.
@@ -125,7 +125,7 @@ The dependency-free modules in `core/` return explicit available, partial, unava
 
 ## Next build and extension points
 
-B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses. The [B04/B05 task brief](tasks/B04-B05_live_review.md) now also records an actual Sol smoke with cited-claim inspection. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The [Sol/CLI task](tasks/B09_sol_cli_continuation.md) records exact input counting, exercised native continuation and 16 genuine development captures at frozen `7c50ae8`, plus two invalid inputs rejected locally. Formal scoring and human walkthroughs remain open. Retrieval integration and fair document comparison follow; deployment remains outside the assignment. The selected-model campaign has explicit cumulative $10/200-total-request authorization, including free counts.
+B01–B03 and B08 provide three authored journeys with evidence, assumptions and decision records. B04/B05 adds the server/provider boundary, live selection, trusted run provenance, failure recovery and at most one checked correction. Deterministic tests use controlled responses. The [B04/B05 task brief](tasks/B04-B05_live_review.md) now also records an actual Sol smoke with cited-claim inspection. [B08](tasks/B08_three_case_demo.md) records three-case software acceptance. The [Sol/CLI task](tasks/B09_sol_cli_continuation.md) records exact input counting, exercised native continuation and 16 genuine development captures at frozen `7c50ae8`, plus two invalid inputs rejected locally. Formal scoring and human walkthroughs remain open. The Thursday slice implements retrieval and records six development pairs; the reserved assessment is incomplete after its first failed trial. Deployment remains outside the assignment. The selected-model campaign has explicit cumulative $10/200-total-request authorization, including free counts.
 
 ## Develop with agents
 
@@ -140,7 +140,7 @@ This foundation was created with **AI-assisted research, documentation, and impl
 
 ## B09 preparation: local assets and controlled mechanics
 
-Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). The subsequent [Sol execution and CLI continuation](tasks/B09_sol_cli_continuation.md) completed its actual smoke and development captures. B09 remains **open for formal scoring and human walkthroughs**. Cumulative activity: 17 counts plus 17 generations, $0.832152 retained reservations and $0.375252 usage-derived estimate (not invoice-confirmed charges). Do not replay the already-claimed smoke/development groups; use their preserved results for scoring.
+Completed preparation is recorded in [tasks/B09_preparation.md](tasks/B09_preparation.md). The subsequent [Sol execution and CLI continuation](tasks/B09_sol_cli_continuation.md) completed its actual smoke and development captures. B09 remains **open for formal scoring and human walkthroughs**. Historical Sol checkpoint: 17 counts plus 17 generations, $0.832152 retained reservations and $0.375252 usage-derived estimate (not invoice-confirmed charges). Current cumulative totals appear below. Do not replay the already-claimed smoke/development groups; use their preserved results for scoring.
 
 With the existing locked web dependencies installed, run from the repository root:
 
@@ -151,7 +151,7 @@ npm run verify -- --scope full
 
 The first command runs only controlled mechanics for the three approved public demonstrations, using the existing execution/checking engine. It launches no browser/server, uses no real provider or inherited credentials, and writes versioned captures under ignored `evaluation/runs/`. Captures keep attempts and identities; semantic judgments, real usage and cost remain unmeasured. See the [scoring sheet and walkthrough instructions](evaluation/preparation/README.md). Acceptance cases and evaluator labels are not inputs to this runner.
 
-The document bundle is separately staged at `fixtures/document-corpus/v0.1/`, outside public application paths and **Git-ignored because this repository is public**. It is not included in clones or PRs. Supply the extracted bundle locally on another machine. Its exact `corpus/manifest.json` source-file list is separate from evaluator/developer metadata; do not recursively ingest the directory. No retrieval is implemented.
+The document bundle is separately staged at `fixtures/document-corpus/v0.1/`, outside public application paths and **Git-ignored because this repository is public**. It is not included in clones or PRs. Supply the extracted bundle locally on another machine. Its exact `corpus/manifest.json` source-file list is separate from evaluator/developer metadata; do not recursively ingest the directory. Query-time retrieval and document generation are now implemented separately; see the Thursday document work below.
 
 For this workstation's isolated verifier environment, from the repository root:
 
@@ -178,6 +178,17 @@ npm run evaluate:live -- development
 
 `evaluation/campaign.v1.json` records the existing cumulative $10/200-total-request allowance for `gpt-6.2-sol`, medium reasoning/default tier. Every generation requires a freshly persisted exact input count; counting requests consume the same request ceiling. `preflight` stays offline. `npm run evaluate:live -- status` writes an offline diagnostic, while the optional `readiness-count` command explicitly transmits the synthetic input and records one count request without generating. The [live instructions](evaluation/preparation/live-execution.md) describe cost reservations, citation inspection and recovery. Never delete the ledger, retry uncertain dispatches or reset allowance. Credentials remain local; estimates are not invoices.
 
+An expired, settled failed **free count** can be explicitly abandoned after diagnosis:
+
+```sh
+# Read-only plan; no credentials, lock or provider request:
+npm run evaluate:live -- reconcile-count call-065
+# After reviewing that plan, append its accounting disposition under the campaign lock:
+npm run evaluate:live -- reconcile-count call-065 --apply
+```
+
+This preserves the unknown provider outcome, failed observation, request slot and all monetary reservations. It permanently prevents the old trial from continuing; future trials require fresh successful counts and all existing gates. It cannot reconcile unknown generation usage or replay claimed batches. The command's summary distinguishes historical unknown counts from unresolved accounting blockers.
+
 The [CLI workflow](docs/12_agent_development.md#bounded-cli-milestone) prepares project-scoped Stop/Interrupt hooks and session-bound completion JSON/Markdown under `.artifacts/milestones/sol-cli-continuation/`. Use `npm run milestone -- status --session "$CODEX_THREAD_ID"` after initialization. Native activation requires the user's `/hooks` trust and an observed supervised CLI exercise. Controlled tests do not establish activation. The separate GPT-6 Pro cross-session connection remains unconfigured.
 
 Actual extraction uses the separately supplied local bundle and pinned native PDF parser:
@@ -202,4 +213,60 @@ REVIEW_LIVE_ENABLED=false npm run start --prefix web -- --port 3212
 # Stop the foreground preview with Ctrl-C.
 ```
 
-Open `http://127.0.0.1:3212/`. The case selector preserves each case’s in-tab work; save before closing. These commands make no application-provider requests. Do not run a build concurrently with a preview using the same worktree. B09 remains paused at the exact bookmark in its task until the design is completed and reviewed.
+Open `http://127.0.0.1:3212/`. The case selector preserves each case’s in-tab work; save before closing. These commands make no application-provider requests. Do not run a build concurrently with a preview using the same worktree. Felipe approved and closed this design on December 2. Continue [Thursday delivery](tasks/THURSDAY_DELIVERY_2026_12_03.md) while preserving B09's exact historical bookmark, campaign and open scoring/walkthrough requirements. The additive [supervisor commands](docs/12_agent_development.md#thursday-supervisor) do not reset the completed Sol milestone.
+
+### Thursday document work (local development)
+
+The current draft work is tracked in [Thursday delivery](tasks/THURSDAY_DELIVERY_2026_12_03.md), stacked on the accepted connected design. Keep ordinary application runs at `REVIEW_LIVE_ENABLED=false`.
+
+```sh
+# Read-only accounting/credential-presence check; zero provider requests:
+node scripts/evaluate-documents.mjs preflight
+# Full software checks before any actual document execution:
+CORPUS_PYTHON=/path/to/prepared/venv/bin/python npm run verify -- --scope full
+```
+
+The document commands `smoke`, `development`, `ablation` and `assessment` are explicit paid entry points using the existing canonical campaign. They require the integration owner's frozen ignored plan, current full verification and the applicable actual-output inspection gates. Do not use them to replay completed groups. Local credentials remain in the original checkout's ignored `.env.local`; they are never copied into captures or chat.
+
+The follow-up repair uses `node scripts/evaluate-documents.mjs targeted-smoke`, followed only after cited-claim inspection by `node scripts/evaluate-documents.mjs targeted-development`. These are also paid entry points. The ignored `targeted-execution.json` pins historical input captures, current verification and the original study hash. Each of two maximum repair cycles has one smoke and up to two regression reviews; immutable claims prevent replay, and every count/correction remains in the original campaign. Reused assessment inputs are explicitly development regressions. A ready result establishes mechanics, not semantic agreement or human approval.
+
+The supplemental recorded-document panel makes no model requests. By default its route has no available recording. A local integration owner can select verified private captures in the fixed ignored recording manifest and launch a loopback preview with `AIL_LOCAL_DOCUMENT_RECORDINGS=true`; this is a recorded fallback, not a new live review. Do not publish that manifest, private sources or captures. The usual human decision/export path stays separate.
+
+
+### Current Thursday checkpoint
+
+Review [draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9), branch `codex/thursday-delivery`, stacked on the approved connected design. The action/reference implementation and targeted-generation checkpoint is `5459d9b99476dee18d2b46f3e3497f8cc6927fe1`: full Node 24 verification passed **98 root tests and 194 web/browser tests**, fixtures, TypeScript and production build. Subsequent checkpoints follow below. The original document study remains attributed to `d4c6d4de4550de2929ab1d2c9410e8971378bbe0` and its separate historical checks; its captures are unchanged.
+
+Actual document execution: one inspected retrieved-document smoke, **12 development outputs (six full/retrieved pairs)** and one passage-removal observation. Separate agent review identified two material cost-evidence omissions in retrieved contexts and four finding-level citation-locality gaps. The removal run appropriately lost support for removed evidence. These are small synthetic observations, not reliability or user-effectiveness measurements.
+
+The reserved assessment stopped at **0 ready / 4 planned outputs: one failed, three unattempted**. Three invalid references caused a correction attempt whose input-count request timed out. The rejected draft also used an action code inconsistent with its rationale. No correction generation or subsequent assessment was dispatched. Preserve the failure; do not replay claimed groups.
+
+After the December 3 count recovery, canonical accounting is **66/200 requests (34 counts, 32 generations)**, **$1.568954 retained reservations**, **$0.804624 usage-derived estimate**, not invoice-confirmed. Failed `call-065` was explicitly abandoned with its unknown outcome retained; a new count-only probe (`call-066`) returned **4,514 input tokens** within the 20,000-token ceiling. No answer was generated or batch replayed. All 253 original campaign files retained their hashes; the only additions were the reconciliation receipt and the new count's reservation/observation. There are no unresolved accounting blockers at this checkpoint. Historical model results remain unchanged, including the incomplete reserved assessment. B09 remains open for structured human walkthroughs/adjudication; design approval and Felipe's positive application feedback are recorded separately.
+
+The separately versioned follow-up at `5459d9b` completed **one smoke and two targeted regressions**, all ready without correction. Separate developer inspection covered all **18 consequential targets** and found no consequential action/reference defect in those outputs. The formerly failed context now uses `test_more` for bounded candidate continuation with exact references; the other regression no longer makes its previous locally unsupported work/scenario equivalence. These are reused development inputs, not fresh assessment or evidence of general reliability.
+
+At the targeted-repair checkpoint, cumulative accounting was **72/200 requests (37 counts, 35 generations)**, **$1.721740 retained reservations**, **$0.891860 usage estimate**, not invoice-confirmed. This follow-up consumed six requests and an estimated $0.087236. All 256 files present before the repair remain unchanged. The historical reserved assessment is still 0/4 ready, and its failed output is not replaced by the new regression. Current evidence is indexed in `.artifacts/thursday/action-reference/outcome.json`; the task records actual advancement from recovery through repair, verification, smoke, inspection, regression and delivery.
+
+On this workstation, the current loopback preview is `http://127.0.0.1:3213/`. Start it from the Thursday worktree after verification (keep the build and running preview serialized):
+
+```sh
+cd /Users/felipefurtado/Projects/ai-investment-lab-thursday
+REVIEW_LIVE_ENABLED=false AIL_LOCAL_DOCUMENT_RECORDINGS=true npm run start --prefix web -- --hostname 127.0.0.1 --port 3213
+# Stop the foreground process with Ctrl-C.
+```
+
+The integration owner's optional local recording preview adds `AIL_LOCAL_DOCUMENT_RECORDINGS=true`. It uses the fixed ignored recording manifest, makes zero provider requests and can display private local sources; do not publish that panel or its captures. Public authored journeys remain available without those assets.
+
+Native canary continuation, sticky interruption and recovery were observed for the earlier engine. The subsequent typed-checkpoint extension requires explicit reconciliation and fresh affected activation evidence. The existing home-directory coordinator does not load project hooks. Do not claim unattended delivery until the actual worktree-hosted session is observed. The separate GPT-6 Pro connection remains unconfigured.
+
+The additive fresh-assessment follow-up uses one fixed local allocation, separate from the original failed study and the completed targeted regressions. Its coordinator-only commands are `node scripts/evaluate-documents.mjs assessment-followup-smoke` and `node scripts/evaluate-documents.mjs assessment-followup`. They require the ignored, frozen `.artifacts/thursday/assessment-followup/execution.json`, reconciled private sources, a pinned rubric, current full verification and (before assessment) the inspected current smoke. They do not run from a public checkout without those local prerequisites. One new smoke and exactly two full/retrieved assessment pairs are permitted; prior attempted packs and claimed-group replay are rejected. Current results remain in the Thursday task until actual execution and source inspection are recorded.
+
+The subsequent assessment runner is verified at `2f0f793`: **98 core and 203 web/browser tests**, fixtures, TypeScript and build passed locally and on GitHub. After an inspected one-review smoke, its four-review assessment stopped at **1 ready, 1 generation timeout, 2 unattempted**, with **zero complete comparison pairs**. The one returned output's six targets and three predefined critical issues passed separate developer inspection; the timed-out review has no output to score. Prompt/retrieval behavior was unchanged and historical results remain intact. Source authoring/reconciliation exposure means this is not a blinded or sealed benchmark.
+
+Current canonical accounting is **78/200 total requests**, **$1.872702 retained reservations**, and **$0.953536 known usage estimate**, not invoice-confirmed. New generation `call-078` timed out without usable output or usage; its full **$0.049736 reservation** remains. Further paid execution is blocked pending authoritative reconciliation. This is distinct from the completed count-065 recovery. Both follow-up stage claims are consumed: do not rerun the commands to recover the failure, reset the allocation or extend the 30-second deadline. Evidence: `.artifacts/thursday/assessment-followup/outcome.json`. Human walkthrough and current-root native activation remain open.
+
+The RAG software follow-up at `7257423` fixes both known development cost-page omissions without increasing the eight-passage budget. Retrieval first covers positively matching source documents, then fills spare slots by score; versioned context identity preserves historical recordings. All six development selections retain five sources, and the full harness passed **98 core and 211 web/browser tests**, fixtures, TypeScript and build. Eight new controlled regressions and an independent historical-recording check passed. This is deterministic retrieval evidence, not new model-quality evidence. Zero provider calls were made; all 319 campaign files are unchanged. The local browser recording is configured for Quality regression only; Supported pilot and Missing evidence explicitly report no recording while their authored journeys remain available. The next live evaluation remains blocked by the accounting and consumed-stage conditions above; old results do not validate the new retrieval version.
+
+Felipe then explicitly authorized two new development accuracy checks. A narrow continuation preserves the original unknown usage/reservation and scopes execution to two fresh trials, at most eight additional requests/four generations/$0.32 in reservations. Candidate `af7d4f3` passed **98 core and 224 web/browser tests** plus independent review. `retrieval-smoke` and `retrieval-development` use the fixed ignored `.artifacts/rag-live-followup/execution.json`, retaining old plans and reselecting from the pinned development index. They are paid, claim-bound commands, not replay/recovery commands.
+
+The first actual v2 review timed out at the existing 30-second limit after its successful 4,876-token input count. It returned no answer or usage; the second review did not run. Accuracy remains unscored. Current accounting is **80/200 requests, $1.922454 reserved, $0.953536 known estimate**, with **$0.099488** of unknown-generation reservations retained. A new uncertainty blocks even the scoped continuation; no automatic retry or deadline increase occurs. All 319 pre-existing files are unchanged, with twelve additive campaign records. The next actual evaluation needs an explicit deadline/allocation decision. See the Thursday task and `.artifacts/rag-live-followup/outcome.json` for the preserved result.

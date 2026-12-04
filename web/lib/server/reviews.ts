@@ -51,6 +51,34 @@ export function loadReview(
     );
   }
   return {
+    ...(packet.packet_id === "missing-evidence" &&
+    packet.decision.proposed_scope ===
+      "Expand the candidate throughout the same team based on the available quality and speed figures."
+      ? {
+          legacyDraftBindings: [
+            {
+              contentDigest: createHash("sha256")
+                .update(
+                  JSON.stringify({
+                    packet: {
+                      ...packet,
+                      decision: {
+                        ...packet.decision,
+                        proposed_scope:
+                          "A further supervised pilot in the same service team and eligible population.",
+                      },
+                    },
+                    review,
+                    policy,
+                  }),
+                )
+                .digest("hex"),
+              notice:
+                "This draft used the earlier, incorrect proposal wording. The request is expansion throughout the same team; Test further is the authored assessment. Review the corrected request and scenario, then update or explicitly keep your rationale before saving or exporting.",
+            },
+          ],
+        }
+      : {}),
     liveBinding: createLiveBinding(approved, loadLiveConfig()),
     contentDigest: createHash("sha256")
       .update(JSON.stringify({ packet, review, policy }))

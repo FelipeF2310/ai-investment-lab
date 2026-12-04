@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { readFile, readdir } from "node:fs/promises";
+import { resolve } from "node:path";
 import {
   loadApprovedPacket,
   validateReviewInput,
@@ -105,4 +107,22 @@ test("offline seam rejects mutated packets and stale source bindings before a pr
       evaluator_label: "must not pass",
     }),
   ).toThrow();
+});
+
+test("production route traces do not package private evidence, campaign records or credentials", async () => {
+  // The established browser harness builds the production app before this suite.
+  const directory = resolve(process.cwd(), ".next/server/app");
+  const paths = await readdir(directory, { recursive: true });
+  const traces = paths.filter((path) => path.endsWith(".nft.json"));
+  expect(traces.length).toBeGreaterThan(0);
+  expect(traces.some((path) => path.includes("document-recording"))).toBe(true);
+  for (const path of traces) {
+    const trace = JSON.parse(await readFile(resolve(directory, path), "utf8"));
+    for (const file of trace.files) {
+      expect(file).not.toMatch(
+        /(?:^|\/)(?:document-corpus|evaluation|\.artifacts|\.git)(?:\/|$)/,
+      );
+      expect(file).not.toMatch(/(?:^|\/)\.env(?:\.|$)/);
+    }
+  }
 });

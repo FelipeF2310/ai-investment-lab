@@ -1,9 +1,49 @@
-import { open, mkdir, readFile, readdir, unlink } from "node:fs/promises";
+import {
+  open,
+  mkdir,
+  readFile,
+  readdir,
+  unlink,
+  lstat,
+  realpath,
+} from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { digest } from "../lib/server/approved-packet";
 import type { LiveUsage } from "../lib/domain/live-review";
+import type { SourceIdentity } from "../lib/domain/live-evaluation";
 import type { ProviderInputCount } from "../lib/server/provider-readiness";
 import type { ProviderDiagnostic } from "../lib/server/provider-diagnostics";
+import {
+  planCountReconciliation as planCountReceipt,
+  readCountReconciliations,
+} from "../../scripts/count-reconciliation.mjs";
+
+export type CountReconciliation = Awaited<ReturnType<typeof planCountReceipt>>;
+
+// An explicit, narrowly bounded permission to proceed despite one retained
+// unknown generation. This is not a usage reconciliation or a retry permit.
+export type GenerationContinuation = {
+  schema_version: 1;
+  purpose: "two_targeted_reviews_with_retained_unknown_usage";
+  campaign_id: string;
+  campaign_config_digest: string;
+  authorization_basis: string;
+  authorized_at: string;
+  source: SourceIdentity;
+  plan_digest: string;
+  dispatch_id: string;
+  reservation_sha256: string;
+  observation_sha256: string;
+  baseline_requests: number;
+  approved_trials: [
+    { trial_id: string; case_id: string; context_digest: string },
+    { trial_id: string; case_id: string; context_digest: string },
+  ];
+  max_additional_requests: 8;
+  max_additional_generations: 4;
+  max_additional_reserved_microusd: 320000;
+};
 
 export type CampaignConfig = {
   campaign_id: string;
@@ -141,9 +181,15 @@ export class CampaignLedger {
   private closed = false;
   private busy = false;
   private configurationDigest: string;
+  private ownerLockDigest: string | null = null;
+  private activeGenerationContinuation: {
+    approval: GenerationContinuation;
+    receipt_sha256: string;
+  } | null = null;
   private constructor(
     readonly directory: string,
     readonly config: CampaignConfig,
+    private readonly owned = false,
   ) {
     this.configurationDigest = digest(config);
   }
@@ -154,8 +200,11 @@ export class CampaignLedger {
       pid: process.pid,
       acquired_at: new Date().toISOString(),
     });
-    const ledger = new CampaignLedger(directory, checked);
+    const ledger = new CampaignLedger(directory, checked, true);
     try {
+      ledger.ownerLockDigest = createHash("sha256")
+        .update(await readFile(resolve(directory, "owner.lock")))
+        .digest("hex");
       const header = resolve(directory, "campaign.json");
       try {
         await writeExclusive(header, checked);
@@ -180,9 +229,322 @@ export class CampaignLedger {
     // Read-only: never creates or resets the campaign. Caller handles ENOENT.
     return new CampaignLedger(directory, validateCampaign(config)).summary();
   }
+  async planCountReconciliation(
+    dispatchId: string,
+  ): Promise<CountReconciliation> {
+    // Planning never initializes a directory or acquires/replaces ownership.
+    const summary = await this.summary();
+    if (summary.accounting_violation_dispatch_ids.length)
+      throw new Error(
+        "Accounting violations must be resolved before count reconciliation.",
+      );
+    return planCountReceipt(
+      this.directory,
+      this.config,
+      summary.reservations,
+      summary.observations,
+      dispatchId,
+    );
+  }
+  async reconcileCount(dispatchId: string): Promise<CountReconciliation> {
+    if (this.closed || this.busy)
+      throw new CampaignRefusal(
+        "ownership",
+        "Campaign has no exclusive reconciliation ownership.",
+      );
+    this.busy = true;
+    try {
+      // The shared planner requires a settled failed free count, an elapsed
+      // trial deadline, no unobserved reservation and no linked generation.
+      const receipt = await this.planCountReconciliation(dispatchId);
+      const directory = resolve(this.directory, "reconciliations");
+      await durableMkdir(directory);
+      await writeExclusive(resolve(directory, `${dispatchId}.json`), receipt);
+      // Re-read every receipt and its immutable inputs before exposing success.
+      const summary = await this.summary();
+      if (!summary.reconciled_count_dispatch_ids.includes(dispatchId))
+        throw new Error(
+          "Count reconciliation was not validated after writing.",
+        );
+      return receipt;
+    } finally {
+      this.busy = false;
+    }
+  }
+  private validateGenerationApproval(approval: GenerationContinuation) {
+    const exact = (value: unknown, keys: string[]) =>
+      !!value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      Object.keys(value).sort().join() === [...keys].sort().join();
+    const hash = (value: unknown) =>
+      typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+    if (
+      !exact(approval, [
+        "schema_version",
+        "purpose",
+        "campaign_id",
+        "campaign_config_digest",
+        "authorization_basis",
+        "authorized_at",
+        "source",
+        "plan_digest",
+        "dispatch_id",
+        "reservation_sha256",
+        "observation_sha256",
+        "baseline_requests",
+        "approved_trials",
+        "max_additional_requests",
+        "max_additional_generations",
+        "max_additional_reserved_microusd",
+      ]) ||
+      approval.schema_version !== 1 ||
+      approval.purpose !== "two_targeted_reviews_with_retained_unknown_usage" ||
+      approval.campaign_id !== this.config.campaign_id ||
+      approval.campaign_config_digest !== this.configurationDigest ||
+      typeof approval.authorization_basis !== "string" ||
+      approval.authorization_basis.trim().length < 20 ||
+      approval.authorization_basis.length > 4_000 ||
+      typeof approval.authorized_at !== "string" ||
+      !Number.isFinite(Date.parse(approval.authorized_at)) ||
+      Date.parse(approval.authorized_at) > Date.now() ||
+      !exact(approval.source, ["head", "dirty", "patch_sha256"]) ||
+      typeof approval.source.head !== "string" ||
+      !/^[a-f0-9]{40}$/.test(approval.source.head) ||
+      approval.source.dirty !== false ||
+      !hash(approval.source.patch_sha256) ||
+      !hash(approval.plan_digest) ||
+      typeof approval.dispatch_id !== "string" ||
+      !/^call-\d{3}$/.test(approval.dispatch_id) ||
+      !hash(approval.reservation_sha256) ||
+      !hash(approval.observation_sha256) ||
+      !integer(approval.baseline_requests, 1, this.config.max_calls) ||
+      !Array.isArray(approval.approved_trials) ||
+      approval.approved_trials.length !== 2 ||
+      approval.approved_trials.some(
+        (trial) =>
+          !exact(trial, ["trial_id", "case_id", "context_digest"]) ||
+          typeof trial.trial_id !== "string" ||
+          !/^[A-Za-z0-9-]{1,100}$/.test(trial.trial_id) ||
+          typeof trial.case_id !== "string" ||
+          !/^[a-z0-9-]{1,100}$/.test(trial.case_id) ||
+          !hash(trial.context_digest),
+      ) ||
+      new Set(approval.approved_trials.map((trial) => trial.trial_id)).size !==
+        2 ||
+      approval.max_additional_requests !== 8 ||
+      approval.max_additional_generations !== 4 ||
+      approval.max_additional_reserved_microusd !== 320_000
+    )
+      throw new Error(
+        "Invalid explicit generation continuation authorization.",
+      );
+  }
+  private async continuationBytes(path: string) {
+    if ((await realpath(path)) !== resolve(path))
+      throw new Error("Generation continuation rejects symlinked evidence.");
+    const stat = await lstat(path);
+    if (!stat.isFile() || stat.size > 65_536)
+      throw new Error("Invalid generation continuation evidence file.");
+    return readFile(path);
+  }
+  private async assertContinuationOwnership() {
+    const bytes = await this.continuationBytes(
+      resolve(this.directory, "owner.lock"),
+    );
+    if (
+      !this.owned ||
+      this.closed ||
+      !this.ownerLockDigest ||
+      createHash("sha256").update(bytes).digest("hex") !== this.ownerLockDigest
+    )
+      throw new CampaignRefusal(
+        "ownership",
+        "Generation continuation owner changed.",
+      );
+  }
+  private async validateGenerationBasis(
+    approval: GenerationContinuation,
+    reservations: Reservation[],
+    observations: Observation[],
+  ) {
+    this.validateGenerationApproval(approval);
+    const reservation = reservations.find(
+      (r) => r.dispatch_id === approval.dispatch_id,
+    );
+    const observation = observations.find(
+      (o) => o.dispatch_id === approval.dispatch_id,
+    );
+    const trial = reservations.filter(
+      (r) => r.trial_id === reservation?.trial_id,
+    );
+    if (
+      !reservation ||
+      reservation.version !== "2" ||
+      reservation.kind !== "generation" ||
+      !observation ||
+      observation.version !== "2" ||
+      observation.outcome !== "failed" ||
+      observation.error_code !== "cancelled" ||
+      observation.output !== null ||
+      observation.count !== null ||
+      observation.estimated_microusd !== null ||
+      observation.accounting_violation !== null ||
+      observation.usage?.input_tokens !== null ||
+      observation.usage?.output_tokens !== null ||
+      observation.usage?.total_tokens !== null ||
+      reservation.reserved_microusd !==
+        this.reservationCost(reservation.input_bound!) ||
+      Date.parse(observation.ended_at) < Date.parse(reservation.created_at) ||
+      Date.parse(approval.authorized_at) < Date.parse(observation.ended_at) ||
+      trial.some(
+        (r) =>
+          r.sequence > reservation.sequence ||
+          !observations.some((o) => o.dispatch_id === r.dispatch_id),
+      ) ||
+      Date.now() <
+        Math.max(
+          Date.parse(trial[0]?.created_at) + this.config.timeout_ms,
+          Date.parse(reservation.created_at),
+          Date.parse(observation.ended_at),
+        ) ||
+      approval.baseline_requests < reservation.sequence ||
+      approval.baseline_requests > reservations.length
+    )
+      throw new Error(
+        "Only an elapsed, settled failed generation with retained unknown usage is eligible.",
+      );
+    const originalReservation = await this.continuationBytes(
+      resolve(
+        this.directory,
+        "dispatches",
+        `${approval.dispatch_id}.reservation.json`,
+      ),
+    );
+    const originalObservation = await this.continuationBytes(
+      resolve(
+        this.directory,
+        "dispatches",
+        `${approval.dispatch_id}.observation.json`,
+      ),
+    );
+    if (
+      createHash("sha256").update(originalReservation).digest("hex") !==
+        approval.reservation_sha256 ||
+      createHash("sha256").update(originalObservation).digest("hex") !==
+        approval.observation_sha256 ||
+      digest(JSON.parse(originalReservation.toString())) !==
+        digest(reservation) ||
+      digest(JSON.parse(originalObservation.toString())) !== digest(observation)
+    )
+      throw new Error("Original unknown-generation evidence changed.");
+    // Existing summary validation verifies the exact fresh successful count
+    // binding. Read its files without following symlinks as well.
+    await this.continuationBytes(
+      resolve(
+        this.directory,
+        "dispatches",
+        `${reservation.count_request_id}.reservation.json`,
+      ),
+    );
+    await this.continuationBytes(
+      resolve(
+        this.directory,
+        "dispatches",
+        `${reservation.count_request_id}.observation.json`,
+      ),
+    );
+    const allowed = new Set(
+      approval.approved_trials.map((item) => item.trial_id),
+    );
+    const earlier = reservations.slice(0, approval.baseline_requests);
+    const additional = reservations.slice(approval.baseline_requests);
+    if (
+      allowed.has(reservation.trial_id) ||
+      earlier.some((r) => allowed.has(r.trial_id)) ||
+      additional.some((r) => !allowed.has(r.trial_id)) ||
+      additional.length > approval.max_additional_requests ||
+      additional.filter((r) => r.kind === "generation").length >
+        approval.max_additional_generations ||
+      additional.reduce((sum, r) => sum + r.reserved_microusd, 0) >
+        approval.max_additional_reserved_microusd
+    )
+      throw new Error(
+        "Generation continuation scope or retained allowance changed.",
+      );
+  }
+  async authorizeGenerationContinuation(
+    approval: GenerationContinuation,
+  ): Promise<void> {
+    if (!this.owned || this.closed || this.busy)
+      throw new CampaignRefusal(
+        "ownership",
+        "Campaign has no exclusive continuation ownership.",
+      );
+    approval = structuredClone(approval);
+    this.busy = true;
+    try {
+      await this.assertContinuationOwnership();
+      this.validateGenerationApproval(approval);
+      const s = await this.summary();
+      if (
+        s.accounting_violation_dispatch_ids.length ||
+        s.unresolved_dispatch_ids.some((id) => id !== approval.dispatch_id)
+      )
+        throw new Error(
+          "Other unresolved requests or accounting violations block continuation.",
+        );
+      await this.validateGenerationBasis(
+        approval,
+        s.reservations,
+        s.observations,
+      );
+      const directory = resolve(this.directory, "continuations");
+      const path = resolve(directory, `${approval.dispatch_id}.json`);
+      const expected = Buffer.from(JSON.stringify(approval, null, 2) + "\n");
+      let bytes: Buffer;
+      try {
+        bytes = await this.continuationBytes(path);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        if (approval.baseline_requests !== s.total_provider_requests)
+          throw new Error(
+            "First continuation activation requires the current request baseline.",
+          );
+        await durableMkdir(directory);
+        if (
+          (await realpath(directory)) !== directory ||
+          !(await lstat(directory)).isDirectory()
+        )
+          throw new Error("Invalid generation continuation directory.");
+        await writeExclusive(path, approval);
+        bytes = await this.continuationBytes(path);
+      }
+      if (
+        !bytes.equals(expected) ||
+        (this.activeGenerationContinuation &&
+          digest(this.activeGenerationContinuation.approval) !==
+            digest(approval))
+      )
+        throw new Error("Immutable generation continuation receipt changed.");
+      this.activeGenerationContinuation = {
+        approval: structuredClone(approval),
+        receipt_sha256: createHash("sha256").update(bytes).digest("hex"),
+      };
+      await this.summary();
+    } finally {
+      this.busy = false;
+    }
+  }
   async close() {
+    if (this.busy)
+      throw new CampaignRefusal(
+        "ownership",
+        "Cannot release campaign ownership during a ledger write.",
+      );
     if (!this.closed) {
       this.closed = true;
+      this.activeGenerationContinuation = null;
       await unlink(resolve(this.directory, "owner.lock"));
     }
   }
@@ -305,6 +667,57 @@ export class CampaignLedger {
         );
       })
       .map((o) => o.dispatch_id);
+    const reconciliations = await readCountReconciliations(
+      this.directory,
+      this.config,
+      reservations,
+      observations,
+    );
+    const unknownCountOutcomes = reservations
+      .filter(
+        (r) =>
+          r.kind === "count" &&
+          !observations.some(
+            (o) =>
+              o.dispatch_id === r.dispatch_id &&
+              (o.outcome === "completed" || o.diagnostic?.http_status != null),
+          ),
+      )
+      .map((r) => r.dispatch_id);
+    const unresolved = reservations
+      .filter(
+        (r) =>
+          !reconciliations.dispatchIds.includes(r.dispatch_id) &&
+          !observations.some(
+            (o) =>
+              o.dispatch_id === r.dispatch_id &&
+              (r.kind === "count"
+                ? o.outcome === "completed" || o.diagnostic?.http_status != null
+                : o.estimated_microusd !== null),
+          ),
+      )
+      .map((r) => r.dispatch_id);
+    const active = this.activeGenerationContinuation;
+    if (active) {
+      await this.assertContinuationOwnership();
+      await this.validateGenerationBasis(
+        active.approval,
+        reservations,
+        observations,
+      );
+      const bytes = await this.continuationBytes(
+        resolve(
+          this.directory,
+          "continuations",
+          `${active.approval.dispatch_id}.json`,
+        ),
+      );
+      if (
+        createHash("sha256").update(bytes).digest("hex") !==
+        active.receipt_sha256
+      )
+        throw new Error("Immutable generation continuation receipt changed.");
+    }
     return {
       dispatches: reservations.length,
       total_provider_requests: reservations.length,
@@ -326,19 +739,19 @@ export class CampaignLedger {
             ),
         )
         .reduce((n, r) => n + r.reserved_microusd, 0),
-      unresolved_dispatch_ids: reservations
-        .filter(
-          (r) =>
-            !observations.some(
-              (o) =>
-                o.dispatch_id === r.dispatch_id &&
-                (r.kind === "count"
-                  ? o.outcome === "completed" ||
-                    o.diagnostic?.http_status != null
-                  : o.estimated_microusd !== null),
-            ),
-        )
-        .map((r) => r.dispatch_id),
+      unresolved_dispatch_ids: unresolved,
+      dispatch_blocker_ids: unresolved.filter(
+        (id) => id !== active?.approval.dispatch_id,
+      ),
+      active_generation_continuation: active
+        ? {
+            ...structuredClone(active.approval),
+            receipt_sha256: active.receipt_sha256,
+          }
+        : null,
+      unknown_count_outcome_ids: unknownCountOutcomes,
+      reconciled_count_dispatch_ids: reconciliations.dispatchIds,
+      abandoned_trial_ids: reconciliations.trialIds,
       accounting_violation_dispatch_ids: violations,
       reservations,
       observations,
@@ -418,7 +831,12 @@ export class CampaignLedger {
         throw new Error(
           "Provider usage or provenance disagrees with counted reservation; observation preserved, campaign stopped.",
         );
-      if (s.unresolved_dispatch_ids.length)
+      if (s.abandoned_trial_ids.includes(trialId))
+        throw new CampaignRefusal(
+          "trial_identity",
+          "This trial was abandoned by explicit count reconciliation and cannot dispatch again.",
+        );
+      if (s.dispatch_blocker_ids.length)
         throw new CampaignRefusal(
           "unresolved_dispatch",
           "Unresolved dispatched request requires reconciliation; never blindly repeat it.",
@@ -471,6 +889,25 @@ export class CampaignLedger {
           );
       }
       const cost = inputBound === null ? 0 : this.reservationCost(inputBound);
+      const continuation = this.activeGenerationContinuation?.approval;
+      if (continuation) {
+        const additional = s.reservations.slice(continuation.baseline_requests);
+        if (
+          !continuation.approved_trials.some(
+            (trial) => trial.trial_id === trialId,
+          ) ||
+          additional.length + 1 > continuation.max_additional_requests ||
+          additional.filter((r) => r.kind === "generation").length +
+            (kind === "generation" ? 1 : 0) >
+            continuation.max_additional_generations ||
+          additional.reduce((sum, r) => sum + r.reserved_microusd, 0) + cost >
+            continuation.max_additional_reserved_microusd
+        )
+          throw new CampaignRefusal(
+            "allowance_ceiling",
+            "Generation continuation trial scope or request/reservation ceiling reached.",
+          );
+      }
       if (
         s.dispatches >= this.config.max_calls ||
         s.committed_microusd + cost > this.config.budget_microusd
@@ -553,30 +990,40 @@ export class CampaignLedger {
     reservation: Reservation,
     observation: Omit<Observation, "version" | "dispatch_id" | "ended_at">,
   ) {
-    const stored = JSON.parse(
-      await readFile(
+    if (this.closed || this.busy)
+      throw new CampaignRefusal(
+        "ownership",
+        "Campaign has no exclusive observation ownership.",
+      );
+    this.busy = true;
+    try {
+      const stored = JSON.parse(
+        await readFile(
+          resolve(
+            this.directory,
+            "dispatches",
+            `${reservation.dispatch_id}.reservation.json`,
+          ),
+          "utf8",
+        ),
+      );
+      if (digest(stored) !== digest(reservation))
+        throw new Error("Observation reservation changed.");
+      await writeExclusive(
         resolve(
           this.directory,
           "dispatches",
-          `${reservation.dispatch_id}.reservation.json`,
+          `${reservation.dispatch_id}.observation.json`,
         ),
-        "utf8",
-      ),
-    );
-    if (digest(stored) !== digest(reservation))
-      throw new Error("Observation reservation changed.");
-    await writeExclusive(
-      resolve(
-        this.directory,
-        "dispatches",
-        `${reservation.dispatch_id}.observation.json`,
-      ),
-      {
-        version: "2",
-        dispatch_id: reservation.dispatch_id,
-        ended_at: new Date().toISOString(),
-        ...observation,
-      },
-    );
+        {
+          version: "2",
+          dispatch_id: reservation.dispatch_id,
+          ended_at: new Date().toISOString(),
+          ...observation,
+        },
+      );
+    } finally {
+      this.busy = false;
+    }
   }
 }

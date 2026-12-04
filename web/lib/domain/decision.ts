@@ -60,6 +60,65 @@ export function parseScenario(fields: ScenarioFields): Economics {
     }),
   ) as Economics;
 }
+export type RationaleAffirmation = {
+  version: "1.0";
+  scenario_fields: ScenarioFields;
+  rationale: string;
+  method: "rationale_updated" | "explicit_reaffirmation" | "assessment_adopted";
+  affirmed_at: string;
+};
+export function sameScenario(a: ScenarioFields, b: ScenarioFields) {
+  const left = parseScenario(a),
+    right = parseScenario(b);
+  return (Object.keys(scenarioLabels) as (keyof Economics)[]).every((key) =>
+    Object.is(left[key], right[key]),
+  );
+}
+export function affirmRationale(
+  rationale: string,
+  fields: ScenarioFields,
+  method: RationaleAffirmation["method"],
+): RationaleAffirmation {
+  return {
+    version: "1.0",
+    scenario_fields: { ...fields },
+    rationale,
+    method,
+    affirmed_at: new Date().toISOString(),
+  };
+}
+function validAffirmation(value: unknown): value is RationaleAffirmation {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<RationaleAffirmation>;
+  return (
+    item.version === "1.0" &&
+    typeof item.rationale === "string" &&
+    [
+      "rationale_updated",
+      "explicit_reaffirmation",
+      "assessment_adopted",
+    ].includes(item.method ?? "") &&
+    typeof item.affirmed_at === "string" &&
+    Number.isFinite(Date.parse(item.affirmed_at)) &&
+    !!item.scenario_fields &&
+    typeof item.scenario_fields === "object" &&
+    (Object.keys(scenarioLabels) as (keyof Economics)[]).every(
+      (key) => typeof item.scenario_fields![key] === "string",
+    )
+  );
+}
+export function rationaleAffirmed(
+  rationale: string,
+  fields: ScenarioFields,
+  affirmation: RationaleAffirmation | null,
+) {
+  return (
+    validAffirmation(affirmation) &&
+    !!rationale.trim() &&
+    affirmation.rationale.trim() === rationale.trim() &&
+    sameScenario(affirmation.scenario_fields, fields)
+  );
+}
 export function draftKey(data: ReviewWorkspace) {
   return `ai-investment-lab:v1:${data.packet.packet_id}`;
 }
@@ -94,8 +153,19 @@ export function decisionIssues(
   decision: Decision,
   fields: ScenarioFields,
   data: ReviewWorkspace,
+  affirmation?: RationaleAffirmation | null,
 ): DecisionIssue[] {
   const issues: DecisionIssue[] = [];
+  if (
+    !!decision.rationale.trim() &&
+    affirmation !== undefined &&
+    !rationaleAffirmed(decision.rationale, fields, affirmation)
+  )
+    issues.push({
+      field: "rationale",
+      message:
+        "Review the prior and current scenario, then update your rationale or explicitly keep it for this scenario before saving or exporting.",
+    });
   if (!Object.hasOwn(actionLabels, decision.action))
     issues.push({ field: "action", message: "Choose a human action." });
   if (data.checks.blocked_actions.includes(decision.action))
@@ -139,8 +209,14 @@ export function createRecord(
   decision: Decision,
   fields: ScenarioFields,
   data: ReviewWorkspace,
+  affirmation: RationaleAffirmation | null,
 ) {
-  const errors = decisionErrors(decision, fields, data);
+  const errors = decisionIssues(
+    decision,
+    fields,
+    data,
+    affirmation ?? null,
+  ).map((issue) => issue.message);
   if (errors.length) throw new Error(errors.join(" "));
   const isLive = data.review.provenance.mode === "live_model";
   if (
@@ -172,6 +248,10 @@ export function createRecord(
     binding: binding(data),
     decision,
     scenario_fields: fields,
+    rationale_affirmation: {
+      ...affirmation!,
+      scenario_fields: { ...affirmation!.scenario_fields },
+    },
     assumptions,
     assumptions_changed_since_review:
       JSON.stringify(assumptions) !==
@@ -193,8 +273,27 @@ export type DecisionRecord = ReturnType<typeof createRecord>;
 export function restoreDraft(
   raw: string,
   data: ReviewWorkspace,
-): { decision: Decision; fields: ScenarioFields } {
+): {
+  decision: Decision;
+  fields: ScenarioFields;
+  affirmation: RationaleAffirmation | null;
+  notice?: string;
+} {
   const value = JSON.parse(raw);
+  const currentBinding = binding(data);
+  // Only the server's exact historical authored projection can migrate the known
+  // proposal-wording correction. Arbitrary evidence/review/policy changes stay blocked.
+  const legacyBinding =
+    data.review.provenance.mode === "scripted_example"
+      ? data.legacyDraftBindings?.find(
+          (entry) =>
+            JSON.stringify(value?.binding) ===
+            JSON.stringify({
+              ...currentBinding,
+              content_digest: entry.contentDigest,
+            }),
+        )
+      : undefined;
   if (
     !value ||
     value.record_version !== "1.0" ||
@@ -202,7 +301,8 @@ export function restoreDraft(
     value.mode !== data.review.provenance.mode ||
     (value.mode === "live_model" &&
       (!data.liveRun || data.liveRun.status !== "ready")) ||
-    JSON.stringify(value.binding) !== JSON.stringify(binding(data))
+    (JSON.stringify(value.binding) !== JSON.stringify(currentBinding) &&
+      !legacyBinding)
   )
     throw new Error(
       "This draft belongs to a different evidence, review, or policy version. It was not restored. Historical live runs cannot become current from browser storage; request and review a new run. Your current form is unchanged.",
@@ -223,8 +323,32 @@ export function restoreDraft(
   const errors = decisionErrors(decision, fields, data);
   if (errors.length)
     throw new Error(`Stored draft needs correction: ${errors.join(" ")}`);
+  if (
+    value.rationale_affirmation !== undefined &&
+    !validAffirmation(value.rationale_affirmation)
+  )
+    throw new Error(
+      "The stored rationale affirmation is malformed. Your current work is unchanged.",
+    );
+  const affirmation =
+    !legacyBinding &&
+    rationaleAffirmed(
+      decision.rationale,
+      fields,
+      value.rationale_affirmation ?? null,
+    )
+      ? (value.rationale_affirmation as RationaleAffirmation)
+      : null;
   // Ignore serialized calculations/checks/snapshots; they are rebuilt from current approved inputs on save/export.
   return {
+    affirmation,
+    ...(!affirmation
+      ? {
+          notice:
+            legacyBinding?.notice ??
+            "This older draft has no current scenario affirmation. Review the scenario and update or explicitly keep your rationale before saving or exporting.",
+        }
+      : {}),
     decision: Object.fromEntries(
       Object.keys(emptyDecision).map((key) => [key, decision[key]]),
     ) as Decision,
