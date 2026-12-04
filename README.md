@@ -228,6 +228,8 @@ CORPUS_PYTHON=/path/to/prepared/venv/bin/python npm run verify -- --scope full
 
 The document commands `smoke`, `development`, `ablation` and `assessment` are explicit paid entry points using the existing canonical campaign. They require the integration owner's frozen ignored plan, current full verification and the applicable actual-output inspection gates. Do not use them to replay completed groups. Local credentials remain in the original checkout's ignored `.env.local`; they are never copied into captures or chat.
 
+The follow-up repair uses `node scripts/evaluate-documents.mjs targeted-smoke`, followed only after cited-claim inspection by `node scripts/evaluate-documents.mjs targeted-development`. These are also paid entry points. The ignored `targeted-execution.json` pins historical input captures, current verification and the original study hash. Each of two maximum repair cycles has one smoke and up to two regression reviews; immutable claims prevent replay, and every count/correction remains in the original campaign. Reused assessment inputs are explicitly development regressions. A ready result establishes mechanics, not semantic agreement or human approval.
+
 The supplemental recorded-document panel makes no model requests. By default its route has no available recording. A local integration owner can select verified private captures in the fixed ignored recording manifest and launch a loopback preview with `AIL_LOCAL_DOCUMENT_RECORDINGS=true`; this is a recorded fallback, not a new live review. Do not publish that manifest, private sources or captures. The usual human decision/export path stays separate.
 
 

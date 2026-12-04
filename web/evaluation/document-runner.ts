@@ -48,6 +48,8 @@ type Options = {
   verification?: string;
   smokeInspection?: string;
   studyPlanDigest?: string;
+  // Separate attributable repair candidate; never replay an original study group.
+  targeted?: { cycle: 1 | 2; predecessor_sha256: string };
   controlledProvider?: ReviewProvider;
   controlledCounter?: (
     prepared: PreparedRequest,
@@ -263,6 +265,14 @@ export async function runDocumentBatch(options: Options) {
   const verification = controlled
     ? null
     : await assertDocumentVerification(options.verification ?? "", before);
+  const targeted = options.targeted;
+  if (
+    targeted &&
+    (![1, 2].includes(targeted.cycle) ||
+      !/^[a-f0-9]{64}$/.test(targeted.predecessor_sha256) ||
+      !["smoke", "development"].includes(options.kind))
+  )
+    throw new Error("Invalid targeted repair cycle.");
   const trials = structuredClone(options.trials);
   const maximum = { smoke: 1, development: 24, ablation: 6, assessment: 12 }[
     options.kind
@@ -270,7 +280,7 @@ export async function runDocumentBatch(options: Options) {
   if (
     !Array.isArray(trials) ||
     !trials.length ||
-    trials.length > maximum ||
+    trials.length > (targeted ? (options.kind === "smoke" ? 1 : 2) : maximum) ||
     new Set(trials.map((t) => t.trial_id)).size !== trials.length
   )
     throw new Error("Invalid bounded document trial plan.");
@@ -327,14 +337,37 @@ export async function runDocumentBatch(options: Options) {
       throw new Error(
         "Campaign capacity or unresolved accounting blocks dispatch.",
       );
-    if (!controlled) {
+    const namespace = targeted
+      ? `document-targeted-${targeted.cycle}`
+      : "document";
+    if (targeted) {
+      const predecessor = await readFile(
+        resolve(options.directory, "document-study-plan.json"),
+      );
+      if (sha(predecessor) !== targeted.predecessor_sha256)
+        throw new Error("Targeted predecessor identity changed.");
+      if (targeted.cycle === 2) {
+        const priorCandidate = JSON.parse(
+          await readFile(
+            resolve(options.directory, "document-targeted-1-study-plan.json"),
+            "utf8",
+          ),
+        );
+        if (same(priorCandidate.source, before))
+          throw new Error(
+            "A second repair cycle requires a separately verified candidate.",
+          );
+      }
+    }
+    if (!controlled || targeted) {
       const study = {
         study_plan_digest: options.studyPlanDigest,
+        ...(targeted ? { targeted } : {}),
         source: before,
         configuration_digest:
           preparedTrials[0].request.binding.configuration_digest,
       };
-      const path = resolve(options.directory, "document-study-plan.json");
+      const path = resolve(options.directory, `${namespace}-study-plan.json`);
       if (options.kind === "smoke") await writeExclusive(path, study);
       else if (!same(JSON.parse(await readFile(path, "utf8")), study))
         throw new Error(
@@ -342,7 +375,7 @@ export async function runDocumentBatch(options: Options) {
         );
     }
     await writeExclusive(
-      resolve(options.directory, `document-${options.kind}.claimed.json`),
+      resolve(options.directory, `${namespace}-${options.kind}.claimed.json`),
       {
         batch_id: batchId,
         source: before,
@@ -360,6 +393,10 @@ export async function runDocumentBatch(options: Options) {
       inspection,
       capacity,
       study_plan_digest: options.studyPlanDigest ?? null,
+      evaluation_purpose: targeted
+        ? "targeted_development_regression_not_fresh_assessment"
+        : options.kind,
+      targeted: targeted ?? null,
       campaign_id: campaign.campaign_id,
       trials: preparedTrials.map(({ trial, request }) => ({
         trial_id: trial.trial_id,
@@ -419,6 +456,10 @@ export async function runDocumentBatch(options: Options) {
       const capture = {
         schema_version: 1,
         kind: options.kind,
+        evaluation_purpose: targeted
+          ? "targeted_development_regression_not_fresh_assessment"
+          : options.kind,
+        targeted: targeted ?? null,
         batch_id: batchId,
         trial_id: trial.trial_id,
         execution_mode: controlled ? "controlled" : "actual_provider",

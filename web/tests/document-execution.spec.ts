@@ -211,6 +211,7 @@ test("document generation and counting serialize only declared passages, even du
     expect(supplied.supplied_passages).toEqual(
       f.context.passages.map(({ passage_id, locator, text }) => ({
         passage_id,
+        citation: { source_id: locator.document_id, span_id: passage_id },
         locator,
         text,
       })),

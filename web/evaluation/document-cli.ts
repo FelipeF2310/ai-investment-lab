@@ -1,5 +1,6 @@
 import { readFile, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
+import { createHash } from "node:crypto";
 import { digest } from "../lib/server/approved-packet";
 import { loadApprovedPacket } from "../lib/server/approved-packet";
 import { createDocumentBinding } from "../lib/server/document-execution";
@@ -10,6 +11,9 @@ import {
 } from "../lib/server/document-retrieval";
 import { campaignExecutionConfig } from "./live-runner";
 import { CampaignLedger } from "./campaign-ledger";
+import type { CampaignConfig } from "./campaign-ledger";
+import type { LiveConfig } from "../lib/server/live-config";
+import type { DocumentContext } from "../lib/server/document-retrieval";
 import {
   canonicalDocumentCampaign,
   documentRepositoryRoot,
@@ -49,6 +53,10 @@ export default async function main() {
         2,
       ),
     );
+    return;
+  }
+  if (command === "targeted-smoke" || command === "targeted-development") {
+    await targeted(command, campaign, config, directory);
     return;
   }
   if (
@@ -276,6 +284,143 @@ export default async function main() {
       {
         directory: result.directory,
         kind: command,
+        completed: result.summary.completed_trial_ids,
+        unattempted: result.summary.unattempted_trial_ids,
+        stopped: result.summary.stopped,
+        accounting,
+        semantic_support: "not_evaluated",
+        human_observations: 0,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+// This is an additive, bounded regression candidate. Inputs are copied from
+// hash-pinned prior captures, never from unattempted assessment sources.
+async function targeted(
+  command: "targeted-smoke" | "targeted-development",
+  campaign: CampaignConfig,
+  config: LiveConfig,
+  directory: string,
+) {
+  const plan = JSON.parse(
+    await readFile(
+      resolve(
+        documentRepositoryRoot,
+        ".artifacts/thursday/document-study/targeted-execution.json",
+      ),
+      "utf8",
+    ),
+  );
+  const kind = command === "targeted-smoke" ? "smoke" : "development";
+  if (
+    plan.schema_version !== 1 ||
+    plan.campaign_id !== campaign.campaign_id ||
+    plan.purpose !== "targeted_development_regression_not_fresh_assessment" ||
+    ![1, 2].includes(plan.cycle) ||
+    !Array.isArray(plan.groups?.smoke) ||
+    plan.groups.smoke.length !== 1 ||
+    !Array.isArray(plan.groups?.development) ||
+    plan.groups.development.length < 1 ||
+    plan.groups.development.length > 2
+  )
+    throw new Error("Invalid bounded targeted allocation.");
+  const predecessorBytes = await readFile(
+    resolve(directory, "document-study-plan.json"),
+  );
+  if (
+    createHash("sha256").update(predecessorBytes).digest("hex") !==
+    plan.predecessor_sha256
+  )
+    throw new Error("Targeted predecessor changed.");
+  const predecessor = JSON.parse(predecessorBytes.toString());
+  const allTrials = [...plan.groups.smoke, ...plan.groups.development];
+  if (new Set(allTrials.map((t) => t.trial_id)).size !== allTrials.length)
+    throw new Error("Targeted trial identities must be distinct.");
+  const contexts = new Map<
+    string,
+    { trial_id: string; case_id: string; context: DocumentContext }
+  >();
+  for (const item of allTrials) {
+    if (
+      !/^document-(smoke|development|assessment)-[a-f0-9-]{36}\/doc-[a-f0-9-]{36}\.result\.json$/.test(
+        item.capture_path,
+      ) ||
+      !/^[a-f0-9]{64}$/.test(item.capture_sha256)
+    )
+      throw new Error("Only pinned prior capture inputs may be reused.");
+    const full = resolve(directory, item.capture_path);
+    if ((await realpath(full)) !== full)
+      throw new Error("Capture symlink rejected.");
+    const bytes = await readFile(full);
+    if (
+      createHash("sha256").update(bytes).digest("hex") !== item.capture_sha256
+    )
+      throw new Error("Targeted input capture changed.");
+    const prior = JSON.parse(bytes.toString());
+    if (
+      prior.execution_mode !== "actual_provider" ||
+      digest(prior.source_before) !== digest(predecessor.source) ||
+      prior.request?.binding?.configuration_digest !==
+        predecessor.configuration_digest ||
+      prior.trial_id === item.trial_id
+    )
+      throw new Error(
+        "Targeted inputs must be attributable historical observations with new trial identities.",
+      );
+    contexts.set(item.trial_id, {
+      trial_id: item.trial_id,
+      case_id: prior.request.binding.case_id,
+      context: prior.context,
+    });
+  }
+  let smokeInspection: string | undefined;
+  if (kind === "development") {
+    const claim = JSON.parse(
+      await readFile(
+        resolve(
+          directory,
+          `document-targeted-${plan.cycle}-smoke.claimed.json`,
+        ),
+        "utf8",
+      ),
+    );
+    if (!/^document-smoke-[a-f0-9-]{36}$/.test(claim.batch_id))
+      throw new Error("Targeted smoke identity missing.");
+    smokeInspection = resolve(directory, claim.batch_id, "inspection.json");
+  }
+  const result = await runDocumentBatch({
+    kind,
+    campaign,
+    config,
+    directory,
+    trials: plan.groups[kind].map((item: { trial_id: string }) =>
+      contexts.get(item.trial_id)!,
+    ),
+    targeted: {
+      cycle: plan.cycle,
+      predecessor_sha256: plan.predecessor_sha256,
+    },
+    verification: plan.verification,
+    smokeInspection,
+    studyPlanDigest: digest(plan),
+  });
+  const {
+    reservations: _reservations,
+    observations: _observations,
+    ...accounting
+  } = result.summary.ledger;
+  void _reservations;
+  void _observations;
+  console.info(
+    JSON.stringify(
+      {
+        directory: result.directory,
+        kind: command,
+        purpose: plan.purpose,
+        cycle: plan.cycle,
         completed: result.summary.completed_trial_ids,
         unattempted: result.summary.unattempted_trial_ids,
         stopped: result.summary.stopped,
