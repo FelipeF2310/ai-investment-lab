@@ -1,6 +1,6 @@
 # AI Investment Lab web application
 
-React + TypeScript + Next.js App Router. The case selector serves approved synthetic `quality-regression`, `supported-pilot` and `missing-evidence` packets with explicitly authored reviews. Optional live review uses the server-side OpenAI Responses adapter; a real provider run remains unexecuted. See the [root README](../README.md#optional-live-review) for explicit configuration and call limits.
+React + TypeScript + Next.js App Router. The case selector serves approved synthetic `quality-regression`, `supported-pilot` and `missing-evidence` packets with explicitly authored reviews. Optional live review uses the server-side OpenAI Responses adapter. Actual execution and its remaining acceptance conditions are recorded in the [current task](../tasks/THURSDAY_DELIVERY_2026_12_03.md); ordinary browser runs keep `REVIEW_LIVE_ENABLED=false`. See the [root README](../README.md#optional-live-review) for explicit configuration and call limits.
 
 From this directory, using Node 22+ (24 recommended):
 
@@ -22,7 +22,7 @@ The Playwright suite starts an isolated production server at `127.0.0.1:3105` an
 
 ## Implemented
 
-- Three stages with persistent decision context, shared quality/coverage/human-work/policy results and exact source inspection.
+- Overview followed by Evidence, Value scenario and Decision brief, with persistent decision context, shared quality/coverage/human-work/policy results and exact source inspection.
 - Shared economic calculations, unknown/invalid states and preserved stage edits.
 - Human action/rationale/follow-up, explicit browser-local save/restore/clear and JSON export. Restored drafts require current version bindings and re-save. Edits invalidate prepared exports. Storage failure permits export without claiming persistence.
 - Allowlisted server loader; unavailable state for unknown packets and error boundary for validation/loading failure.
@@ -43,7 +43,7 @@ The root package remains dependency-free and its canonical schemas, fixtures, do
 
 `app/api/review/route.ts` delegates to a bounded server lifecycle. `lib/server/approved-packet.ts` loads the selected approved packet and fixed policy from source-only imports; live provider context excludes authored reviews and evaluation labels. Shared request/result types and response validation live in `lib/domain/live-review.ts` and `live-response.ts`. The UI keeps live request state separate from decision/draft state and rejects superseded completions.
 
-Provider calls are disabled by default. Next.js reads local configuration from `web/.env.local`; the Playwright driver forces live execution off even if credentials exist. Tests inject deterministic providers or intercept browser responses. A real authorized smoke run is still required for B04/B05 live acceptance. B08 adds three-case navigation and truthful presentation. RAG, broad model/user evaluation and deployment remain outside this slice.
+Provider calls are disabled by default. Next.js reads local configuration from `web/.env.local`; the Playwright driver forces live execution off even if credentials exist. Tests inject deterministic providers or intercept browser responses. B04/B05 has an inspected actual smoke, and B08 supplies three-case navigation. The separate offline document runner now extracts, retrieves and reviews approved local sources; its actual development and incomplete assessment results retain their candidate identities in the current task. The browser's supplemental document panel only loads selected historical recordings with source inspection and a separate bound export; it does not dispatch a document review. It is unavailable by default and requires the ignored local manifest plus `AIL_LOCAL_DOCUMENT_RECORDINGS=true`. Private sources are never public assets. Broader model/user evaluation and deployment remain open or outside scope.
 
 Visual implementation guidance lives in [DESIGN.md](../DESIGN.md), linked to the existing experience specification. No model or agent framework was added. Browser-local writes require Web Locks; unsupported/busy storage offers export instead. Saved history can exhaust browser quota, at which point the app preserves edits and offers export. Clearing the stored draft also clears its local history. Old drafts without a matching content digest are not automatically restored.
 

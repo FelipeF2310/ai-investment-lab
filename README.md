@@ -235,7 +235,7 @@ The supplemental recorded-document panel makes no model requests. By default its
 
 ### Current Thursday checkpoint
 
-Review [draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9), branch `codex/thursday-delivery`, stacked on the approved connected design. The current implementation and targeted-generation candidate is `5459d9b99476dee18d2b46f3e3497f8cc6927fe1`: full Node 24 verification passed **98 root tests and 194 web/browser tests**, fixtures, TypeScript and production build. The original document study remains attributed to `d4c6d4de4550de2929ab1d2c9410e8971378bbe0` and its separate historical checks; its captures are unchanged.
+Review [draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9), branch `codex/thursday-delivery`, stacked on the approved connected design. The action/reference implementation and targeted-generation checkpoint is `5459d9b99476dee18d2b46f3e3497f8cc6927fe1`: full Node 24 verification passed **98 root tests and 194 web/browser tests**, fixtures, TypeScript and production build. Subsequent checkpoints follow below. The original document study remains attributed to `d4c6d4de4550de2929ab1d2c9410e8971378bbe0` and its separate historical checks; its captures are unchanged.
 
 Actual document execution: one inspected retrieved-document smoke, **12 development outputs (six full/retrieved pairs)** and one passage-removal observation. Separate agent review identified two material cost-evidence omissions in retrieved contexts and four finding-level citation-locality gaps. The removal run appropriately lost support for removed evidence. These are small synthetic observations, not reliability or user-effectiveness measurements.
 
@@ -251,7 +251,7 @@ On this workstation, the current loopback preview is `http://127.0.0.1:3213/`. S
 
 ```sh
 cd /Users/felipefurtado/Projects/ai-investment-lab-thursday
-REVIEW_LIVE_ENABLED=false npm run start --prefix web -- --hostname 127.0.0.1 --port 3213
+REVIEW_LIVE_ENABLED=false AIL_LOCAL_DOCUMENT_RECORDINGS=true npm run start --prefix web -- --hostname 127.0.0.1 --port 3213
 # Stop the foreground process with Ctrl-C.
 ```
 
@@ -264,3 +264,5 @@ The additive fresh-assessment follow-up uses one fixed local allocation, separat
 The subsequent assessment runner is verified at `2f0f793`: **98 core and 203 web/browser tests**, fixtures, TypeScript and build passed locally and on GitHub. After an inspected one-review smoke, its four-review assessment stopped at **1 ready, 1 generation timeout, 2 unattempted**, with **zero complete comparison pairs**. The one returned output's six targets and three predefined critical issues passed separate developer inspection; the timed-out review has no output to score. Prompt/retrieval behavior was unchanged and historical results remain intact. Source authoring/reconciliation exposure means this is not a blinded or sealed benchmark.
 
 Current canonical accounting is **78/200 total requests**, **$1.872702 retained reservations**, and **$0.953536 known usage estimate**, not invoice-confirmed. New generation `call-078` timed out without usable output or usage; its full **$0.049736 reservation** remains. Further paid execution is blocked pending authoritative reconciliation. This is distinct from the completed count-065 recovery. Both follow-up stage claims are consumed: do not rerun the commands to recover the failure, reset the allocation or extend the 30-second deadline. Evidence: `.artifacts/thursday/assessment-followup/outcome.json`. Human walkthrough and current-root native activation remain open.
+
+The RAG software follow-up at `7257423` fixes both known development cost-page omissions without increasing the eight-passage budget. Retrieval first covers positively matching source documents, then fills spare slots by score; versioned context identity preserves historical recordings. All six development selections retain five sources, and the full harness passed **98 core and 211 web/browser tests**, fixtures, TypeScript and build. Eight new controlled regressions and an independent historical-recording check passed. This is deterministic retrieval evidence, not new model-quality evidence. Zero provider calls were made; all 319 campaign files are unchanged. The local browser recording is configured for Quality regression only; Supported pilot and Missing evidence explicitly report no recording while their authored journeys remain available. The next live evaluation remains blocked by the accounting and consumed-stage conditions above; old results do not validate the new retrieval version.
