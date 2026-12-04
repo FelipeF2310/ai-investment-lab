@@ -251,7 +251,7 @@ test("supervisor accepts bound corpus evidence only after mechanics and invalida
   config.stages = [config.stages.find(stage => stage.id === "corpus")];
   config.goal = config.goal.filter(goal => config.stages[0].acceptance_ids.includes(goal.id));
   await f.put(`tasks/${task}.json`, config);
-  for (const path of ["scripts/deadline-supervisor.mjs", "scripts/deadline-evidence.mjs", "scripts/deadline-cli.mjs", "scripts/task-hook.mjs", ".codex/hooks.json"]) await f.put(path, "Controlled engine bytes");
+  for (const path of ["scripts/deadline-supervisor.mjs", "scripts/deadline-evidence.mjs", "scripts/count-reconciliation.mjs", "scripts/deadline-cli.mjs", "scripts/task-hook.mjs", ".codex/hooks.json"]) await f.put(path, "Controlled engine bytes");
   await mkdir(resolve(f.root, config.campaign.path), { recursive: true });
   await f.put(".gitignore", ".artifacts/\nevaluation/runs/\n");
   const git = (...args) => execFileSync("git", args, { cwd: f.root, stdio: "pipe" });

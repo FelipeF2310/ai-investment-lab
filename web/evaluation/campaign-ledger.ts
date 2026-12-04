@@ -4,6 +4,12 @@ import { digest } from "../lib/server/approved-packet";
 import type { LiveUsage } from "../lib/domain/live-review";
 import type { ProviderInputCount } from "../lib/server/provider-readiness";
 import type { ProviderDiagnostic } from "../lib/server/provider-diagnostics";
+import {
+  planCountReconciliation as planCountReceipt,
+  readCountReconciliations,
+} from "../../scripts/count-reconciliation.mjs";
+
+export type CountReconciliation = Awaited<ReturnType<typeof planCountReceipt>>;
 
 export type CampaignConfig = {
   campaign_id: string;
@@ -180,7 +186,54 @@ export class CampaignLedger {
     // Read-only: never creates or resets the campaign. Caller handles ENOENT.
     return new CampaignLedger(directory, validateCampaign(config)).summary();
   }
+  async planCountReconciliation(
+    dispatchId: string,
+  ): Promise<CountReconciliation> {
+    // Planning never initializes a directory or acquires/replaces ownership.
+    const summary = await this.summary();
+    if (summary.accounting_violation_dispatch_ids.length)
+      throw new Error(
+        "Accounting violations must be resolved before count reconciliation.",
+      );
+    return planCountReceipt(
+      this.directory,
+      this.config,
+      summary.reservations,
+      summary.observations,
+      dispatchId,
+    );
+  }
+  async reconcileCount(dispatchId: string): Promise<CountReconciliation> {
+    if (this.closed || this.busy)
+      throw new CampaignRefusal(
+        "ownership",
+        "Campaign has no exclusive reconciliation ownership.",
+      );
+    this.busy = true;
+    try {
+      // The shared planner requires a settled failed free count, an elapsed
+      // trial deadline, no unobserved reservation and no linked generation.
+      const receipt = await this.planCountReconciliation(dispatchId);
+      const directory = resolve(this.directory, "reconciliations");
+      await durableMkdir(directory);
+      await writeExclusive(resolve(directory, `${dispatchId}.json`), receipt);
+      // Re-read every receipt and its immutable inputs before exposing success.
+      const summary = await this.summary();
+      if (!summary.reconciled_count_dispatch_ids.includes(dispatchId))
+        throw new Error(
+          "Count reconciliation was not validated after writing.",
+        );
+      return receipt;
+    } finally {
+      this.busy = false;
+    }
+  }
   async close() {
+    if (this.busy)
+      throw new CampaignRefusal(
+        "ownership",
+        "Cannot release campaign ownership during a ledger write.",
+      );
     if (!this.closed) {
       this.closed = true;
       await unlink(resolve(this.directory, "owner.lock"));
@@ -305,6 +358,23 @@ export class CampaignLedger {
         );
       })
       .map((o) => o.dispatch_id);
+    const reconciliations = await readCountReconciliations(
+      this.directory,
+      this.config,
+      reservations,
+      observations,
+    );
+    const unknownCountOutcomes = reservations
+      .filter(
+        (r) =>
+          r.kind === "count" &&
+          !observations.some(
+            (o) =>
+              o.dispatch_id === r.dispatch_id &&
+              (o.outcome === "completed" || o.diagnostic?.http_status != null),
+          ),
+      )
+      .map((r) => r.dispatch_id);
     return {
       dispatches: reservations.length,
       total_provider_requests: reservations.length,
@@ -329,6 +399,7 @@ export class CampaignLedger {
       unresolved_dispatch_ids: reservations
         .filter(
           (r) =>
+            !reconciliations.dispatchIds.includes(r.dispatch_id) &&
             !observations.some(
               (o) =>
                 o.dispatch_id === r.dispatch_id &&
@@ -339,6 +410,9 @@ export class CampaignLedger {
             ),
         )
         .map((r) => r.dispatch_id),
+      unknown_count_outcome_ids: unknownCountOutcomes,
+      reconciled_count_dispatch_ids: reconciliations.dispatchIds,
+      abandoned_trial_ids: reconciliations.trialIds,
       accounting_violation_dispatch_ids: violations,
       reservations,
       observations,
@@ -417,6 +491,11 @@ export class CampaignLedger {
       if (s.accounting_violation_dispatch_ids.length)
         throw new Error(
           "Provider usage or provenance disagrees with counted reservation; observation preserved, campaign stopped.",
+        );
+      if (s.abandoned_trial_ids.includes(trialId))
+        throw new CampaignRefusal(
+          "trial_identity",
+          "This trial was abandoned by explicit count reconciliation and cannot dispatch again.",
         );
       if (s.unresolved_dispatch_ids.length)
         throw new CampaignRefusal(
@@ -553,30 +632,40 @@ export class CampaignLedger {
     reservation: Reservation,
     observation: Omit<Observation, "version" | "dispatch_id" | "ended_at">,
   ) {
-    const stored = JSON.parse(
-      await readFile(
+    if (this.closed || this.busy)
+      throw new CampaignRefusal(
+        "ownership",
+        "Campaign has no exclusive observation ownership.",
+      );
+    this.busy = true;
+    try {
+      const stored = JSON.parse(
+        await readFile(
+          resolve(
+            this.directory,
+            "dispatches",
+            `${reservation.dispatch_id}.reservation.json`,
+          ),
+          "utf8",
+        ),
+      );
+      if (digest(stored) !== digest(reservation))
+        throw new Error("Observation reservation changed.");
+      await writeExclusive(
         resolve(
           this.directory,
           "dispatches",
-          `${reservation.dispatch_id}.reservation.json`,
+          `${reservation.dispatch_id}.observation.json`,
         ),
-        "utf8",
-      ),
-    );
-    if (digest(stored) !== digest(reservation))
-      throw new Error("Observation reservation changed.");
-    await writeExclusive(
-      resolve(
-        this.directory,
-        "dispatches",
-        `${reservation.dispatch_id}.observation.json`,
-      ),
-      {
-        version: "2",
-        dispatch_id: reservation.dispatch_id,
-        ended_at: new Date().toISOString(),
-        ...observation,
-      },
-    );
+        {
+          version: "2",
+          dispatch_id: reservation.dispatch_id,
+          ended_at: new Date().toISOString(),
+          ...observation,
+        },
+      );
+    } finally {
+      this.busy = false;
+    }
   }
 }

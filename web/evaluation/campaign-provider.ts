@@ -19,6 +19,7 @@ import {
   CampaignRefusal,
   writeExclusive,
 } from "./campaign-ledger";
+import { providerDiagnostic } from "../lib/server/provider-diagnostics";
 
 // Shared by canonical and document execution. Every actual transport dispatch
 // follows a persisted reservation; corrections require their own exact count.
@@ -48,8 +49,10 @@ export function createCampaignProvider(options: {
       await options.onPrepared?.(prepared, call + 1);
       const attempt = ++call;
       let reservation;
+      let countDispatchId: string | null = null;
       try {
         const counting = await ledger.reserveCount(trialId, attempt, payload);
+        countDispatchId = counting.dispatch_id;
         dispatchIds.push(counting.dispatch_id);
         try {
           const count = await withAbort(input.signal, () =>
@@ -65,7 +68,13 @@ export function createCampaignProvider(options: {
           await ledger.observeCount(
             counting,
             null,
-            error instanceof CountProviderFault ? error.diagnostic : null,
+            error instanceof CountProviderFault
+              ? error.diagnostic
+              : input.signal.aborted &&
+                  error instanceof ProviderFault &&
+                  error.code === "cancelled"
+                ? providerDiagnostic("cancelled")
+                : null,
           );
           throw error;
         }
@@ -82,10 +91,13 @@ export function createCampaignProvider(options: {
           {
             trial_id: trialId,
             attempt: call,
-            provider_dispatched: false,
+            generation_dispatched: false,
+            count_request_reserved: countDispatchId !== null,
+            count_dispatch_id: countDispatchId,
             reason:
               error instanceof CampaignRefusal ||
-              error instanceof CountProviderFault
+              error instanceof CountProviderFault ||
+              error instanceof ProviderFault
                 ? error.code
                 : "ledger_failure",
             count_or_generation_blocked: true,

@@ -178,6 +178,17 @@ npm run evaluate:live -- development
 
 `evaluation/campaign.v1.json` records the existing cumulative $10/200-total-request allowance for `gpt-6.2-sol`, medium reasoning/default tier. Every generation requires a freshly persisted exact input count; counting requests consume the same request ceiling. `preflight` stays offline. `npm run evaluate:live -- status` writes an offline diagnostic, while the optional `readiness-count` command explicitly transmits the synthetic input and records one count request without generating. The [live instructions](evaluation/preparation/live-execution.md) describe cost reservations, citation inspection and recovery. Never delete the ledger, retry uncertain dispatches or reset allowance. Credentials remain local; estimates are not invoices.
 
+An expired, settled failed **free count** can be explicitly abandoned after diagnosis:
+
+```sh
+# Read-only plan; no credentials, lock or provider request:
+npm run evaluate:live -- reconcile-count call-065
+# After reviewing that plan, append its accounting disposition under the campaign lock:
+npm run evaluate:live -- reconcile-count call-065 --apply
+```
+
+This preserves the unknown provider outcome, failed observation, request slot and all monetary reservations. It permanently prevents the old trial from continuing; future trials require fresh successful counts and all existing gates. It cannot reconcile unknown generation usage or replay claimed batches. The command's summary distinguishes historical unknown counts from unresolved accounting blockers.
+
 The [CLI workflow](docs/12_agent_development.md#bounded-cli-milestone) prepares project-scoped Stop/Interrupt hooks and session-bound completion JSON/Markdown under `.artifacts/milestones/sol-cli-continuation/`. Use `npm run milestone -- status --session "$CODEX_THREAD_ID"` after initialization. Native activation requires the user's `/hooks` trust and an observed supervised CLI exercise. Controlled tests do not establish activation. The separate GPT-6 Pro cross-session connection remains unconfigured.
 
 Actual extraction uses the separately supplied local bundle and pinned native PDF parser:
@@ -228,7 +239,7 @@ Actual document execution: one inspected retrieved-document smoke, **12 developm
 
 The reserved assessment stopped at **0 ready / 4 planned outputs: one failed, three unattempted**. Three invalid references caused a correction attempt whose input-count request timed out. The rejected draft also used an action code inconsistent with its rationale. No correction generation or subsequent assessment was dispatched. Preserve the failure; do not replay claimed groups.
 
-Current cumulative canonical accounting is **65/200 requests (33 counts, 32 generations)**, **$1.568954 retained reservations**, **$0.804624 usage-derived estimate**, not invoice-confirmed. Unresolved `call-065` blocks further paid dispatch. Historical captures and their original checks are unchanged. B09 remains open for human walkthroughs/adjudication; design approval is recorded separately.
+The pre-recovery canonical checkpoint is **65/200 requests (33 counts, 32 generations)**, **$1.568954 retained reservations**, **$0.804624 usage-derived estimate**, not invoice-confirmed. Failed `call-065` requires the explicit count-only reconciliation above; inspect the current offline summary for its actual disposition and any subsequent requests. Historical captures and their original checks are unchanged. B09 remains open for structured human walkthroughs/adjudication; design approval and Felipe's positive application feedback are recorded separately.
 
 On this workstation, the current loopback preview is `http://127.0.0.1:3213/`. Start it from the Thursday worktree after verification (keep the build and running preview serialized):
 

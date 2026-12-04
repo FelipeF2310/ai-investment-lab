@@ -10,7 +10,7 @@ export const TASKS = Object.freeze({
   "thursday-delivery-2026-12-03": "tasks/thursday-delivery-2026-12-03.json",
   "thursday-canary": "tasks/thursday-canary.json",
 });
-const ENGINE_PATHS = ["scripts/deadline-supervisor.mjs", "scripts/deadline-evidence.mjs", "scripts/deadline-cli.mjs", "scripts/task-hook.mjs", ".codex/hooks.json"];
+const ENGINE_PATHS = ["scripts/deadline-supervisor.mjs", "scripts/deadline-evidence.mjs", "scripts/count-reconciliation.mjs", "scripts/deadline-cli.mjs", "scripts/task-hook.mjs", ".codex/hooks.json"];
 const statuses = new Set(["queued", "running", "needs_review", "verified", "repair_pending", "human_pending", "blocked", "paused_by_user", "packaged"]);
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const canonical = (value) => JSON.stringify(value, (_, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);

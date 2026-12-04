@@ -436,7 +436,9 @@ test("shared timeout preserves unknown generation cost; over-limit count blocks 
     ),
   );
   expect(refusal.reason).toBe("input_ceiling");
-  expect(refusal.provider_dispatched).toBe(false);
+  expect(refusal.generation_dispatched).toBe(false);
+  expect(refusal.count_request_reserved).toBe(true);
+  expect(refusal.count_dispatch_id).toBe("call-001");
 });
 
 test("malformed usage is preserved before accounting stops subsequent dispatch", async () => {

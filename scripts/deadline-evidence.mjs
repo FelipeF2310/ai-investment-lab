@@ -4,6 +4,7 @@ import { lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import reviewSchema from "../contracts/review.schema.json" with { type: "json" };
 import { validateAgainstSchema } from "../core/schema-validation.mjs";
+import { readCountReconciliations } from "./count-reconciliation.mjs";
 
 const CANONICAL_ROOT = "/Users/felipefurtado/Projects/ai-investment-lab";
 const CAMPAIGN_PATH = "evaluation/runs/campaign-felipe-ail-2026-12-01";
@@ -14,7 +15,7 @@ const STAGES = Object.freeze({
   assessment: ["frozen_candidate", "reserved_assessment"],
   retrieval: ["document_context"], corpus: ["six_plus_two_packs"],
 });
-const GENERATION_SCOPE = ["core/", "config/", "contracts/", "prompts/", "web/lib/domain/", "web/lib/server/", "web/evaluation/", "scripts/evaluate-documents.mjs", "web/package.json", "web/package-lock.json", "package.json"];
+const GENERATION_SCOPE = ["core/", "config/", "contracts/", "prompts/", "web/lib/domain/", "web/lib/server/", "web/evaluation/", "scripts/evaluate-documents.mjs", "scripts/count-reconciliation.mjs", "web/package.json", "web/package-lock.json", "package.json"];
 const withinScope = path => GENERATION_SCOPE.some(scope => scope.endsWith("/") ? path.startsWith(scope) : path === scope);
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 const digest = value => sha(JSON.stringify(value));
@@ -102,7 +103,14 @@ async function ledgerSnapshot(directory, config, receipts) {
     estimate += o.estimated_microusd ?? 0;
   }
   check(reservations.length <= config.max_calls && reserved <= config.budget_microusd, "campaign limit exceeded");
-  return { reservations, observations, unresolved_dispatch_ids: unresolved, total_provider_requests: reservations.length, committed_microusd: reserved, observed_estimate_microusd: estimate };
+  const reconciled = await readCountReconciliations(directory, config, reservations, observations);
+  for (const entry of reconciled.records) receipts.push({ scope: "campaign", path: entry.path, sha256: entry.sha256 });
+  return { reservations, observations,
+    unresolved_dispatch_ids: unresolved.filter(id => !reconciled.dispatchIds.includes(id)),
+    unknown_count_outcome_ids: unresolved.filter(id => reservations.find(r => r.dispatch_id === id)?.kind === "count"),
+    reconciled_count_dispatch_ids: reconciled.dispatchIds,
+    abandoned_trial_ids: reconciled.trialIds,
+    total_provider_requests: reservations.length, committed_microusd: reserved, observed_estimate_microusd: estimate };
 }
 
 function validateInspection(inspection, capture, captureRef, requests) {

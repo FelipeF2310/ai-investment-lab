@@ -36,6 +36,9 @@ export default async function main() {
           committed_microusd: prior.committed_microusd,
           observed_estimate_microusd: prior.observed_estimate_microusd,
           unresolved_dispatch_ids: prior.unresolved_dispatch_ids,
+          unknown_count_outcome_ids: prior.unknown_count_outcome_ids,
+          reconciled_count_dispatch_ids: prior.reconciled_count_dispatch_ids,
+          abandoned_trial_ids: prior.abandoned_trial_ids,
           accounting_violation_dispatch_ids:
             prior.accounting_violation_dispatch_ids,
           provider_requests_this_command: 0,
