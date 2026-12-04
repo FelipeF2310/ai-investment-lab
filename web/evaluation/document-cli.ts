@@ -60,6 +60,13 @@ export default async function main() {
     return;
   }
   if (
+    command === "assessment-followup-smoke" ||
+    command === "assessment-followup"
+  ) {
+    await freshAssessment(command, campaign, config, directory);
+    return;
+  }
+  if (
     !["smoke", "development", "ablation", "assessment"].includes(command ?? "")
   )
     throw new Error("Choose a bounded document execution command.");
@@ -284,6 +291,277 @@ export default async function main() {
       {
         directory: result.directory,
         kind: command,
+        completed: result.summary.completed_trial_ids,
+        unattempted: result.summary.unattempted_trial_ids,
+        stopped: result.summary.stopped,
+        accounting,
+        semantic_support: "not_evaluated",
+        human_observations: 0,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+// One post-repair allocation. Prior observations remain historical and the
+// runner enforces a fixed namespace, two fresh pairs and no exposed inputs.
+async function freshAssessment(
+  command: "assessment-followup-smoke" | "assessment-followup",
+  campaign: CampaignConfig,
+  config: LiveConfig,
+  directory: string,
+) {
+  const plan = JSON.parse(
+    await readFile(
+      resolve(
+        documentRepositoryRoot,
+        ".artifacts/thursday/assessment-followup/execution.json",
+      ),
+      "utf8",
+    ),
+  );
+  const kind = command === "assessment-followup-smoke" ? "smoke" : "assessment";
+  const hash = (bytes: Uint8Array) =>
+    createHash("sha256").update(bytes).digest("hex");
+  if (
+    plan.schema_version !== 1 ||
+    plan.version !== 1 ||
+    plan.purpose !== "fresh_assessment_followup" ||
+    plan.campaign_id !== campaign.campaign_id ||
+    !Array.isArray(plan.assessment_pack_ids) ||
+    plan.assessment_pack_ids.length !== 2 ||
+    new Set(plan.assessment_pack_ids).size !== 2 ||
+    plan.top_k !== 8 ||
+    !Array.isArray(plan.trials) ||
+    plan.trials.length !== 4 ||
+    new Set([
+      plan.smoke?.trial_id,
+      ...plan.trials.map((t: { trial_id: string }) => t.trial_id),
+    ]).size !== 5
+  )
+    throw new Error("One frozen two-pack assessment allocation required.");
+  // Rubric and source-reconciliation files are pinned local prerequisites,
+  // never evidence passages or model input. Read their bytes only for hashing.
+  for (const [key, prefix] of [
+    ["rubric", "fixtures/document-corpus/assessment-followup-v1/evaluation/"],
+    ["reconciliation", ".artifacts/thursday/assessment-followup/review/"],
+    ["behavior_freeze", ".artifacts/thursday/assessment-followup/"],
+  ]) {
+    const item = plan[key];
+    if (
+      !item ||
+      typeof item.path !== "string" ||
+      !item.path.startsWith(prefix) ||
+      item.path.split("/").includes("..") ||
+      !/^[a-f0-9]{64}$/.test(item.sha256)
+    )
+      throw new Error("Frozen assessment prerequisite missing.");
+    const full = resolve(documentRepositoryRoot, item.path);
+    if (
+      (await realpath(full)) !== full ||
+      hash(await readFile(full)) !== item.sha256
+    )
+      throw new Error("Frozen assessment prerequisite changed.");
+  }
+  const freeze = JSON.parse(
+    await readFile(
+      resolve(documentRepositoryRoot, plan.behavior_freeze.path),
+      "utf8",
+    ),
+  );
+  for (const [file, expected] of Object.entries(freeze.files)) {
+    if (
+      hash(await readFile(resolve(documentRepositoryRoot, file))) !== expected
+    )
+      throw new Error(
+        "Frozen model/retrieval behavior changed before assessment.",
+      );
+  }
+  const reconciliation = JSON.parse(
+    await readFile(
+      resolve(documentRepositoryRoot, plan.reconciliation.path),
+      "utf8",
+    ),
+  );
+  if (
+    reconciliation.status !== "passed" ||
+    digest(reconciliation.pack_ids?.slice().sort()) !==
+      digest(plan.assessment_pack_ids.slice().sort()) ||
+    reconciliation.index_digest !== plan.assessment_index?.indexDigest
+  )
+    throw new Error("Independent two-pack reconciliation required.");
+  if (
+    !Array.isArray(plan.readiness) ||
+    plan.readiness.length !== 3 ||
+    new Set(
+      plan.readiness.map((item: { capture_path: string }) => item.capture_path),
+    ).size !== 3
+  )
+    throw new Error(
+      "Inspected repaired-candidate smoke and two regressions required.",
+    );
+  const development = plan.development_prerequisite;
+  if (!/^document-development-[a-f0-9-]{36}$/.test(development?.batch_id))
+    throw new Error("Historical paired development prerequisite missing.");
+  const summaryBytes = await readFile(
+    resolve(directory, development.batch_id, "summary.json"),
+  );
+  const reviewBytes = await readFile(
+    resolve(directory, development.batch_id, "semantic-review.json"),
+  );
+  const summary = JSON.parse(summaryBytes.toString());
+  const review = JSON.parse(reviewBytes.toString());
+  if (
+    hash(summaryBytes) !== development.summary_sha256 ||
+    hash(reviewBytes) !== development.review_sha256 ||
+    summary.execution_mode !== "actual_provider" ||
+    summary.stopped !== null ||
+    summary.completed_trial_ids?.length !== 12 ||
+    summary.unattempted_trial_ids?.length !== 0 ||
+    review.kind !== "agent_assisted_developer_semantic_review" ||
+    review.summary_digest !== digest(summary)
+  )
+    throw new Error(
+      "Preserved twelve-output development and its review required.",
+    );
+  for (const item of plan.readiness) {
+    if (
+      !/^document-(smoke|development)-[a-f0-9-]{36}\/doc-[a-f0-9-]{36}\.result\.json$/.test(
+        item.capture_path,
+      ) ||
+      !/^[a-f0-9]{64}$/.test(item.capture_sha256) ||
+      !/^[a-f0-9]{64}$/.test(item.inspection_sha256)
+    )
+      throw new Error("Invalid repaired-candidate readiness record.");
+    const bytes = await readFile(resolve(directory, item.capture_path));
+    if (hash(bytes) !== item.capture_sha256)
+      throw new Error("Readiness capture changed.");
+    const capture = JSON.parse(bytes.toString());
+    if (
+      capture.evaluation_purpose !==
+        "targeted_development_regression_not_fresh_assessment" ||
+      capture.result.status !== "ready"
+    )
+      throw new Error("Inspected repaired-candidate outputs required.");
+    const approved = loadApprovedPacket(capture.request.binding.case_id, "1.0");
+    if (
+      !approved ||
+      createDocumentBinding(approved, capture.context, config)
+        .configuration_digest !== capture.request.binding.configuration_digest
+    )
+      throw new Error("Repaired-candidate configuration changed.");
+    const receipt = await assertDocumentSmokeInspection(
+      resolve(directory, item.inspection_path),
+      directory,
+      capture.source_before,
+      capture.request.binding.configuration_digest,
+      capture.kind,
+    );
+    const inspection = JSON.parse(
+      await readFile(resolve(directory, item.inspection_path), "utf8"),
+    );
+    if (
+      receipt.sha256 !== item.inspection_sha256 ||
+      inspection.capture_path !== item.capture_path
+    )
+      throw new Error("Readiness inspection binding changed.");
+  }
+  let trials;
+  let smokeInspection: string | undefined;
+  if (kind === "smoke") {
+    const smoke = plan.smoke;
+    if (
+      !/^document-(smoke|development)-[a-f0-9-]{36}\/doc-[a-f0-9-]{36}\.result\.json$/.test(
+        smoke.capture_path,
+      ) ||
+      !/^[a-f0-9]{64}$/.test(smoke.capture_sha256)
+    )
+      throw new Error("Pinned development smoke input required.");
+    const bytes = await readFile(resolve(directory, smoke.capture_path));
+    if (hash(bytes) !== smoke.capture_sha256)
+      throw new Error("Smoke input changed.");
+    const prior = JSON.parse(bytes.toString());
+    trials = [
+      {
+        trial_id: smoke.trial_id,
+        case_id: prior.request.binding.case_id,
+        context: prior.context,
+      },
+    ];
+  } else {
+    if (
+      plan.assessment_index?.repositoryRoot !==
+      documentRepositoryRoot.replace(/\/$/, "")
+    )
+      throw new Error("Approved local assessment index required.");
+    const index = await createDocumentIndexLoader({
+      ...plan.assessment_index,
+      allowedPackIds: plan.assessment_pack_ids,
+    })();
+    trials = plan.trials.map(
+      (trial: {
+        trial_id: string;
+        case_id: string;
+        pack_id: string;
+        mode: "full_documents" | "retrieved_documents";
+        query: string;
+      }) => {
+        if (
+          !plan.assessment_pack_ids.includes(trial.pack_id) ||
+          trial.query !== plan.query
+        )
+          throw new Error("Assessment input falls outside frozen allocation.");
+        return {
+          trial_id: trial.trial_id,
+          case_id: trial.case_id,
+          context: selectDocumentContext(index, {
+            packId: trial.pack_id,
+            mode: trial.mode,
+            query: trial.query,
+            topK: plan.top_k,
+          }),
+        };
+      },
+    );
+    const claim = JSON.parse(
+      await readFile(
+        resolve(directory, "document-assessment-followup-1-smoke.claimed.json"),
+        "utf8",
+      ),
+    );
+    if (!/^document-smoke-[a-f0-9-]{36}$/.test(claim.batch_id))
+      throw new Error("Fresh-assessment smoke identity missing.");
+    smokeInspection = resolve(directory, claim.batch_id, "inspection.json");
+  }
+  const result = await runDocumentBatch({
+    kind,
+    campaign,
+    config,
+    directory,
+    trials,
+    freshAssessment: {
+      version: 1,
+      predecessor_sha256: plan.predecessor_sha256,
+      pack_ids: plan.assessment_pack_ids,
+    },
+    verification: plan.verification,
+    smokeInspection,
+    studyPlanDigest: digest(plan),
+  });
+  const {
+    reservations: _reservations,
+    observations: _observations,
+    ...accounting
+  } = result.summary.ledger;
+  void _reservations;
+  void _observations;
+  console.info(
+    JSON.stringify(
+      {
+        directory: result.directory,
+        kind: command,
+        purpose: plan.purpose,
         completed: result.summary.completed_trial_ids,
         unattempted: result.summary.unattempted_trial_ids,
         stopped: result.summary.stopped,

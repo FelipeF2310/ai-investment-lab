@@ -1,4 +1,4 @@
-import { readFile, realpath } from "node:fs/promises";
+import { readFile, readdir, realpath } from "node:fs/promises";
 import { resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID, createHash } from "node:crypto";
@@ -50,6 +50,13 @@ type Options = {
   studyPlanDigest?: string;
   // Separate attributable repair candidate; never replay an original study group.
   targeted?: { cycle: 1 | 2; predecessor_sha256: string };
+  // One additive assessment allocation after the original exposed case became
+  // regression material. This is not another repair cycle or replay namespace.
+  freshAssessment?: {
+    version: 1;
+    predecessor_sha256: string;
+    pack_ids: [string, string];
+  };
   controlledProvider?: ReviewProvider;
   controlledCounter?: (
     prepared: PreparedRequest,
@@ -60,6 +67,97 @@ type Options = {
 const sha = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
 const same = (a: unknown, b: unknown) => digest(a) === digest(b);
+
+async function assertFreshAssessment(
+  options: Options,
+  trials: DocumentTrial[],
+) {
+  const fresh = options.freshAssessment;
+  if (!fresh) return;
+  if (
+    options.targeted ||
+    fresh.version !== 1 ||
+    !/^[a-f0-9]{64}$/.test(fresh.predecessor_sha256) ||
+    !Array.isArray(fresh.pack_ids) ||
+    fresh.pack_ids.length !== 2 ||
+    new Set(fresh.pack_ids).size !== 2 ||
+    fresh.pack_ids.some((id) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) ||
+    !["smoke", "assessment"].includes(options.kind)
+  )
+    throw new Error("Invalid fresh assessment allocation.");
+  if (options.kind === "smoke") {
+    if (
+      trials.length !== 1 ||
+      fresh.pack_ids.includes(trials[0].context.pack_id)
+    )
+      throw new Error("Assessment smoke must use a development input.");
+  } else {
+    if (trials.length !== 4)
+      throw new Error("Two complete fresh assessment pairs required.");
+    for (const pack of fresh.pack_ids) {
+      const pair = trials.filter((t) => t.context.pack_id === pack);
+      const full = pair.find((t) => t.context.mode === "full_documents");
+      const retrieved = pair.find(
+        (t) => t.context.mode === "retrieved_documents",
+      );
+      if (
+        pair.length !== 2 ||
+        !full ||
+        !retrieved ||
+        full.case_id !== retrieved.case_id ||
+        full.context.query !== retrieved.context.query ||
+        full.context.corpus_version !== retrieved.context.corpus_version ||
+        full.context.index_digest !== retrieved.context.index_digest ||
+        !same(
+          full.context.retrieval_config,
+          retrieved.context.retrieval_config,
+        ) ||
+        full.context.retrieval_config.excluded_passage_ids.length ||
+        retrieved.context.passages.some(
+          (p) => !full.context.passages.some((f) => same(f, p)),
+        )
+      )
+        throw new Error(
+          "Paired same-question, same-corpus assessment required.",
+        );
+    }
+  }
+  const predecessor = await readFile(
+    resolve(options.directory, "document-study-plan.json"),
+  );
+  if (sha(predecessor) !== fresh.predecessor_sha256)
+    throw new Error("Fresh assessment predecessor identity changed.");
+  // A failed/uncertain attempt also exposes a pack. Unattempted plan entries do
+  // not. Inspect record metadata only; no prior answers enter provider context.
+  const observedDevelopment = new Set<string>();
+  for (const entry of await readdir(options.directory, {
+    withFileTypes: true,
+  })) {
+    if (!entry.name.startsWith("document-") || !entry.isDirectory()) continue;
+    const directory = resolve(options.directory, entry.name);
+    for (const name of await readdir(directory)) {
+      if (!/\.(intent|result)\.json$/.test(name)) continue;
+      const record = JSON.parse(
+        await readFile(resolve(directory, name), "utf8"),
+      );
+      if (
+        /^document-(smoke|development)-/.test(entry.name) &&
+        name.endsWith(".result.json") &&
+        record.result?.status === "ready"
+      )
+        observedDevelopment.add(digest(record.context));
+      if (fresh.pack_ids.includes(record.context?.pack_id))
+        throw new Error(
+          "Previously exposed input cannot become fresh assessment.",
+        );
+    }
+  }
+  if (
+    options.kind === "smoke" &&
+    !observedDevelopment.has(digest(trials[0].context))
+  )
+    throw new Error("Assessment smoke requires a known development input.");
+}
 
 // Unlike the older runner's module-relative path, this existing ledger belongs
 // to the original checkout. Linked worktrees must never initialize a copy.
@@ -284,6 +382,8 @@ export async function runDocumentBatch(options: Options) {
     new Set(trials.map((t) => t.trial_id)).size !== trials.length
   )
     throw new Error("Invalid bounded document trial plan.");
+  // Fresh-allocation and exposure checks run under the campaign lock below,
+  // preventing concurrent claims from racing the audit.
   const preparedTrials = trials.map((trial) => {
     if (!/^doc-[A-Za-z0-9-]{1,90}$/.test(trial.trial_id))
       throw new Error("Invalid document trial identity.");
@@ -319,6 +419,7 @@ export async function runDocumentBatch(options: Options) {
   const completed: string[] = [];
   let stopped: string | null = null;
   try {
+    await assertFreshAssessment(options, trials);
     const prior = await ledger.summary();
     const capacity = {
       max_total_requests: trials.length * 4,
@@ -339,7 +440,9 @@ export async function runDocumentBatch(options: Options) {
       );
     const namespace = targeted
       ? `document-targeted-${targeted.cycle}`
-      : "document";
+      : options.freshAssessment
+        ? "document-assessment-followup-1"
+        : "document";
     if (targeted) {
       const predecessor = await readFile(
         resolve(options.directory, "document-study-plan.json"),
@@ -359,10 +462,13 @@ export async function runDocumentBatch(options: Options) {
           );
       }
     }
-    if (!controlled || targeted) {
+    if (!controlled || targeted || options.freshAssessment) {
       const study = {
         study_plan_digest: options.studyPlanDigest,
         ...(targeted ? { targeted } : {}),
+        ...(options.freshAssessment
+          ? { fresh_assessment: options.freshAssessment }
+          : {}),
         source: before,
         configuration_digest:
           preparedTrials[0].request.binding.configuration_digest,
@@ -379,6 +485,9 @@ export async function runDocumentBatch(options: Options) {
       {
         batch_id: batchId,
         source: before,
+        configuration_digest:
+          preparedTrials[0].request.binding.configuration_digest,
+        study_plan_digest: options.studyPlanDigest ?? null,
         claimed_at: new Date().toISOString(),
       },
     );
@@ -395,8 +504,11 @@ export async function runDocumentBatch(options: Options) {
       study_plan_digest: options.studyPlanDigest ?? null,
       evaluation_purpose: targeted
         ? "targeted_development_regression_not_fresh_assessment"
-        : options.kind,
+        : options.freshAssessment
+          ? "fresh_assessment_followup"
+          : options.kind,
       targeted: targeted ?? null,
+      fresh_assessment: options.freshAssessment ?? null,
       campaign_id: campaign.campaign_id,
       trials: preparedTrials.map(({ trial, request }) => ({
         trial_id: trial.trial_id,
@@ -458,8 +570,11 @@ export async function runDocumentBatch(options: Options) {
         kind: options.kind,
         evaluation_purpose: targeted
           ? "targeted_development_regression_not_fresh_assessment"
-          : options.kind,
+          : options.freshAssessment
+            ? "fresh_assessment_followup"
+            : options.kind,
         targeted: targeted ?? null,
+        fresh_assessment: options.freshAssessment ?? null,
         batch_id: batchId,
         trial_id: trial.trial_id,
         execution_mode: controlled ? "controlled" : "actual_provider",
