@@ -29,6 +29,7 @@ const examples = {
 export function loadReview(
   id: string,
   version?: string,
+  mode: "standard" | "public" = "standard",
 ): ReviewWorkspace | null {
   const entry = APPROVED_CASES.find((entry) => entry.id === id);
   if (!entry) return null;
@@ -79,7 +80,12 @@ export function loadReview(
           ],
         }
       : {}),
-    liveBinding: createLiveBinding(approved, loadLiveConfig()),
+    ...(mode === "standard"
+      ? { liveBinding: createLiveBinding(approved, loadLiveConfig()) }
+      : approved.evidenceDigest ===
+          "1d47751371feedf53d300859d82c0fc7646f3b0fb17bbebffaa0c7684656ae23"
+        ? { inspectedSmoke: true as const }
+        : {}),
     contentDigest: createHash("sha256")
       .update(JSON.stringify({ packet, review, policy }))
       .digest("hex"),
@@ -103,6 +109,8 @@ export function loadReview(
   };
 }
 
-export function loadReviewCases(): ReviewWorkspace[] {
-  return APPROVED_CASES.map(({ id }) => loadReview(id)!);
+export function loadReviewCases(
+  mode: "standard" | "public" = "standard",
+): ReviewWorkspace[] {
+  return APPROVED_CASES.map(({ id }) => loadReview(id, undefined, mode)!);
 }

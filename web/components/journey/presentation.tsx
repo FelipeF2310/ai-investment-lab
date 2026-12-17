@@ -100,7 +100,9 @@ export function JourneyNav({
 export function JourneyOverview({
   data,
   onNavigate,
+  publicDemo = false,
 }: {
+  publicDemo?: boolean;
   data: ReviewWorkspace;
   onNavigate: (next: number) => void;
 }) {
@@ -115,7 +117,9 @@ export function JourneyOverview({
           the next investment step for an AI workflow.
         </p>
         <p className="journey-audience">
-          For AI product managers working with operations and finance.
+          {publicDemo
+            ? "Try AI search in Evidence, change a cost assumption, then write your decision."
+            : "For AI product managers working with operations and finance."}
         </p>
       </header>
       <article className="journey-proposal" aria-labelledby="proposal-title">
@@ -160,7 +164,9 @@ export function JourneyOverview({
           {[
             [
               "Inspect the evidence",
-              "Check the claims, outcomes and original sources.",
+              publicDemo
+                ? "Try AI search and inspect the original source passages."
+                : "Check the claims, outcomes and original sources.",
             ],
             [
               "Test the business assumptions",
@@ -178,15 +184,58 @@ export function JourneyOverview({
           ))}
         </div>
       </section>
-      <details className="journey-method">
-        <summary>Where AI fits in the review</summary>
-        <p>
-          AI’s role is to assess proposal claims and surface missing evidence.
-          Calculations and declared criteria follow fixed rules; the reviewer
-          chooses the next action. These public synthetic cases use prewritten
-          assessments. No model is called in this design review.
-        </p>
-      </details>
+      {publicDemo ? (
+        <details className="journey-method">
+          <summary>How the AI works and what was tested</summary>
+          <p>
+            <strong>Try it here.</strong> Search ranks passages from this case
+            using keywords and a small{" "}
+            <a
+              href="https://huggingface.co/minishlab/potion-base-8M"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Model2Vec model
+            </a>{" "}
+            that runs in your browser. If the model cannot load, keyword search
+            still works. The model sees source text and your query. It never
+            sees the authored assessment or your draft.
+          </p>
+          <p>
+            <strong>Check the judgment.</strong> These three assessments are
+            prewritten examples. Code calculates rates, staff time and scenario
+            values. You decide what the evidence supports. The public site sends
+            no questions to a hosted AI service.
+          </p>
+          <p>
+            <strong>Earlier development tests.</strong> A reviewer model
+            received selected passages, returned structured findings and cited
+            its sources. Of two follow-up development cases, one timed out. The
+            other matched five prewritten factual checks, but two findings cited
+            the same evidence on opposing sides. Open the sources to judge
+            whether they support each claim.
+          </p>
+          <p>
+            <a
+              href="https://github.com/FelipeF2310/ai-investment-lab/blob/codex/public-demo/docs/06_demo_and_interview.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Felipe Furtado · Explore the project on GitHub ↗
+            </a>
+          </p>
+        </details>
+      ) : (
+        <details className="journey-method">
+          <summary>Where AI fits in the review</summary>
+          <p>
+            AI’s role is to assess proposal claims and surface missing evidence.
+            Calculations and declared criteria follow fixed rules; the reviewer
+            chooses the next action. These public synthetic cases use prewritten
+            assessments. No model is called in this design review.
+          </p>
+        </details>
+      )}
       <p className="journey-overview-note">
         One synthetic administrative workflow · No real member or company
         measurements. Your brief can be saved locally and exported as a

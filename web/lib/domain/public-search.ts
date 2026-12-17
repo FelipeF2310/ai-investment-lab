@@ -1,0 +1,141 @@
+import type { Packet, SourceRef } from "./index";
+import { rankKeywords, tokens } from "./lexical";
+
+const modelHash =
+  "fef2111c527618a8955b781587120e3ea232a085260b6a60d7e07020e34173c5";
+const width = 256;
+type Match = { reference: SourceRef; title: string; text: string };
+type Encoder = (text: string) => Float32Array;
+let cached: Promise<Encoder> | undefined;
+
+// Local inference over the pinned, quantized English Model2Vec vocabulary.
+// A failed or altered download never supplies vectors. No question, draft or
+// packet text is sent to a server.
+export async function loadEncoder(bytes: ArrayBuffer): Promise<Encoder> {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hash = Array.from(new Uint8Array(digest), (x) =>
+    x.toString(16).padStart(2, "0"),
+  ).join("");
+  if (hash !== modelHash) throw new Error("Embedding model identity changed.");
+  const length = new DataView(bytes).getUint32(0, true);
+  const start = 4 + Math.ceil(length / 4) * 4;
+  const words: string[] = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(bytes, 4, length)),
+  );
+  const vocabulary = new Map(words.map((word, id) => [word, id]));
+  const scales = new Float32Array(bytes, start, words.length);
+  const rows = new Int8Array(bytes, start + words.length * 4);
+  return (text) => {
+    const vector = new Float32Array(width);
+    const pieces =
+      text
+        .normalize("NFD")
+        .toLowerCase()
+        .replace(/\p{M}/gu, "")
+        .match(/[\p{L}\p{N}]+|[^\s\p{C}]/gu) ?? [];
+    for (const word of pieces) {
+      if (word.length > 100) continue;
+      // Greedy longest-match WordPiece. Discard unknown words as a whole.
+      const ids: number[] = [];
+      let i = 0;
+      while (i < word.length) {
+        let end = word.length;
+        let id: number | undefined;
+        while (end > i) {
+          id = vocabulary.get((i ? "##" : "") + word.slice(i, end));
+          if (id !== undefined) break;
+          end--;
+        }
+        if (id === undefined) {
+          ids.length = 0;
+          break;
+        }
+        ids.push(id);
+        i = end;
+      }
+      for (const id of ids)
+        for (let k = 0; k < width; k++)
+          vector[k] += scales[id] * rows[id * width + k];
+    }
+    const norm = Math.hypot(...vector);
+    if (norm) for (let k = 0; k < width; k++) vector[k] /= norm;
+    return vector;
+  };
+}
+async function fetchEncoder() {
+  const response = await fetch("/models/potion-8m-v1.bin", {
+    signal: AbortSignal.timeout(15000),
+    credentials: "omit",
+  });
+  if (!response.ok) throw new Error("Model unavailable");
+  return loadEncoder(await response.arrayBuffer());
+}
+export function rankPublicSources(
+  sources: Packet["sources"],
+  query: string,
+  encode?: Encoder,
+): Match[] {
+  const terms = [...new Set(tokens(query))];
+  if (!terms.length || query.length > 200 || terms.length > 64) return [];
+  const entries = sources.flatMap((s) =>
+    s.spans.map((span) => ({
+      reference: { source_id: s.id, span_id: span.id },
+      title: s.title,
+      passage_id: s.id + "/" + span.id,
+      text: span.text,
+    })),
+  );
+  const lexical = rankKeywords(entries, terms);
+  const scores = new Map(lexical.map((row) => [row.passage_id, row.score]));
+  const question = encode?.(query);
+  const matches = entries
+    .map((entry) => {
+      const keyword = scores.get(entry.passage_id) ?? 0;
+      const semantic =
+        encode && question
+          ? encode(entry.text).reduce((n, x, k) => n + x * question[k], 0)
+          : 0;
+      // Scores order excerpts only. They are never interpreted as model
+      // confidence or support for a conclusion.
+      return {
+        entry,
+        keyword,
+        semantic,
+        score: semantic + (0.35 * keyword) / (lexical[0]?.score || 1),
+      };
+    })
+    .filter((x) => x.keyword > 0 || x.semantic >= 0.35)
+    .sort(
+      (a, b) =>
+        b.score - a.score || (a.entry.passage_id < b.entry.passage_id ? -1 : 1),
+    );
+  return matches
+    .slice(0, 5)
+    .map(({ entry: { reference, title, text } }) => ({
+      reference,
+      title,
+      text,
+    }));
+}
+export async function searchPublicEvidence(
+  packet: Packet,
+  query: string,
+  signal: AbortSignal,
+): Promise<{ mode: "hybrid" | "keyword"; results: Match[] }> {
+  signal.throwIfAborted();
+  let encode: Encoder | undefined;
+  try {
+    cached ??= fetchEncoder().catch((error) => {
+      cached = undefined;
+      throw error;
+    });
+    encode = await cached;
+  } catch {
+    // UI explicitly reports reduced functionality. A later search can retry.
+  }
+  signal.throwIfAborted();
+  return {
+    mode: encode ? "hybrid" : "keyword",
+    results: rankPublicSources(packet.sources, query, encode),
+  };
+}

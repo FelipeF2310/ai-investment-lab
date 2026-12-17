@@ -23,6 +23,7 @@ import {
 import { liveTransition, type LiveState } from "@/lib/domain/live-state";
 import { parseLiveResult } from "@/lib/domain/live-response";
 import { LiveControls } from "./live-controls";
+import { PublicEvidence } from "./public-evidence";
 import { DocumentSearch } from "./document-search";
 import { DocumentRecord } from "./document-record";
 import {
@@ -109,11 +110,13 @@ export function Workspace({
   presentation,
   connected = false,
   documentSearch = false,
+  publicDemo = false,
 }: {
   data: ReviewWorkspace;
   active?: boolean;
   connected?: boolean;
   documentSearch?: boolean;
+  publicDemo?: boolean;
   caseNavigation?: ReactNode;
   presentation?: "decision-brief" | "evidence-workspace";
 }) {
@@ -724,7 +727,17 @@ export function Workspace({
           <p className="journey-rail-note">
             For product, operations and finance.
             <br />
-            Public synthetic examples.
+            {publicDemo ? (
+              <a
+                href="https://github.com/FelipeF2310/ai-investment-lab/tree/codex/public-demo"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Felipe Furtado · GitHub ↗
+              </a>
+            ) : (
+              "Public synthetic examples."
+            )}
           </p>
         </aside>
       )}
@@ -821,7 +834,20 @@ export function Workspace({
             aria-labelledby={connected ? undefined : "stage-title"}
           >
             {connected && stage === -1 && (
-              <JourneyOverview data={data} onNavigate={navigate} />
+              <JourneyOverview
+                data={data}
+                onNavigate={navigate}
+                publicDemo={publicDemo}
+              />
+            )}
+            {connected && publicDemo && (
+              <PublicEvidence
+                key={authored.contentDigest}
+                packet={authored.packet}
+                inspectedSmoke={authored.inspectedSmoke}
+                active={active && stage === 0}
+                onSource={setReference}
+              />
             )}
             {connected && stage === 0 && (
               <JourneyEvidence
@@ -837,7 +863,7 @@ export function Workspace({
                 active={active && stage === 0}
               />
             )}
-            {connected && authored.liveBinding && (
+            {connected && !publicDemo && authored.liveBinding && (
               <DocumentRecord
                 caseId={authored.packet.packet_id}
                 caseDigest={authored.liveBinding.evidence_digest}
@@ -1872,11 +1898,13 @@ export function Workspace({
             <span>
               {isLive
                 ? "Live review mode · human judgment remains required"
-                : connected
-                  ? "Authored assessment · no live AI requests"
-                  : presentation
-                    ? "Authored example mode · no live requests in design preview"
-                    : "Authored example mode · live review available by explicit request"}
+                : publicDemo
+                  ? "Authored assessment · Drafts saved in this browser"
+                  : connected
+                    ? "Authored assessment · no live AI requests"
+                    : presentation
+                      ? "Authored example mode · no live requests in design preview"
+                      : "Authored example mode · live review available by explicit request"}
             </span>
           </footer>
         </main>

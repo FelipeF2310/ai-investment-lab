@@ -4,6 +4,10 @@ Status: proposed interface for an interview prototype. All examples are syntheti
 
 **Current connected design:** [B11A](../tasks/B11A_design_directions.md) implements the superseding reset handoff. Felipe rejected the Phase A direction and requested product orientation before numerical analysis. The default app opens Overview and connects Evidence → Value scenario → Decision brief across all three cases. Historical alternatives remain available but are not the selected design. The integrated version awaits actual human review.
 
+### Public visitor path
+
+The public portfolio uses the same four views, three synthetic packets and draft rules. A visitor can open a case link without a key. Evidence searches only that case’s original passages after an explicit action. Display the actual search mode, a no-match state and exact source links. Editing a question or changing case cancels display of pending results. Keep the prewritten assessment, the earlier inspected model summary and the visitor’s own decision distinct. A search never writes into the brief. The stored decision belongs to the browser and site where it was saved.
+
 ## 1. The task and its completion
 
 An AI product manager is preparing a decision with an operations owner. They must assess a proposed change to an administrative member-service case-summary workflow. Success means they can state a justified next action, identify the evidence and assumptions behind it, and record what would change that action.

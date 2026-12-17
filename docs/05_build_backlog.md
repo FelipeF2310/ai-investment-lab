@@ -10,6 +10,10 @@ The three-case authored application is implemented in `web/`, including shared c
 4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
+### Public portfolio
+
+The [portfolio task](../tasks/THURSDAY_DELIVERY_2026_12_03.md#public-portfolio-demo) adds a keyless, static entry to the connected application. Verify the public artifact from a clean browser, including on-device retrieval, missing or invalid model fallback, citations, case switching, edited assumptions, local save, export and restore. Keep developer-only document assets and generation off the host. Human walkthroughs, assessment evidence and existing campaign stops remain separate.
+
 ### December 17 continuation
 
 Current local document search covers all three cases. The final authorized v2 development input returned an inspected answer at 84c4ced. Both slots are now consumed, with one timeout and one ready output. No additional paid batch is eligible. The reviewed facts matched the five prewritten checks, with three ambiguous citation roles in two findings. Preserve 82/200 requests, $1.972256 reserved and $0.984778 known estimate. Keep the completed developer review of all 16 B09 captures distinct from pending human adjudication, structured walkthroughs, the incomplete paired assessment and native activation. See the [current task](../tasks/THURSDAY_DELIVERY_2026_12_03.md) for the retained campaign, previous results and execution stops. Earlier December checkpoints below remain historical.

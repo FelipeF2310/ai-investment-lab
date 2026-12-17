@@ -27,6 +27,8 @@ export type ReviewWorkspace = {
   };
   // Optional for old authored fixtures; the server page loader supplies it.
   liveBinding?: LiveBinding;
+  // Public summary available only for the exact previously inspected evidence.
+  inspectedSmoke?: true;
   // Present only for a successfully accepted current live review, never restored from storage.
   liveRun?: LiveRun;
   // Narrow server-computed compatibility for an explicitly identified authored

@@ -11,6 +11,8 @@
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/validate-fixtures.mjs",
     "preview": "node scripts/preview.mjs",
+    "build:demo": "node scripts/public-model.mjs && npm --prefix web run build -- showcase",
+    "check:demo": "node scripts/check-public-demo.mjs",
     "doctor": "node scripts/doctor.mjs",
     "verify": "node scripts/verify.mjs",
     "prepare:evaluation": "npm run prepare:evaluation --prefix web",

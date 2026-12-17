@@ -10,7 +10,9 @@ This project was developed for Felipe Furtado's product-management interview pre
 
 ## Try the demonstration
 
-The review branch is [codex/thursday-delivery in draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9). Start with the [public run instructions](#run-locally). The [local document preview](#thursday-document-work-local-development) requires the separately prepared development index.
+Start with **Quality regression → Evidence** and ask “How many complex cases were successful?” Open the sources, then change **Useful realization** from 40% to 25% in **Value scenario**. Write your own **Decision brief**, save it in this browser and export a JSON record. Compare your decision with the example.
+
+The portfolio branch is [codex/public-demo](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/public-demo), based on [draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
 
 The React application follows **Overview → Evidence → Value scenario → Decision brief** across three public synthetic examples. It preserves source inspection, scenario work, explicit recommendation adoption and case-bound drafts/exports. The [original wireframe](design/wireframe.html) remains a historical reference. Authored examples are labeled and make no model requests.
 
@@ -41,6 +43,19 @@ REVIEW_LIVE_ENABLED=false npm run dev --prefix web
 ```
 
 Open `http://127.0.0.1:3000` for the React application. Use **Example case** to review quality-regression, supported-pilot or missing-evidence in explicit authored-example mode. Stop with Ctrl+C. No model key is needed.
+
+### Run the public experience locally
+
+Use the portfolio branch above. After `npm ci --prefix web`, run these commands from the root. The build downloads pinned public model files and prepares an 8 MB browser asset. No provider account or private document bundle is needed.
+
+```bash
+REVIEW_LIVE_ENABLED=false npm run build:demo
+python3 -m http.server 3220 --bind 127.0.0.1 --directory web/showcase/out
+```
+
+Open `http://127.0.0.1:3220`. After installing Chromium as described below, run `npm run check:demo` from a second terminal. This exercises the real search model and the full decision flow. Stop the preview with Ctrl+C. The ordinary local app’s `/demo` route tests keyword fallback without this static asset.
+
+To prepare a release, `node scripts/stage-public-demo.mjs` copies only expected static files and hosting headers into a fresh temporary folder. Inspect that folder before publication. Never upload the repository, development server, private fixtures or local captures. Hosting does not follow branch pushes.
 
 ### Verify a change
 

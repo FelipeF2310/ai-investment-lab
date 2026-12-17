@@ -1,3 +1,4 @@
+import { rankKeywords, tokens } from "../domain/lexical";
 import { createHash } from "node:crypto";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
@@ -460,7 +461,8 @@ export type DocumentSelection = {
 };
 // Historical recordings retain v1; new selections identify their changed
 // retrieval policy without rewriting prior contexts or provider observations.
-export const DOCUMENT_RETRIEVAL_VERSION = "lexical-tfidf-source-coverage-2" as const;
+export const DOCUMENT_RETRIEVAL_VERSION =
+  "lexical-tfidf-source-coverage-2" as const;
 export type DocumentContext = {
   mode: DocumentSelection["mode"];
   corpus_version: string;
@@ -480,19 +482,6 @@ export type DocumentContext = {
   status: "supplied" | "no_matching_evidence";
   context_digest: string;
 };
-const stopwords = new Set(
-  "a an and are as at be by for from how in is it of on or that the this to was were what which with".split(
-    " ",
-  ),
-);
-const tokens = (text: string) =>
-  (
-    text
-      .normalize("NFKC")
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  ).filter((token) => !stopwords.has(token));
-
 export function selectDocumentContext(
   index: RuntimeDocumentIndex,
   selection: DocumentSelection,
@@ -522,35 +511,7 @@ export function selectDocumentContext(
   const eligible = scoped.filter((p) => !excluded.includes(p.passage_id));
   const terms = [...new Set(tokens(selection.query))];
   if (terms.length > 64) fail("query_too_many_terms");
-  const frequencies = eligible.map((passage) => {
-    const counts = new Map<string, number>();
-    for (const term of tokens(passage.text))
-      if (terms.includes(term)) counts.set(term, (counts.get(term) ?? 0) + 1);
-    return counts;
-  });
-  const documentFrequency = new Map(
-    terms.map((term) => [
-      term,
-      frequencies.filter((counts) => counts.has(term)).length,
-    ]),
-  );
-  const ranked = eligible
-    .map((passage, index) => ({
-      passage_id: passage.passage_id,
-      score: terms.reduce((sum, term) => {
-        const frequency = frequencies[index].get(term) ?? 0;
-        return (
-          sum +
-          (frequency
-            ? (1 + Math.log(frequency)) *
-              Math.log(1 + eligible.length / (documentFrequency.get(term) ?? 1))
-            : 0)
-        );
-      }, 0),
-    }))
-    .sort(
-      (a, b) => b.score - a.score || (a.passage_id < b.passage_id ? -1 : 1),
-    );
+  const ranked = rankKeywords(eligible, terms);
   let ids: string[];
   if (selection.mode === "full_documents") {
     ids = eligible.map((p) => p.passage_id).sort();

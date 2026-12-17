@@ -6,6 +6,12 @@ Show a reviewer discovering a consequential weakness in an AI expansion proposal
 
 The connected application opens with authored synthetic cases. The prepared workstation also supports current document search and inspection of historical model outputs. Browser generation stays disabled. Keep the authored assessment, recorded recommendation and human decision separate.
 
+## Try the public version
+
+Open **Quality regression → Evidence**. Ask “How many complex cases were successful?” and compare the two cited rows. Try “budget expenses” to find the operating-cost source through semantic similarity. The public model searches only the selected synthetic packet. It returns excerpts without generating advice. If the download fails, try “costs” in keyword mode.
+
+Open **What an earlier AI review found** to compare one historical model judgment against this evidence. Read the [original smoke inspection](../tasks/B04-B05_live_review.md#subsequent-actual-acceptance-december-2-2026). This summary describes a supplied-packet run. The [separate document evaluation](../tasks/THURSDAY_DELIVERY_2026_12_03.md) used a different retrieval method and inputs. Neither measures the accuracy of the browser search.
+
 ## Five-minute walkthrough
 
 | Beat | Action | What to say |
