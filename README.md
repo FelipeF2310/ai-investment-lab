@@ -1,28 +1,68 @@
 # AI Investment Lab
 
-**An independent portfolio prototype for reviewing the evidence behind an AI investment decision.**
+**Would you expand an AI pilot if overall quality improved but complex cases got worse?**
 
-An AI pilot can look promising while leaving a product manager with an unresolved question: should the team expand it, revise it, retain the current process, or gather more evidence? An improving average may hide a subgroup regression. Faster draft generation may omit correction work. Released capacity may never become reduced spending.
+[**Try the live demo ↗**](https://ai-investment-lab-felipe.vercel.app/) · [Explore the application code](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio) · [See what we observed](#what-we-observed)
 
-AI Investment Lab makes those distinctions inspectable. It organizes a review around the proposal, supporting and contrary evidence, explicit assumptions, and the next evidence that could change the decision. The initial workflow is administrative member-service case summaries.
+Investigate an AI assistant that drafts member-service case summaries. Check the sources, challenge the economics and write your own decision brief. All three cases use synthetic data. You can start without an account, API key or installation.
 
-This project was developed for Felipe Furtado's product-management interview preparation and portfolio, informed by public Humana statements and AI-agent research. It uses **synthetic data** and is not affiliated with or endorsed by Humana. See the [product brief](docs/01_product_brief.md) and [source notes](docs/08_sources.md) for the rationale and scope.
-
-## Try the demonstration
-
-The [clickable wireframe](design/wireframe.html) follows three stages: **review evidence → test assumptions → record a decision**. It contains explicitly authored reviews, not live AI responses.
-
-| Example | What the reviewer discovers |
+| Open a case | What to look for |
 | --- | --- |
-| Quality regression | Overall quality improves from 95.6% to 96.2%, while complex-case quality falls from 92% to 80%. |
-| Supported pilot | Complete synthetic evidence satisfies the declared demonstration criteria for a scoped next step. |
-| Missing evidence | Forty eligible outcomes remain unresolved, and incomplete human-work records prevent a complete productivity claim. |
+| [Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression) | Overall quality rises from 95.6% to 96.2%. Complex-case quality falls from 92% to 80%. Which result should drive the decision? |
+| [Supported pilot](https://ai-investment-lab-felipe.vercel.app/?packet=supported-pilot) | The evidence supports another supervised pilot in the same team. How far does that conclusion extend? |
+| [Missing evidence](https://ai-investment-lab-felipe.vercel.app/?packet=missing-evidence) | Forty outcomes are unresolved and some human work went unrecorded. What would you need before expanding? |
 
-In the separate economic scenario, changing useful capacity realization from 40% to 25% moves modeled value less recurring cost from **$6,000 to −$750 per month**. These are calculations under supplied assumptions, not measured savings.
+[![Evidence view comparing baseline and candidate quality overall, on routine cases and on complex cases. The complex-case drop is 12 percentage points.](https://raw.githubusercontent.com/FelipeF2310/ai-investment-lab/ae94a0f9771f5e0f6f100667728c5ef91453b91f/design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression)
+
+## Try a decision from start to finish
+
+1. **Overview.** Open [Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression). Compare the requested expansion with the authored assessment. For a fresh assessment, choose **Live AI review → Request live review**. Expand **How this AI review was produced** to inspect model, time, tokens, estimated cost, checks and corrections.
+2. **Evidence.** Try “Why shouldn’t we expand if overall quality improved?” Select **Ask the evidence**, open **What the AI used** and check the cited rows. Then try “How much revenue did this generate?” The case has no measured revenue outcome.
+3. **Value scenario.** Change useful realization from **40% to 25%**. Modeled capacity value after recurring cost moves from **+$6,000 to −$750 per month**. The quality finding still applies. Cash savings remain unproven.
+4. **Decision brief.** Make your own call or explicitly adopt the recommendation. Write a rationale, save the draft in your browser and export the JSON record to compare the original review with your revised assumptions.
+
+The hosted demo shares a limited AI allowance across visitors. One question or review can start per minute. Submitted questions and selected case evidence go to OpenAI. Use public, non-personal questions only. If AI is busy or unavailable, continue with **Authored example**, local search, scenario editing and export.
+
+## How the system works
+
+The application uses TypeScript, React and Next.js. Visitors can ask a narrow question or request a review of the whole proposal.
+
+- **Retrieval and grounded answers.** [Browser search](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/web/lib/domain/public-search.ts) combines embeddings with keyword ranking and falls back to keywords if the model cannot load. For an AI answer, [the server](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/web/lib/server/visitor-answer.ts) looks up the selected passages, includes related rows and checks citation IDs. A valid citation still needs a reader to verify that the passage supports the claim.
+- **Review and human control.** The [live reviewer](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/web/lib/server/live-execution.ts) uses the complete original case. Code calculates the metrics, checks proposed actions against policy and allows at most one targeted correction. Editing a scenario leaves the original review intact. Evidence questions stay separate from the decision record.
+
+## What we observed
+
+| Check | Observed result |
+| --- | --- |
+| [Live review](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) | In one Quality regression run, GPT-6.2 Sol recommended revision. It took 18.2 seconds and 5,930 tokens, an estimated $0.023 at standard rates. No correction ran. |
+| [Two evidence questions](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-evidence-questions-december-17-2026) | One answer cited the quality comparison. The model reported insufficient evidence for revenue. |
+| [Failure and recovery](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-answer-recovery-december-17-2026) | A compressed usage record caused a 502 error before the model call. Requesting the original record fixed the failure while preserving protection against concurrent writes. |
+
+These [development checks](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/tasks/THURSDAY_DELIVERY_2026_12_03.md#making-ai-decisions-inspectable-december-17-2026) used familiar synthetic cases. Broader model accuracy and human usability remain open questions.
+
+## Explore the code
+
+The live demo uses the **[portfolio branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio)** in [draft PR #12](https://github.com/FelipeF2310/ai-investment-lab/pull/12). The default `main` branch contains the earlier authored-only application. To run the three cases locally with Node.js 24 and live calls disabled, use the following commands.
+
+```bash
+git clone --single-branch --branch codex/evidence-portfolio https://github.com/FelipeF2310/ai-investment-lab.git
+cd ai-investment-lab
+npm ci --prefix web
+REVIEW_LIVE_ENABLED=false npm run dev --prefix web
+```
+
+Open [the local app](http://127.0.0.1:3000) and stop it with Ctrl+C. See the [full setup and browser search build](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio#run-locally), [system design](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/docs/03_system_design.md#public-static-entry) and [automated checks](https://github.com/FelipeF2310/ai-investment-lab/actions/runs/50165064900).
+
+Felipe Furtado built this independent portfolio project with AI-assisted research, documentation and development. It has no affiliation with or endorsement from Humana. [Product brief](docs/01_product_brief.md) · [Source notes](docs/08_sources.md)
+
+<details>
+<summary>Original main-branch application · setup, tests and implementation notes</summary>
+
+The notes below describe the [December 1 foundation](https://github.com/FelipeF2310/ai-investment-lab/tree/0200effbc80f335684ccdc31a223e7c735e908d0) and its [original wireframe](design/wireframe.html). The roadmap here reflects that point in development.
 
 ## GitHub repository
 
-Source: [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab) (private). The default branch is `main`. [GitHub Actions](https://github.com/FelipeF2310/ai-investment-lab/actions) runs foundation checks and the web build/browser suite on pushes and pull requests. Repository creation does not deploy the app.
+Source: [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab) (public). The default branch is `main`. [GitHub Actions](https://github.com/FelipeF2310/ai-investment-lab/actions) runs foundation checks and the web build/browser suite on pushes and pull requests. Repository creation does not deploy the app.
 
 ## Run locally
 
@@ -99,3 +139,5 @@ B01–B03 are implemented for the authored regression path, with economics and l
 Use the [Codex and GitHub workflow](docs/10_codex_and_github.md) to implement and review changes. Capture additional ideas through [feature intake](docs/11_feature_intake.md): identify the user decision, expected behavior, required evidence, and an acceptance case before expanding the interface. New workflows, evidence formats, review methods, and integrations should preserve the existing contracts or introduce an explicit version change.
 
 This foundation was created with **AI-assisted research, documentation, and implementation**. The portfolio should make product choices and verification evidence visible, distinguish generated examples from observed results, and describe subsequent contributions accurately. It does not imply that every line was manually authored or that the proposed business benefits have been demonstrated.
+
+</details>
