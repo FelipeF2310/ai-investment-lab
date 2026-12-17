@@ -104,7 +104,7 @@ export function evidenceForQuestion(packet: Packet, request: QuestionRequest) {
   const selected = new Set(request.passages);
   const measures =
     request.passages.some((id) => id.startsWith("pilot-data/")) ||
-    /\b(quality|expand|expansion|successful|complex|routine|accuracy|unresolved|coverage)\b/i.test(
+    /\b(quality|expand|expansion|successful|complex|routine|accuracy|unresolved|coverage|time|minutes?|effort|workload|handling|corrections?|fallback|productivity)\b/i.test(
       request.question,
     );
   for (const key of available.keys()) {

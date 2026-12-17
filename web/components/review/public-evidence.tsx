@@ -147,6 +147,9 @@ function CaseSearch({
       ? "Which reviews remain unresolved?"
       : "How many complex cases were successful?",
     "What costs are included?",
+    ...(visitor && packet.packet_id === "quality-regression"
+      ? ["Why shouldn’t we expand if overall quality improved?"]
+      : []),
   ];
 
   return (

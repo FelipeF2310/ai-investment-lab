@@ -129,6 +129,31 @@ test("question payload contains only the question, canonical comparison rows and
   ]);
 });
 
+test("a workload search led by the proposal still supplies the four measured rows", async () => {
+  const { status, calls } = await ask({
+    ...request,
+    question: "Show me how corrections affect staff time",
+    passages: [
+      "proposal/p3",
+      "proposal/p1",
+      "protocol/r2",
+      "protocol/r1",
+      "cost-assumptions/e3",
+    ],
+  });
+  expect(status).toBe(200);
+  expect(
+    calls[0].questionContext?.passages
+      .filter((p) => p.id.startsWith("pilot-data/"))
+      .map((p) => p.id),
+  ).toEqual([
+    "pilot-data/m1",
+    "pilot-data/m2",
+    "pilot-data/m3",
+    "pilot-data/m4",
+  ]);
+});
+
 test("invalid answers and model mismatches fail without a correction", async () => {
   for (const invalid of [
     { raw: "invalid JSON" },
