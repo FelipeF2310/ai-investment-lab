@@ -16,7 +16,7 @@
 ## What the AI does
 
 - **Search in the browser.** A small [embedding model](https://huggingface.co/minishlab/potion-base-8M) and keyword ranking find original passages in the selected case. Try “budget expenses” and inspect the operating cost. If the model cannot load, the app labels keyword-only mode.
-- **Ask the evidence.** Search stays local until you explicitly send a question for an AI answer. The server resolves the retrieved source IDs to the original passages, includes related measurement or cost rows and checks citations against that selection. Open **What the AI used** to inspect the context. Missing evidence can lead to no answer. A valid link alone cannot prove support.
+- **Ask the evidence.** Search stays local until you explicitly send a question for an AI answer. The server resolves the retrieved source IDs to the original passages, includes related measurement or cost rows and checks citations against that selection. Open **What the AI used** to inspect the context. Missing evidence can lead to no answer. A valid link alone cannot prove support. See [two hosted examples](tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-evidence-questions-december-17-2026) covering a sourced comparison and an unanswered revenue question.
 - **Assess the proposal.** The demo opens with an authored example. On request, GPT-6.2 Sol reviews the original synthetic case. Inspect its citations and check whether they support the conclusions. The [hosted review check](tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) covers one case. The [separate document evaluation](docs/06_demo_and_interview.md#inspect-the-underlying-documents) found a timeout and ambiguous citation roles.
 - **Keep the decision with the reviewer.** Code checks calculations, missing evidence and permitted actions. Your draft stays in this browser. An exported record distinguishes your decision from the assessment and preserves the inputs you reviewed.
 
@@ -24,7 +24,7 @@ Felipe Furtado built this independent portfolio project around administrative me
 
 ## Project and cases
 
-The [portfolio branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio) builds on [visitor reviews in #11](https://github.com/FelipeF2310/ai-investment-lab/pull/11) and the [static demo in #10](https://github.com/FelipeF2310/ai-investment-lab/pull/10). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
+The [portfolio branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio) in [draft PR #12](https://github.com/FelipeF2310/ai-investment-lab/pull/12) builds on [visitor reviews in #11](https://github.com/FelipeF2310/ai-investment-lab/pull/11) and the [static demo in #10](https://github.com/FelipeF2310/ai-investment-lab/pull/10). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
 
 The React application follows **Overview → Evidence → Value scenario → Decision brief** across three public synthetic examples. It preserves source inspection, scenario work, explicit recommendation adoption and case-bound drafts/exports. The [original wireframe](design/wireframe.html) remains a historical reference. Authored examples are labeled and make no model requests.
 
