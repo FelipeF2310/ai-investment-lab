@@ -117,13 +117,13 @@
   line-height: 1.6;
 }
 .connected-journey .eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 650;
   margin: 0 0 8px;
 }
 .connected-journey .fine,
 .connected-journey .journey-meta {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 .connected-journey .detail {
@@ -153,7 +153,7 @@
 .connected-journey .journey-rail .brand + p {
   display: block;
   margin-top: 4px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 400;
   color: var(--color-text-muted);
 }
@@ -173,11 +173,11 @@
 }
 .connected-journey .case-navigation .fine,
 .connected-journey .case-navigation details {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   margin-top: 12px;
 }
 .connected-journey .case-navigation summary {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   min-height: 44px;
   padding: 8px 0;
@@ -191,18 +191,36 @@
 }
 .connected-journey .journey-nav button {
   width: 100%;
-  display: block;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: center;
   border: 0;
-  padding: 12px;
+  padding: 12px 8px;
   background: transparent;
   text-align: left;
   color: var(--color-text-muted);
 }
+.connected-journey .journey-step-number {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.connected-journey [aria-current="page"] .journey-step-number {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-surface);
+}
 .connected-journey .journey-nav button small {
   display: block;
-  font-size: 0.75rem;
+  grid-column: 2;
+  font-size: 0.8125rem;
   font-weight: 400;
-  margin-top: 4px;
 }
 .connected-journey .journey-nav button:hover {
   background: #eef0e8;
@@ -214,7 +232,7 @@
   box-shadow: inset 3px 0 #71813e;
 }
 .connected-journey .journey-rail-note {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   margin: auto 8px 0;
   padding-top: 32px;
   color: var(--color-text-muted);
@@ -232,7 +250,7 @@
   padding: 16px 40px;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 .connected-journey .journey-topbar .topbar-inner {
   width: 100%;
@@ -267,7 +285,7 @@
   border: 0;
   border-radius: 0;
   padding: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 .connected-journey .shell {
   width: 100%;
@@ -318,7 +336,7 @@
   margin: 20px 0 0;
 }
 .connected-journey .journey-proposal-context dt {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 0 0 8px;
@@ -439,7 +457,7 @@
   border-top: 1px solid var(--color-border);
   padding-top: 16px;
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   margin-bottom: 0;
 }
 .connected-journey .journey-assessment {
@@ -464,13 +482,13 @@
 }
 .connected-journey .journey-assessment .eyebrow {
   margin-bottom: 4px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: #79574e;
 }
 .connected-journey .journey-assessment-attribution {
   min-width: 160px;
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 .connected-journey .journey-assessment-attribution strong,
 .connected-journey .journey-assessment-attribution span {
@@ -531,6 +549,66 @@
 }
 .connected-journey .section-intro p:last-child {
   font-size: 1rem;
+}
+.connected-journey .journey-highlights {
+  margin-block: 24px;
+}
+.connected-journey .journey-highlights h2 {
+  font-size: 1.25rem;
+  margin: 0 0 4px;
+}
+.connected-journey .journey-highlights p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+.connected-journey .journey-highlights strong {
+  color: var(--color-text);
+}
+.connected-journey .journey-quality-charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px clamp(20px, 3vw, 56px);
+  margin-block: 16px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.connected-journey .journey-quality-charts figure {
+  margin: 0;
+}
+.connected-journey .journey-quality-charts figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.connected-journey .journey-chart-line {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr) 4.4em;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: var(--color-text-muted);
+}
+.connected-journey .journey-chart-line strong {
+  font-weight: 500;
+  text-align: right;
+}
+.connected-journey .journey-chart-track {
+  height: 8px;
+  background: #edf0ea;
+}
+.connected-journey .journey-chart-track > span {
+  display: block;
+  height: 100%;
+  background: #899581;
+}
+.connected-journey .journey-chart-line:last-child .journey-chart-track > span {
+  background: var(--color-action);
+}
+.connected-journey .journey-highlights .journey-caption {
+  font-size: 0.875rem;
 }
 .connected-journey .journey-quality-table {
   min-width: 0;
@@ -658,7 +736,7 @@
   gap: 0 16px;
 }
 .connected-journey .journey-caption {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
   line-height: 1.65;
   margin: 12px 0 0;
@@ -847,7 +925,7 @@
 .connected-journey .finance-layout .field .detail,
 .connected-journey .finance-layout .field .field-error {
   grid-column: 1;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   margin-top: 4px;
 }
 .connected-journey .presets {
@@ -883,6 +961,45 @@
 }
 .connected-journey .result output {
   font-size: 2.375rem;
+  font-weight: 650;
+}
+.connected-journey .journey-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 16px 32px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+.connected-journey .journey-comparison h3 {
+  margin: 0 0 12px;
+}
+.connected-journey .journey-comparison p {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+.connected-journey .journey-comparison strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.connected-journey .journey-comparison .rationale-comparison {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.connected-journey .journey-comparison tbody th {
+  font-weight: 400;
+}
+.connected-journey .journey-comparison tbody tr:last-child > * {
+  font-weight: 650;
+  background: var(--color-action-subtle);
+}
+.connected-journey .journey-edited {
+  display: inline-block;
+  margin-inline-start: 6px;
+  font-weight: 600;
+  color: var(--color-action);
+}
+.connected-journey .journey-comparison tr:has(.journey-edited) td:last-child {
   font-weight: 650;
 }
 .connected-journey .notice {
@@ -955,6 +1072,21 @@
   margin-top: 32px;
   gap: 16px;
 }
+/* Keep only the evidence transition in reach. The decision form has its
+   own action bar and must stay in normal flow. */
+html:has(.connected-journey .journey-evidence) {
+  scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+.connected-journey #review-stage:has(.journey-evidence) + .action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--color-surface);
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+}
+.connected-journey .shell > .action-bar button {
+  flex-shrink: 0;
+}
 .connected-journey form .action-bar {
   flex-wrap: wrap;
   justify-content: start;
@@ -1003,7 +1135,7 @@
   line-height: 1.65;
 }
 .connected-journey .journey-brief-content .journey-caption {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 .connected-journey .journey-empty {
   color: var(--color-text-muted);
@@ -1027,7 +1159,7 @@
   width: 25%;
 }
 .connected-journey .journey-brief-evidence thead th {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 400;
 }
 .connected-journey .journey-brief-evidence tbody th {
@@ -1071,6 +1203,7 @@
 .connected-journey footer {
   margin-top: 32px;
   padding-top: 16px;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 1180px) {
@@ -1132,8 +1265,20 @@
   .connected-journey .journey-rail .brand {
     font-size: 0.9375rem;
   }
-  .connected-journey .journey-nav small {
+  .connected-journey .journey-nav button small {
     display: none;
+  }
+  .connected-journey .journey-quality-charts {
+    grid-template-columns: 1fr;
+  }
+  .connected-journey .journey-quality-charts figcaption {
+    margin-bottom: 0;
+  }
+  .connected-journey #review-stage:has(.journey-evidence) + .action-bar .fine {
+    display: none;
+  }
+  .connected-journey #review-stage:has(.journey-evidence) + .action-bar button {
+    width: 100%;
   }
   .connected-journey .journey-proposal {
     grid-template-columns: 1fr;
@@ -1153,6 +1298,7 @@
     margin-top: 8px;
   }
   .connected-journey .finance-layout,
+  .connected-journey .journey-comparison,
   .connected-journey .decision-layout {
     grid-template-columns: 1fr;
   }
@@ -1241,13 +1387,14 @@
     gap: 4px;
   }
   .connected-journey .journey-nav button {
+    grid-template-columns: 1fr;
+    grid-template-rows: 24px 1fr;
+    justify-items: center;
+    align-items: start;
     font-size: 0.875rem;
     text-align: center;
-    padding: 8px 4px;
+    padding: 8px 2px;
     min-height: 48px;
-  }
-  .connected-journey .journey-nav button small {
-    display: none;
   }
   .connected-journey .journey-nav button[aria-current="page"] {
     box-shadow: none;
@@ -1255,10 +1402,10 @@
   .connected-journey .journey-topbar {
     padding: 12px 20px;
     min-height: 44px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .connected-journey .journey-topbar .mode {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .connected-journey .shell {
     padding: 24px 20px;
@@ -1270,7 +1417,7 @@
     font-size: 1rem;
   }
   .connected-journey .journey-audience {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
   .connected-journey .journey-proposal {
     margin: 24px 0;
@@ -1452,7 +1599,7 @@
     gap: 12px;
   }
   .connected-journey .drawer-header .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .connected-journey .action-bar {
     align-items: stretch;
@@ -1464,6 +1611,17 @@
   .connected-journey footer span {
     display: block;
     margin-bottom: 8px;
+  }
+}
+@media (max-width: 350px) {
+  .connected-journey .journey-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .connected-journey .journey-nav button {
+    grid-template-columns: 24px 1fr;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

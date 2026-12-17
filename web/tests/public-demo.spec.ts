@@ -78,9 +78,10 @@ test("public search degrades to keywords and inspects the selected case's exact 
       page.getByRole("radio", { name: "Live AI review" }),
     ).toHaveCount(0);
     await view(page, "Evidence");
+    await expect(page.locator("#evidence-highlights-title")).toBeFocused();
     await expect(
       panel.getByRole("heading", { name: "Search case documents" }),
-    ).toBeFocused();
+    ).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(input).toBeFocused();
     await expect(
@@ -203,7 +204,9 @@ test("a late, invalid model cannot replace a new query or supply unverified resu
 }) => {
   const pending = Promise.withResolvers<void>();
   const started = Promise.withResolvers<void>();
+  let downloads = 0;
   await page.route("**/models/potion-8m-v1.bin", async (route) => {
+    downloads++;
     started.resolve();
     await pending.promise;
     await route.fulfill({ status: 200, body: "corrupt model" });
@@ -215,10 +218,14 @@ test("a late, invalid model cannot replace a new query or supply unverified resu
   await input.fill("complex cases");
   await input.press("Enter");
   await started.promise;
+  await expect(panel.getByRole("progressbar")).toBeVisible();
   await input.fill("costs");
+  await expect(panel.getByRole("progressbar")).toHaveCount(0);
   await input.press("Enter");
   pending.resolve();
   await expect(panel.getByRole("status")).toContainText(/keyword search only/i);
+  await expect(panel.getByRole("status")).toContainText("integrity check");
+  expect(downloads).toBe(1);
   await expect(panel.getByRole("listitem")).toHaveCount(1);
   await expect(panel.getByRole("listitem")).toContainText(
     "incremental monthly operating cost",
@@ -227,4 +234,100 @@ test("a late, invalid model cannot replace a new query or supply unverified resu
   await view(page, "Evidence");
   await expect(input).toHaveValue("costs");
   await expect(panel.getByRole("listitem")).toHaveCount(1);
+});
+
+test("offline search preserves the case and query, and retries only on request", async ({
+  page,
+  context,
+  modelRequests,
+}) => {
+  await page.goto("/demo");
+  await view(page, "Evidence");
+  const panel = page.getByRole("region", { name: "Search case documents" });
+  const status = panel.getByRole("status", { name: "Search status" });
+  const input = panel.getByRole("textbox");
+  await context.setOffline(true);
+  await input.fill("costs");
+  await input.press("Enter");
+  await expect(status).toContainText(/keyword search only.*offline/i);
+  await expect(panel.getByRole("listitem")).toContainText(
+    "incremental monthly operating cost",
+  );
+  await context.setOffline(false);
+  expect(modelRequests).toEqual([]);
+  await panel.getByRole("button", { name: "Retry model download" }).click();
+  await expect(status).toContainText("couldn’t be downloaded");
+  await expect(input).toHaveValue("costs");
+  await expect(input).toBeFocused();
+  await expect(panel.getByRole("listitem")).toContainText(
+    "incremental monthly operating cost",
+  );
+  expect(modelRequests).toEqual(["/models/potion-8m-v1.bin"]);
+});
+
+test("download reports actual bytes, treats compressed lengths as unknown and drops stale progress", async ({
+  page,
+}) => {
+  // Hold each response between chunks so progress is observable even on fast CI.
+  await page.addInitScript(() => {
+    const nativeFetch = window.fetch.bind(window);
+    let downloads = 0;
+    window.fetch = (input, init) => {
+      const url = new URL(
+        input instanceof Request ? input.url : input.toString(),
+        location.href,
+      );
+      if (url.pathname !== "/models/potion-8m-v1.bin")
+        return nativeFetch(input, init);
+      const headers = new Headers({ "content-length": "100000" });
+      if (++downloads === 2) headers.set("content-encoding", "gzip");
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new Uint8Array(25000));
+          window.addEventListener(
+            "finish-test-model",
+            () => {
+              controller.enqueue(new Uint8Array(75000));
+              controller.close();
+            },
+            { once: true },
+          );
+        },
+      });
+      return Promise.resolve(new Response(stream, { headers }));
+    };
+  });
+  await page.goto("/demo");
+  await view(page, "Evidence");
+  const panel = page.getByRole("region", { name: "Search case documents" });
+  const progress = panel.getByRole("progressbar", {
+    name: "Search model download",
+  });
+  const input = panel.getByRole("textbox");
+  await input.fill("costs");
+  await input.press("Enter");
+  await expect(progress).toHaveJSProperty("value", 25000);
+  await expect(progress).toHaveJSProperty("max", 100000);
+  await expect(progress).toHaveAttribute(
+    "aria-valuetext",
+    "25% · 25 kB received",
+  );
+  await expect(panel).toContainText("25% · 25 kB received");
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("finish-test-model")),
+  );
+  await expect(panel.getByRole("status")).toContainText("integrity check");
+  await panel.getByRole("button", { name: "Retry model download" }).click();
+  await expect(panel).toContainText("25 kB received");
+  await expect(progress).toHaveJSProperty("position", -1);
+  await expect(progress).not.toHaveAttribute("aria-valuetext");
+  await view(page, "Overview");
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("finish-test-model")),
+  );
+  await view(page, "Evidence");
+  await expect(input).toHaveValue("costs");
+  await expect(progress).toHaveCount(0);
+  await expect(panel.getByRole("status")).toBeEmpty();
+  await expect(panel.getByRole("listitem")).toHaveCount(0);
 });

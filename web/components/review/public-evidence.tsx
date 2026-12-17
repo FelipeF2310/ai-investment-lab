@@ -1,8 +1,13 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReviewWorkspace } from "@/lib/domain/workspace";
+import { EvidenceAnswer, type CheckedAnswer } from "./evidence-answer";
 import type { Packet, SourceRef } from "@/lib/domain";
-import { searchPublicEvidence } from "@/lib/domain/public-search";
+import {
+  searchPublicEvidence,
+  type ModelProgress,
+} from "@/lib/domain/public-search";
 import styles from "./public-evidence.module.css";
 
 type Props = {
@@ -10,16 +15,52 @@ type Props = {
   active: boolean;
   inspectedSmoke?: true;
   onSource: (reference: SourceRef) => void;
+  visitor?: ReviewWorkspace;
 };
 type SearchState =
-  | { status: "idle" | "loading" | "error" }
+  | { status: "idle" | "error" }
+  | { status: "loading"; progress?: ModelProgress }
   | {
       status: "ready";
       result: Awaited<ReturnType<typeof searchPublicEvidence>>;
+      request: number;
+      question: string;
+      references: SourceRef[];
       expanded: boolean;
+      answer?: CheckedAnswer;
     };
 
 const previewCount = 3;
+const fallback = {
+  offline: "You were offline. Reconnect to download the model.",
+  timeout: "The model download timed out.",
+  integrity: "The model file failed its integrity check and was discarded.",
+  download: "The search model couldn’t be downloaded.",
+};
+
+function DownloadProgress({ progress }: { progress?: ModelProgress }) {
+  const { received = 0, total } = progress ?? {};
+  const amount =
+    received < 1_000
+      ? `${received} B`
+      : received < 1_000_000
+        ? `${Math.floor(received / 1_000)} kB`
+        : `${(received / 1_000_000).toFixed(1)} MB`;
+  const detail = total
+    ? `${Math.floor((received / total) * 100)}% · ${amount} received`
+    : `${amount} received`;
+  return (
+    <div className={styles.progress}>
+      <progress
+        aria-label="Search model download"
+        aria-valuetext={total ? detail : undefined}
+        max={total}
+        value={total ? received : undefined}
+      />
+      <span aria-hidden="true">{detail}</span>
+    </div>
+  );
+}
 
 export function PublicEvidence(props: Props) {
   const { packet } = props;
@@ -31,11 +72,18 @@ export function PublicEvidence(props: Props) {
   );
 }
 
-function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
+function CaseSearch({
+  packet,
+  active,
+  onSource,
+  inspectedSmoke,
+  visitor,
+}: Props) {
   const heading = useId();
   const help = useId();
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController | null>(null);
+  const sequence = useRef(0);
   const [query, setQuery] = useState("");
   const [state, setState] = useState<SearchState>({ status: "idle" });
 
@@ -54,11 +102,12 @@ function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
     setState({ status: "idle" });
   }
 
-  async function search(value: string) {
+  async function search(value: string, retry = false) {
     const question = value.trim();
     if (!active || !question || question.length > 200) return;
     pending.current?.abort();
     const controller = new AbortController();
+    const request = ++sequence.current;
     pending.current = controller;
     setQuery(question);
     setState({ status: "loading" });
@@ -67,9 +116,21 @@ function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
         packet,
         question,
         controller.signal,
+        (progress) => {
+          if (!controller.signal.aborted)
+            setState({ status: "loading", progress });
+        },
+        retry,
       );
       if (!controller.signal.aborted)
-        setState({ status: "ready", result, expanded: false });
+        setState({
+          status: "ready",
+          result,
+          expanded: false,
+          request,
+          question,
+          references: result.results.map((match) => match.reference),
+        });
     } catch {
       if (!controller.signal.aborted) setState({ status: "error" });
     } finally {
@@ -97,9 +158,10 @@ function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
     >
       <h2 id={heading}>Search case documents</h2>
       <p id={help} className={styles.help}>
-        Search this synthetic case with an on-device AI model (8 MB on first
-        use). Your question stays in this browser. Results are original
-        passages.
+        Search original passages in this synthetic case. Search runs in your
+        browser and downloads an 8 MB model on first use.
+        {visitor &&
+          " For a cited AI answer, search first, then choose Ask the evidence."}
       </p>
       <form
         className={styles.controls}
@@ -153,27 +215,63 @@ function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
           </button>
         )}
       </div>
-      <p role="status" className={styles.status}>
-        {state.status === "loading" &&
-          "Searching… The first search may take a moment to load the on-device model."}
+      <p role="status" aria-label="Search status" className={styles.status}>
+        {state.status === "loading" && "Loading the on-device search model…"}
         {ready && (
           <>
-            <strong>
-              {ready.result.mode === "hybrid"
-                ? "On-device AI and keywords."
-                : "Keyword search only. The on-device AI model is unavailable."}
-            </strong>{" "}
+            {ready.result.issue ? (
+              <>
+                <strong>Keyword search only.</strong>{" "}
+                {fallback[ready.result.issue]}
+              </>
+            ) : (
+              <strong>On-device AI and keywords.</strong>
+            )}{" "}
             {count
               ? `${count === 5 ? "Top 5 passages" : count === 1 ? "1 matching passage" : count + " matching passages"}. Inspect the source to check what it supports.`
               : "No matching passages. Try a different keyword."}
           </>
         )}
       </p>
+      {state.status === "loading" && (
+        <DownloadProgress progress={state.progress} />
+      )}
+      {ready?.result.issue && (
+        <button
+          type="button"
+          className="source-link"
+          onClick={() => {
+            input.current?.focus();
+            void search(ready.question, true);
+          }}
+        >
+          Retry model download
+        </button>
+      )}
       {state.status === "error" && (
         <p role="alert" className={styles.error}>
           Search couldn’t load this case’s sources. Try Search again or inspect
           the sources in the comparison below.
         </p>
+      )}
+      {ready && visitor?.liveBinding && (
+        <EvidenceAnswer
+          key={ready.request}
+          binding={visitor.liveBinding}
+          policy={visitor.policy}
+          packet={packet}
+          question={ready.question}
+          references={ready.references}
+          onSource={onSource}
+          answer={ready.answer}
+          onAnswer={(answer) =>
+            setState((prev) =>
+              prev.status === "ready" && prev.request === ready.request
+                ? { ...prev, answer }
+                : prev,
+            )
+          }
+        />
       )}
       {ready && count > 0 && (
         <>
@@ -204,7 +302,13 @@ function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
             <button
               type="button"
               aria-expanded={ready.expanded}
-              onClick={() => setState({ ...ready, expanded: !ready.expanded })}
+              onClick={() =>
+                setState((prior) =>
+                  prior.status === "ready"
+                    ? { ...prior, expanded: !prior.expanded }
+                    : prior,
+                )
+              }
             >
               {ready.expanded
                 ? "Show fewer passages"
@@ -245,7 +349,7 @@ function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
             2026. The model reviewed the supplied evidence separately from this
             search. Your decision stays yours.{" "}
             <a
-              href="https://github.com/FelipeF2310/ai-investment-lab/blob/codex/public-demo/tasks/B04-B05_live_review.md#subsequent-actual-acceptance-december-2-2026"
+              href="https://github.com/FelipeF2310/ai-investment-lab/blob/codex/evidence-portfolio/tasks/B04-B05_live_review.md#subsequent-actual-acceptance-december-2-2026"
               target="_blank"
               rel="noopener noreferrer"
             >

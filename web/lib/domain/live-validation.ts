@@ -6,3 +6,9 @@ export function validateResult(value: unknown, schema: object) {
   validate ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
   return validate(value);
 }
+
+let answer: ValidateFunction | undefined;
+export function validateAnswer(value: unknown, schema: object) {
+  answer ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
+  return answer(value);
+}

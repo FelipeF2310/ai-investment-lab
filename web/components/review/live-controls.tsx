@@ -1,3 +1,4 @@
+import { RunDetails } from "./run-details";
 import type { LiveRun } from "@/lib/domain/live-review";
 import type { LiveState } from "@/lib/domain/live-state";
 
@@ -51,7 +52,11 @@ export function LiveControls({
       }
       aria-label="Review mode and execution"
     >
-      {visitor && <h2>Review this case</h2>}
+      {visitor && (
+        <h2 id="review-mode-title" tabIndex={-1}>
+          Review this case
+        </h2>
+      )}
       <fieldset className="review-mode-options">
         <legend className={visitor ? "sr-only" : undefined}>Review mode</legend>
         <label>
@@ -78,10 +83,10 @@ export function LiveControls({
           {visitor ? (
             <p className="fine">
               Requesting a review sends this synthetic case and its original
-              assumptions to OpenAI. Searches, edits and decisions stay in your
-              browser. The demo owner pays from a limited budget. Cancellation
-              may still incur a charge. If unavailable, choose Authored example
-              to continue.
+              assumptions to OpenAI. Your draft and scenario edits stay local.
+              The demo owner pays from a limited budget. Cancellation may still
+              incur a charge. If unavailable, choose Authored example to
+              continue.
             </p>
           ) : (
             <p className="fine">
@@ -126,6 +131,9 @@ export function LiveControls({
           >
             {message}
           </p>
+          {visitor && result?.status === "ready" && (
+            <RunDetails run={result.run} />
+          )}
           {result?.status === "ready" && (
             <p className="fine">
               {visitor ? (
@@ -171,8 +179,7 @@ export function LiveControls({
               </summary>
               <p>
                 {run.provider} · requested model {run.requested_model} ·{" "}
-                {run.elapsed_ms} ms. Usage is recorded when supplied; no dollar
-                cost is estimated.
+                {run.elapsed_ms} ms. Usage is recorded when supplied.
               </p>
               {run.attempts.map((attempt, index) => (
                 <details key={index}>

@@ -67,6 +67,7 @@ function responseFor(result: LiveResult) {
 export async function handleLiveReview(
   request: Request,
   options: ExecutionOptions = {},
+  answer?: (body: unknown, signal: AbortSignal) => Promise<Response>,
 ) {
   const deadlineAt = Date.now() + LIVE_TIMEOUT_MS;
   const invalid = () =>
@@ -122,6 +123,7 @@ export async function handleLiveReview(
         ),
       );
     }
+    if (answer) return await answer(value, controller.signal);
     return responseFor(
       await executeLiveReview(value, {
         ...options,

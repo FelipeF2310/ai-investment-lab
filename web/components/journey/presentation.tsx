@@ -91,14 +91,18 @@ export function JourneyNav({
         ["Evidence", "Claims & outcomes"],
         ["Value scenario", "Test the assumptions"],
         ["Decision brief", "Your next step"],
-      ].map(([name, detail], index) => (
+      ].map(([name, detail], index, steps) => (
         <button
           key={name}
           type="button"
           aria-label={name}
+          aria-description={`Step ${index + 1} of ${steps.length}`}
           aria-current={stage === index - 1 ? "page" : undefined}
           onClick={() => onNavigate(index - 1)}
         >
+          <span aria-hidden="true" className="journey-step-number">
+            {index + 1}
+          </span>
           <span>{name}</span>
           <small>{detail}</small>
         </button>
@@ -206,10 +210,9 @@ export function JourneyOverview({
       </section>
       {publicDemo ? (
         <details className="journey-method">
-          <summary>How the AI works and what was tested</summary>
+          <summary>How we tested it</summary>
           <p>
-            <strong>Try it here.</strong> Search ranks passages from this case
-            using keywords and a small{" "}
+            <strong>Search runs in your browser.</strong> Keywords and a small{" "}
             <a
               href="https://huggingface.co/minishlab/potion-base-8M"
               target="_blank"
@@ -217,27 +220,31 @@ export function JourneyOverview({
             >
               Model2Vec model
             </a>{" "}
-            that runs in your browser. If the model cannot load, keyword search
-            still works. The model sees source text and your query. It never
-            sees the authored assessment or your draft.
+            rank this case’s passages. If the download fails, keyword search
+            still works. Your draft stays on this device.
           </p>
           <p>
-            <strong>Check the judgment.</strong>{" "}
             {visitorReviews
-              ? "Each case opens with a prewritten example. Requesting a live review sends only the approved synthetic evidence, instructions and checks to OpenAI. The model can misinterpret a source. Code calculates rates, staff time and scenario values. You make the decision."
-              : "These three assessments are prewritten examples. Code calculates rates, staff time and scenario values. You decide what the evidence supports. The public site sends no questions to a hosted AI service."}
+              ? "After a search, Ask the evidence lets you send your question and selected passages to OpenAI. Live AI review instead uses the full original case, independent of your search. Both require an explicit request and share one limited allowance."
+              : "These three assessments are prewritten examples. The static version sends no questions to a hosted AI service."}
           </p>
           <p>
-            <strong>Earlier development tests.</strong> A reviewer model
-            received selected passages, returned structured findings and cited
-            its sources. Of two follow-up development cases, one timed out. The
-            other matched five prewritten factual checks, but two findings cited
-            the same evidence on opposing sides. Those tests used a separate
-            document collection. Only the three synthetic cases are public here.
+            <strong>One hosted review.</strong> On December 17, 2026, the AI
+            flagged a drop from 92% to 80% in complex cases in the Quality
+            regression example. The app flagged two citations used on both
+            sides. Those rows contributed to the overall gain calculation and
+            challenged readiness to expand.
+          </p>
+          <p>
+            <strong>Limits of the checks.</strong> Browser tests cover search,
+            simulated failures and late responses. On a separate development
+            collection, one review timed out and another gave an answer with
+            ambiguous citation roles. Overall accuracy and usability with real
+            reviewers remain unmeasured.
           </p>
           <p>
             <a
-              href="https://github.com/FelipeF2310/ai-investment-lab/blob/codex/public-demo/docs/06_demo_and_interview.md"
+              href="https://github.com/FelipeF2310/ai-investment-lab/blob/codex/evidence-portfolio/docs/06_demo_and_interview.md"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -266,9 +273,11 @@ export function JourneyOverview({
 }
 
 export function JourneyAssessment({
+  reviewLink,
   data,
   liveNotice,
 }: {
+  reviewLink?: boolean;
   data: ReviewWorkspace;
   liveNotice?: string;
 }) {
@@ -297,6 +306,13 @@ export function JourneyAssessment({
                 : "Authored example"}
           </strong>
           <span>Separate from your decision</span>
+          {reviewLink && (
+            <a href="#review-mode-title">
+              {liveNotice || data.liveRun
+                ? "Review controls"
+                : "Try live AI review"}
+            </a>
+          )}
         </div>
       </section>
     </>
@@ -386,6 +402,83 @@ function qualityRow(
       );
 }
 
+function qualityComparison(data: ReviewWorkspace, slice: string) {
+  const baseline = qualityRow(data, slice, "baseline");
+  const candidate = qualityRow(data, slice, "candidate");
+  const delta =
+    baseline?.quality_rate != null && candidate?.quality_rate != null
+      ? (candidate.quality_rate - baseline.quality_rate) * 100
+      : null;
+  return { baseline, candidate, delta };
+}
+
+function changeLabel(delta: number | null) {
+  if (delta == null) return "Unknown";
+  return `${delta > 0 ? "+" : ""}${number(delta, 1)} pp`;
+}
+
+export function EvidenceHighlights({ data }: { data: ReviewWorkspace }) {
+  const complex = qualityComparison(data, "complex");
+  const overall = data.quality.totals.candidate;
+  const delta = complex.delta;
+  const magnitude = delta == null ? null : number(Math.abs(delta), 1);
+  const change =
+    delta == null
+      ? "cannot be compared"
+      : delta === 0
+        ? "held steady"
+        : `${delta > 0 ? "rose" : "fell"} ${magnitude} percentage ${magnitude === "1.0" ? "point" : "points"}`;
+
+  return (
+    <section
+      className="journey-highlights"
+      aria-labelledby="evidence-highlights-title"
+    >
+      <h2 id="evidence-highlights-title" tabIndex={-1}>
+        Observed quality in complex cases {change}
+      </h2>
+      <p>
+        <strong>{number(overall?.unresolved)} unresolved</strong> across{" "}
+        {number(overall?.eligible)} candidate cases
+        {overall?.unresolved ? (
+          <>, including {number(complex.candidate?.unresolved)} complex cases</>
+        ) : null}
+        . Only reviewed outcomes count toward observed quality.
+      </p>
+      <div className="journey-quality-charts">
+        {["Complex", "Routine", "Overall"].map((name) => {
+          const group = qualityComparison(data, name.toLowerCase());
+          return (
+            <figure key={name}>
+              <figcaption>
+                {name} <span>{changeLabel(group.delta)}</span>
+              </figcaption>
+              {(["baseline", "candidate"] as const).map((variant) => {
+                const rate = group[variant]?.quality_rate;
+                return (
+                  <div className="journey-chart-line" key={variant}>
+                    {variant === "baseline" ? "Baseline" : "Candidate"}
+                    <span className="journey-chart-track" aria-hidden="true">
+                      {rate != null && (
+                        <span style={{ width: `${rate * 100}%` }} />
+                      )}
+                    </span>
+                    <strong>{percent(rate)}</strong>
+                  </div>
+                );
+              })}
+            </figure>
+          );
+        })}
+      </div>
+      <p className="journey-caption">
+        Accepted outcomes among reviewed cases, on a 0–100% scale. Changes are
+        in percentage points (pp).
+      </p>
+    </section>
+  );
+}
+
 function QualityValue({
   row,
   variant,
@@ -460,8 +553,10 @@ export function JourneyEvidence({
           </thead>
           <tbody>
             {["complex", "routine", "overall"].map((slice) => {
-              const baseline = qualityRow(data, slice, "baseline");
-              const candidate = qualityRow(data, slice, "candidate");
+              const { baseline, candidate, delta } = qualityComparison(
+                data,
+                slice,
+              );
               const gates = data.checks.gates.filter((gate) =>
                 gate.id.endsWith(`:${slice}`),
               );
@@ -472,11 +567,6 @@ export function JourneyEvidence({
                   gate.status === "fail",
               );
               const unmet = gates.some((gate) => gate.status !== "pass");
-              const delta =
-                baseline?.quality_rate != null &&
-                candidate?.quality_rate != null
-                  ? (candidate.quality_rate - baseline.quality_rate) * 100
-                  : null;
               return (
                 <tr
                   key={slice}
@@ -523,9 +613,7 @@ export function JourneyEvidence({
                   </td>
                   <td className="journey-change">
                     <span className="journey-mobile-label">Change</span>
-                    {delta == null
-                      ? "Unknown"
-                      : `${delta > 0 ? "+" : ""}${number(delta, 1)} pp`}
+                    {changeLabel(delta)}
                   </td>
                   <td className="journey-coverage">
                     <span className="journey-mobile-label journey-coverage-label">
@@ -770,6 +858,96 @@ export function JourneyEvidence({
   );
 }
 
+function AssumptionRows({
+  priorFields,
+  fields,
+}: {
+  priorFields: ScenarioFields;
+  fields: ScenarioFields;
+}) {
+  const original = parseScenario(priorFields);
+  const current = parseScenario(fields);
+  return (Object.keys(scenarioLabels) as (keyof ScenarioFields)[]).map(
+    (key) => (
+      <tr key={key}>
+        <th scope="row">
+          {scenarioLabels[key]}
+          {!Object.is(original[key], current[key]) && (
+            <span className="journey-edited">Edited</span>
+          )}
+        </th>
+        <td>{priorFields[key].trim() || "Unknown"}</td>
+        <td>{fields[key].trim() || "Unknown"}</td>
+      </tr>
+    ),
+  );
+}
+
+export function ScenarioComparison({
+  data,
+  fields,
+}: {
+  data: ReviewWorkspace;
+  fields: ScenarioFields;
+}) {
+  const original = initialScenario(data.packet.economics);
+  const prior = computeEconomics(parseScenario(original));
+  const current = computeEconomics(parseScenario(fields));
+  const net = current.value_less_incremental_cost;
+  const changed = !sameScenario(fields, original);
+  return (
+    <section className="journey-comparison" aria-labelledby="compare-title">
+      <div>
+        <h3 id="compare-title">Compare with the original case</h3>
+        <p>
+          {changed
+            ? "Your decision brief uses the edited assumptions. The assessment stays tied to the original case."
+            : "You’re using the original assumptions. Edit a value above to see how the economics change."}
+        </p>
+        <p>
+          <strong>
+            {net == null
+              ? "The current monthly value is unavailable."
+              : net < 0
+                ? "Modeled capacity value falls short of recurring cost."
+                : net === 0
+                  ? "Modeled capacity value just covers recurring cost."
+                  : "Modeled capacity value exceeds recurring cost."}
+          </strong>{" "}
+          {net == null
+            ? "Check for missing or invalid inputs before deciding."
+            : "This estimate depends on how the team can use released time. Cash savings remain unproven."}
+        </p>
+      </div>
+      <table className="rationale-comparison">
+        <caption className="sr-only">
+          Original and current monthly scenario
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Input or result</th>
+            <th scope="col">Original</th>
+            <th scope="col">Current</th>
+          </tr>
+        </thead>
+        <tbody>
+          <AssumptionRows priorFields={original} fields={fields} />
+          <tr>
+            <th scope="row">Modeled capacity value</th>
+            <td>{money(prior.realized_capacity_value)}</td>
+            <td>{money(current.realized_capacity_value)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Value less recurring cost</th>
+            <td>{money(prior.value_less_incremental_cost)}</td>
+            <td>{money(net)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export function RationaleReview({
   priorFields,
   fields,
@@ -848,15 +1026,7 @@ export function RationaleReview({
           </tr>
         </thead>
         <tbody>
-          {(Object.keys(scenarioLabels) as (keyof ScenarioFields)[]).map(
-            (key) => (
-              <tr key={key}>
-                <th scope="row">{scenarioLabels[key]}</th>
-                <td>{priorFields[key].trim() || "Unknown"}</td>
-                <td>{fields[key].trim() || "Unknown"}</td>
-              </tr>
-            ),
-          )}
+          <AssumptionRows priorFields={priorFields} fields={fields} />
           {calculations.map(([label, before, after]) => (
             <tr key={label}>
               <th scope="row">{label}</th>

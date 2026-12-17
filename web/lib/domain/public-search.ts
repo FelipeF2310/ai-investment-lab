@@ -3,10 +3,25 @@ import { rankKeywords, tokens } from "./lexical";
 
 const modelHash =
   "fef2111c527618a8955b781587120e3ea232a085260b6a60d7e07020e34173c5";
+// Bound the decoded response to the size of the pinned v1 binary.
+const modelBytes = 7_956_036;
 const width = 256;
 type Match = { reference: SourceRef; title: string; text: string };
 type Encoder = (text: string) => Float32Array;
+export type ModelProgress = { received: number; total?: number };
+type ProgressListener = (progress: ModelProgress) => void;
+type ModelIssue = "offline" | "timeout" | "integrity" | "download";
+class ModelIntegrityError extends Error {}
+
+// A replacement query can join the same bounded download. Only the verified
+// encoder is cached after completion. A query never enters this cache.
 let cached: Promise<Encoder> | undefined;
+let progress: ModelProgress | undefined;
+const listeners = new Set<ProgressListener>();
+function report(next: ModelProgress) {
+  progress = next;
+  for (const listener of listeners) listener(next);
+}
 
 // Local inference over the pinned, quantized English Model2Vec vocabulary.
 // A failed or altered download never supplies vectors. No question, draft or
@@ -16,7 +31,8 @@ export async function loadEncoder(bytes: ArrayBuffer): Promise<Encoder> {
   const hash = Array.from(new Uint8Array(digest), (x) =>
     x.toString(16).padStart(2, "0"),
   ).join("");
-  if (hash !== modelHash) throw new Error("Embedding model identity changed.");
+  if (hash !== modelHash)
+    throw new ModelIntegrityError("Embedding model identity changed.");
   const length = new DataView(bytes).getUint32(0, true);
   const start = 4 + Math.ceil(length / 4) * 4;
   const words: string[] = JSON.parse(
@@ -62,13 +78,41 @@ export async function loadEncoder(bytes: ArrayBuffer): Promise<Encoder> {
     return vector;
   };
 }
-async function fetchEncoder() {
+async function fetchEncoder(retry: boolean) {
   const response = await fetch("/models/potion-8m-v1.bin", {
     signal: AbortSignal.timeout(15000),
     credentials: "omit",
+    cache: retry ? "reload" : "default",
   });
-  if (!response.ok) throw new Error("Model unavailable");
-  return loadEncoder(await response.arrayBuffer());
+  if (!response.ok || !response.body) throw new Error("Model unavailable");
+  // Content-Length can describe compressed bytes. The stream contains decoded
+  // bytes, so report a fraction only when those units are comparable.
+  const length = Number(response.headers.get("content-length"));
+  const encoding = response.headers.get("content-encoding");
+  const total =
+    (!encoding || encoding === "identity") &&
+    Number.isSafeInteger(length) &&
+    length > 0
+      ? length
+      : undefined;
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(modelBytes);
+  let received = 0;
+  report({ received, total });
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    if (received + chunk.value.byteLength > bytes.length) {
+      void reader.cancel().catch(() => {});
+      throw new ModelIntegrityError("Model exceeds expected size.");
+    }
+    bytes.set(chunk.value, received);
+    received += chunk.value.byteLength;
+    report({ received, total: total && received <= total ? total : undefined });
+  }
+  if (received !== bytes.length)
+    throw new ModelIntegrityError("Model size changed.");
+  return loadEncoder(bytes.buffer);
 }
 export function rankPublicSources(
   { sources, metrics }: Pick<Packet, "sources" | "metrics">,
@@ -145,21 +189,52 @@ export async function searchPublicEvidence(
   packet: Packet,
   query: string,
   signal: AbortSignal,
-): Promise<{ mode: "hybrid" | "keyword"; results: Match[] }> {
+  onProgress?: ProgressListener,
+  retry = false,
+): Promise<{
+  mode: "hybrid" | "keyword";
+  results: Match[];
+  issue?: ModelIssue;
+}> {
   signal.throwIfAborted();
   let encode: Encoder | undefined;
+  let issue: ModelIssue | undefined;
+  const unsubscribe = () => {
+    if (onProgress) listeners.delete(onProgress);
+  };
   try {
-    cached ??= fetchEncoder().catch((error) => {
-      cached = undefined;
-      throw error;
-    });
+    if (!cached && navigator.onLine === false) throw new Error("Offline");
+    if (onProgress) {
+      listeners.add(onProgress);
+      signal.addEventListener("abort", unsubscribe, { once: true });
+      if (progress) onProgress(progress);
+    }
+    cached ??= fetchEncoder(retry)
+      .finally(() => {
+        progress = undefined;
+      })
+      .catch((error) => {
+        cached = undefined;
+        throw error;
+      });
     encode = await cached;
-  } catch {
-    // UI explicitly reports reduced functionality. A later search can retry.
+  } catch (error) {
+    issue =
+      error instanceof ModelIntegrityError
+        ? "integrity"
+        : navigator.onLine === false
+          ? "offline"
+          : error instanceof DOMException && error.name === "TimeoutError"
+            ? "timeout"
+            : "download";
+  } finally {
+    unsubscribe();
+    signal.removeEventListener("abort", unsubscribe);
   }
   signal.throwIfAborted();
   return {
     mode: encode ? "hybrid" : "keyword",
+    issue,
     results: rankPublicSources(packet, query, encode),
   };
 }

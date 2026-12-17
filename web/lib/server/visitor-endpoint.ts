@@ -1,3 +1,4 @@
+import { answerQuestion } from "./visitor-answer";
 import { handleLiveReview } from "./live-endpoint";
 import { visitorOrigin, visitorConfig } from "./visitor-config";
 import { privateStore, visitorProvider } from "./visitor-provider";
@@ -30,6 +31,12 @@ export default {
       requests: Number(env.AIL_VISITOR_REQUEST_LIMIT),
       micros: Number(env.AIL_VISITOR_BUDGET_MICROUSD),
     });
-    return handleLiveReview(request, { provider, config });
+    return handleLiveReview(
+      request,
+      { provider, config },
+      request.headers.get("X-Evidence-Question") === "1"
+        ? (body, signal) => answerQuestion(body, signal, config, provider)
+        : undefined,
+    );
   },
 };

@@ -433,3 +433,200 @@ test("adopted wording stays bound through mode changes, a new run and both undo 
   });
   expect(posts).toHaveLength(2);
 });
+
+// No question request leaves this isolated browser test. Keep the wire
+// format and allowed source identities explicit.
+const askButton = (page: Page) =>
+  page.getByRole("button", { name: "Ask the evidence", exact: true });
+const exampleQuestion = "How many complex cases were successful?";
+async function prepareQuestion(page: Page) {
+  await page.goto("/");
+  await view(page, "Evidence");
+  await page
+    .getByRole("button", { name: exampleQuestion, exact: true })
+    .click();
+  await expect(askButton(page)).toBeVisible();
+}
+function answerDouble(route: Route) {
+  const body = route.request().postDataJSON();
+  return {
+    request_id: body.request_id,
+    answer_version: body.answer_version,
+    binding: body.binding,
+    model: "gpt-6.2-sol",
+    elapsed_ms: 52,
+    usage: { input_tokens: 90, output_tokens: 10, total_tokens: 100 },
+    status: "answered",
+    answer: "Controlled answer about the complex subgroup.",
+    citations: ["pilot-data/m2", "pilot-data/m4"],
+  };
+}
+
+test("local search, consent, inspectable answer and returning without another billable request", async ({
+  page,
+  posts,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepareQuestion(page);
+  const assessmentBefore = await assessment(page).innerText();
+  expect(posts).toHaveLength(0);
+  await askButton(page).click();
+  await expect.poll(() => posts.length).toBe(1);
+  const request = posts[0].request();
+  const body = request.postDataJSON();
+  expect(request.headers()["x-evidence-question"]).toBe("1");
+  expect(body).toEqual({
+    request_id: expect.any(String),
+    request_version: "1.0",
+    answer_version: "case-answer-v1",
+    question: exampleQuestion,
+    binding: expect.objectContaining({
+      evidence_digest: digest({ packet, policy }),
+    }),
+    passages: expect.arrayContaining(["pilot-data/m4"]),
+  });
+  const answer = answerDouble(posts[0]);
+  await posts[0].fulfill({ json: answer });
+  await expect(page.getByText(answer.answer)).toBeVisible();
+  const inspect = page.getByRole("button", {
+    name: "Inspect answer source pilot-data/m4",
+  });
+  await inspect.click();
+  await expect(page.getByRole("dialog").locator(".cited p")).toContainText(
+    "successful=80",
+  );
+  await page.keyboard.press("Escape");
+  await expect(inspect).toBeFocused();
+  await page.getByText("What the AI used", { exact: true }).click();
+  await expect(
+    page.getByRole("button", {
+      name: "Inspect supplied passage pilot-data/m4",
+    }),
+  ).toBeVisible();
+  expect(await assessment(page).innerText()).toBe(assessmentBefore);
+  await view(page, "Value scenario");
+  await view(page, "Evidence");
+  await expect(page.getByText(answer.answer)).toBeVisible();
+  await expect(askButton(page)).toHaveCount(0);
+  await page
+    .getByLabel("Search documents", { exact: true })
+    .fill("What costs are included?");
+  await expect(page.getByText(answer.answer)).toHaveCount(0);
+  expect(posts).toHaveLength(1);
+});
+
+test("invalid citations, cooldown and insufficient evidence keep passages available", async ({
+  page,
+  posts,
+}) => {
+  await prepareQuestion(page);
+  const next = async () => {
+    const before = posts.length;
+    await askButton(page).click();
+    await expect.poll(() => posts.length).toBe(before + 1);
+    return posts[before];
+  };
+  const first = await next();
+  await first.fulfill({
+    json: { ...answerDouble(first), citations: ["pilot-data/unseen"] },
+  });
+  await expect(page.getByText(/No AI answer is available/)).toBeVisible();
+  await expect(page.getByText(answerDouble(first).answer)).toHaveCount(0);
+  await (await next()).fulfill({ status: 429, json: { error: "cooldown" } });
+  await expect(page.getByText(/Wait a minute/)).toBeVisible();
+  const last = await next();
+  await last.fulfill({
+    json: {
+      ...answerDouble(last),
+      status: "insufficient",
+      citations: [],
+      answer: "",
+    },
+  });
+  await expect(page.getByText(/No conclusion was drawn/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^Inspect m4 in/ }),
+  ).toBeVisible();
+  expect(posts).toHaveLength(3);
+});
+
+test("a late answer cannot override an edited question, case switch or timed-out request", async ({
+  page,
+  posts,
+}) => {
+  await page.addInitScript(() => {
+    const actual = window.fetch;
+    window.fetch = (url, opts) =>
+      String(url) === "/api/review"
+        ? actual(url, { ...opts, signal: undefined })
+        : actual(url, opts);
+  });
+  await page.clock.install();
+  await prepareQuestion(page);
+  const search = page.getByRole("button", {
+    name: exampleQuestion,
+    exact: true,
+  });
+  const ask = async () => {
+    const before = posts.length;
+    await askButton(page).click();
+    await expect.poll(() => posts.length).toBe(before + 1);
+    return posts[before];
+  };
+  async function deliver(route: Route) {
+    const pending = page.waitForResponse(
+      (r) =>
+        r.request().postDataJSON()?.request_id ===
+        route.request().postDataJSON().request_id,
+    );
+    await route.fulfill({ json: answerDouble(route) });
+    await pending;
+    await expect(page.getByText(answerDouble(route).answer)).toHaveCount(0);
+  }
+  const first = await ask();
+  await page
+    .getByLabel("Search documents", { exact: true })
+    .fill("different question");
+  await deliver(first);
+  await search.click();
+  const second = await ask();
+  await page
+    .getByLabel("Example case", { exact: true })
+    .selectOption("supported-pilot");
+  await deliver(second);
+  await page
+    .getByLabel("Example case", { exact: true })
+    .selectOption("quality-regression");
+  await view(page, "Evidence");
+  await search.click();
+  const third = await ask();
+  await page.clock.fastForward(36000);
+  await expect(page.getByText(/answer took too long/)).toBeVisible();
+  await deliver(third);
+  await expect(askButton(page)).toBeEnabled();
+  expect(posts).toHaveLength(3);
+});
+
+test("live shortcuts focus the right controls and explain execution without implying approval", async ({
+  page,
+  posts,
+}) => {
+  await page.goto("/");
+  await view(page, "Evidence");
+  await page.getByRole("link", { name: "Try live AI review" }).click();
+  const title = page.getByRole("heading", { name: "Review this case" });
+  await expect(title).toBeFocused();
+  await live(page).check();
+  await view(page, "Overview");
+  await page.getByRole("button", { name: "Go to review controls" }).click();
+  await expect(title).toBeFocused();
+  const input = await request(page, posts, "Request live review");
+  await posts[0].fulfill({ json: ready(input, "controlled-review") });
+  await page.getByText("How this AI review was produced").click();
+  await expect(page.getByText("50 (20 in, 30 out)")).toBeVisible();
+  await expect(page.getByText(/Only you can record a decision/)).toBeVisible();
+  await view(page, "Overview");
+  await page.getByRole("button", { name: "Inspect the live findings" }).click();
+  await expect(page.locator("#findings-title")).toBeFocused();
+  expect(posts).toHaveLength(1);
+});

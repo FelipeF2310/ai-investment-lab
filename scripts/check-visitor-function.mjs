@@ -26,11 +26,13 @@ const model = "gpt-6.2-sol";
 const ledger = {
   version: 1,
   model,
-  allocation: { micros: 140000, requests: 2 },
+  allocation: { micros: 280000, requests: 4 },
   entries: [],
 };
 let revision = 1;
 let events = [];
+let counted;
+let questionMode = false;
 agent
   .get(new URL(blob).origin)
   .intercept({ path: new URL(blob).pathname + "?cache=0", method: "GET" })
@@ -79,6 +81,7 @@ globalThis.fetch = async (target, options) => {
   }
   if (addr === "https://api.openai.com/v1/responses/input_tokens") {
     events.push("controlled-count");
+    counted = JSON.parse(options.body);
     return Response.json({
       object: "response.input_tokens",
       input_tokens: 100,
@@ -86,6 +89,29 @@ globalThis.fetch = async (target, options) => {
   }
   if (addr === "https://api.openai.com/v1/responses") {
     events.push("controlled-generation");
+    const payload = JSON.parse(options.body);
+    for (const key of Object.keys(counted))
+      assert.deepEqual(payload[key], counted[key]);
+    assert.equal(payload.store, false);
+    assert.equal(
+      payload.text.format.name,
+      questionMode ? "case_answer" : "evidence_review_draft",
+    );
+    if (questionMode) {
+      const selection = JSON.parse(payload.input[0].content[0].text);
+      assert.deepEqual(Object.keys(selection).sort(), [
+        "demonstration_policy",
+        "passages",
+        "question",
+      ]);
+      assert.equal(selection.question, "How did complex quality change?");
+      assert.deepEqual(selection.passages.map((p) => p.id).sort(), [
+        "pilot-data/m1",
+        "pilot-data/m2",
+        "pilot-data/m3",
+        "pilot-data/m4",
+      ]);
+    }
     return Response.json({
       id: "controlled-response",
       model,
@@ -94,7 +120,20 @@ globalThis.fetch = async (target, options) => {
       output: [
         {
           type: "message",
-          content: [{ type: "output_text", text: JSON.stringify(draft) }],
+          content: [
+            {
+              type: "output_text",
+              text: JSON.stringify(
+                questionMode
+                  ? {
+                      status: "answered",
+                      answer: "Controlled comparison.",
+                      citations: ["pilot-data/m2", "pilot-data/m4"],
+                    }
+                  : draft,
+              ),
+            },
+          ],
         },
       ],
     });
@@ -104,7 +143,7 @@ globalThis.fetch = async (target, options) => {
 process.env.AIL_VISITOR_REVIEW_KEY = "";
 process.env.AIL_VISITOR_BLOB_TOKEN = "";
 const { default: entry } = await import("../web/showcase/.visitor/review.mjs");
-function send(origin = url) {
+function send(origin = url, question = false, requestId = "test-1") {
   return entry.fetch(
     new Request(url + "/api/review", {
       method: "POST",
@@ -113,10 +152,18 @@ function send(origin = url) {
         origin,
         "Content-Type": "application/json",
         "X-Review-Request": "1",
+        ...(question ? { "X-Evidence-Question": "1" } : {}),
       },
       body: JSON.stringify({
         request_version: "1.0",
-        request_id: "test-1",
+        request_id: requestId,
+        ...(question
+          ? {
+              answer_version: "case-answer-v1",
+              question: "How did complex quality change?",
+              passages: ["pilot-data/m4"],
+            }
+          : {}),
         binding,
       }),
     }),
@@ -129,8 +176,8 @@ Object.assign(process.env, {
   AIL_VISITOR_REVIEW_KEY: "controlled-fake",
   AIL_VISITOR_LIVE_ENABLED: "true",
   AIL_VISITOR_BLOB_TOKEN: "vercel_blob_rw_test_controlled",
-  AIL_VISITOR_REQUEST_LIMIT: "2",
-  AIL_VISITOR_BUDGET_MICROUSD: "140000",
+  AIL_VISITOR_REQUEST_LIMIT: "4",
+  AIL_VISITOR_BUDGET_MICROUSD: "280000",
 });
 assert.equal((await send("https://example.invalid")).status, 403);
 const resp = await send();
@@ -138,10 +185,29 @@ const json = await resp.json();
 
 assert.equal(json.status, "ready");
 assert.equal(revision, 4);
+questionMode = true;
+assert.equal((await send("https://example.invalid", true, "ask")).status, 403);
+assert.deepEqual(await (await send(url, true, "ask")).json(), {
+  error: "cooldown",
+});
+// Advance only the in-process mock clock for the next visitor.
+ledger.entries[0].at -= 61_000;
+const answered = await (await send(url, true, "ask")).json();
+assert.equal(answered.status, "answered");
+assert.deepEqual(answered.citations, ["pilot-data/m2", "pilot-data/m4"]);
+assert.equal(ledger.entries.length, 2);
+assert.equal(revision, 7);
 const second = await send();
 const failure = await second.json();
 assert.match(failure.error.message, /allowance/);
 assert.deepEqual(events, [
+  "read",
+  "write:count_reserved",
+  "controlled-count",
+  "write:generation_reserved",
+  "controlled-generation",
+  "write:observed",
+  "read",
   "read",
   "write:count_reserved",
   "controlled-count",

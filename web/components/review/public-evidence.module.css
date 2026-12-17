@@ -13,7 +13,7 @@
 .status,
 .error {
   color: var(--color-text-muted);
-  font-size: var(--text-label);
+  font-size: 0.9375rem;
   max-width: 80ch;
   margin: 0 0 var(--space-3);
 }
@@ -27,6 +27,38 @@
 
 .controls input {
   min-width: 0;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  max-width: 44rem;
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress progress {
+  flex: 1 1 10rem;
+  accent-color: var(--color-action);
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress progress:indeterminate {
+    appearance: none;
+    height: var(--space-2);
+    border: none;
+    border-radius: var(--radius-control);
+    background: var(--color-border);
+  }
+
+  .progress progress:indeterminate::-webkit-progress-bar {
+    background: transparent;
+  }
 }
 
 .examples,
