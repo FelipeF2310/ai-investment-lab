@@ -4,7 +4,7 @@
 
 Show a reviewer discovering a consequential weakness in an AI expansion proposal, tracing it to evidence, understanding the economics, and recording a useful next action. Present only capabilities actually implemented and results actually measured.
 
-The supplied wireframe uses authored, synthetic examples. Until the live adapter is built and evaluated, introduce it as an interaction prototype. When live mode exists, show its model/run provenance and preserve the ability to review its failures.
+The connected application opens with authored synthetic cases. The prepared workstation also supports current document search and inspection of historical model outputs. Browser generation stays disabled. Keep the authored assessment, recorded recommendation and human decision separate.
 
 ## Five-minute walkthrough
 
@@ -18,6 +18,14 @@ The supplied wireframe uses authored, synthetic examples. Until the live adapter
 | 6. Human decision | Record revise or test more, with rationale | “The person owns the decision. The record preserves the evidence, versions, assumptions, unresolved issues and next review.” |
 
 The synthetic sample does not establish statistical significance or causal benefit. If asked why a routine-only continuation is proposed, explain that scope identification must itself be reliable; do not assume an unbuilt routing capability.
+
+## Inspect the underlying documents
+
+On the prepared workstation, choose **Evidence → Search case documents**. Search for **correction minutes cost**. Open a page or row and check its location, version and text. Repeat with an absent term to see the difference between no match and missing data. A search cannot create a recommendation.
+
+In Quality regression or Supported pilot, choose **Inspect recorded document review**. Open a finding and its cited passage. The recording uses an earlier selector and is exported separately from the decision. When the same passage has opposing labels, inspect the factual statement and the claim it challenges. One page cannot count as two independent sources. Missing evidence has no recording matching its current inputs.
+
+For a public demonstration, leave the private switches off. Describe the development result in aggregate only. Two targeted v2 inputs produced one timeout and one answer. The answer preserved a scoped quality improvement, higher total effort and the conditional nature of the economics. Its citation roles required interpretation. The comparison remains incomplete.
 
 ## Two short supporting demonstrations
 

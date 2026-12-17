@@ -242,7 +242,15 @@ Open http://127.0.0.1:3213/ and choose **Evidence → Search case documents**. T
 The supplemental recorded-document panel makes no model requests. By default its route has no available recording. A local integration owner can select verified private captures in the fixed ignored recording manifest and launch a loopback preview with `AIL_LOCAL_DOCUMENT_RECORDINGS=true`; this is a recorded fallback, not a new live review. Do not publish that manifest, private sources or captures. The usual human decision/export path stays separate.
 
 
-### Current Thursday checkpoint
+### Current document checkpoint · December 17
+
+Search uses the current local index across all three cases. Quality regression and Supported pilot also have separately selected historical outputs on the prepared workstation. The earlier Missing evidence recording was excluded because the case changed. Shared citation roles are labeled together in the viewer and preserved in the export.
+
+The two known v2 development inputs yielded one timeout and one answer. The remaining offline review ran once on 84c4ced with a specific 90-second exception. The response arrived in 27.620 seconds. All five prewritten factual checks matched, with ambiguity about the direction of three references across two findings. This is limited development evidence. The paired assessment, formal B09 scoring and structured human walkthroughs remain incomplete.
+
+The canonical campaign has consumed 82/200 requests with $1.972256 reserved and a $0.984778 known estimate. Both prior generation timeouts remain fully reserved. The single-use exception is consumed. Do not replay it. See the [current task](tasks/THURSDAY_DELIVERY_2026_12_03.md) and [demo walkthrough](docs/06_demo_and_interview.md).
+
+### Historical Thursday checkpoints
 
 Review [draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9), branch `codex/thursday-delivery`, stacked on the approved connected design. The action/reference implementation and targeted-generation checkpoint is `5459d9b99476dee18d2b46f3e3497f8cc6927fe1`: full Node 24 verification passed **98 root tests and 194 web/browser tests**, fixtures, TypeScript and production build. Subsequent checkpoints follow below. The original document study remains attributed to `d4c6d4de4550de2929ab1d2c9410e8971378bbe0` and its separate historical checks; its captures are unchanged.
 

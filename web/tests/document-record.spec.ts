@@ -511,3 +511,42 @@ test("leaving Evidence aborts a pending inspection and requires another explicit
   );
   expect(calls).toBe(2);
 });
+
+test("a passage assigned both roles is inspectable once and exported in its original roles", async ({
+  page,
+}) => {
+  const record = controlledRecord("quality-regression");
+  const finding = record.result.review!.findings[0];
+  finding.contradicts = [...finding.supports];
+  record.result.run!.attempts[0].raw_output = JSON.stringify(
+    record.result.review,
+  );
+  record.result.content_digest = hash({
+    review: record.result.review,
+    run: record.result.run,
+  });
+  await page.route("**/api/document-recording?**", (route) =>
+    fulfill(route, record),
+  );
+  await page.goto("/");
+  await view(page, "Evidence");
+  await inspect(page);
+  const row = region(page).locator("details.finding").first();
+  await row.locator("summary").click();
+  await expect(row).toContainText("Cited as both supporting and contrary");
+  const link = row.getByRole("button", { name: /View source/ });
+  await expect(link).toHaveCount(1);
+  await expect(link).toContainText("PDF page 2");
+  await link.click();
+  await expect(page.getByRole("dialog")).toContainText(
+    record.evidence.passages[0].text,
+  );
+  await page.getByRole("button", { name: "Close document source" }).click();
+  const download = page.waitForEvent("download");
+  await region(page)
+    .getByRole("button", { name: "Export document-review JSON" })
+    .click();
+  expect(
+    JSON.parse(await readFile(await (await download).path(), "utf8")),
+  ).toEqual(record);
+});

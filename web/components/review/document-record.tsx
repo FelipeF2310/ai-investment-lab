@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { SourceRef } from "@/lib/domain";
+import type { Review, SourceRef } from "@/lib/domain";
 import { actionLabels, type Action } from "@/lib/domain/decision";
 import {
   recordingMatchesCase,
   type DocumentRecordedReview,
 } from "@/lib/domain/document-review";
 import type { ExtractedPassage } from "@/lib/domain/evidence-context";
-import { SourceLinks, StatusLabel } from "./primitives";
+import { StatusLabel } from "./primitives";
 
 type LoadState = {
   identity: string;
@@ -21,6 +21,72 @@ const dimensionLabels: Record<string, string> = {
   economics: "Value assumptions and costs",
   scope: "Scope of the next step",
 };
+
+// A page can establish a measurement while contradicting a sponsor claim.
+// Keep the model's roles intact in the export and show each passage only once.
+function RecordedReferences({
+  finding,
+  passages,
+  onInspect,
+}: {
+  finding: Review["findings"][number];
+  passages: ExtractedPassage[];
+  onInspect: (ref: SourceRef) => void;
+}) {
+  const listed = (refs: SourceRef[], ref: SourceRef) =>
+    refs.some(
+      (other) =>
+        other.source_id === ref.source_id && other.span_id === ref.span_id,
+    );
+  const both = finding.supports.filter((ref) =>
+    listed(finding.contradicts, ref),
+  );
+  const group = (refs: SourceRef[], heading: string) =>
+    refs.length > 0 && (
+      <>
+        <p className="fine">{heading}</p>
+        <div className="source-links">
+          {refs.map((ref) => {
+            const locator = passages.find(
+              (p) =>
+                p.passage_id === ref.span_id &&
+                p.locator.document_id === ref.source_id,
+            )!.locator;
+            return (
+              <button
+                type="button"
+                className="source-link"
+                key={ref.span_id}
+                aria-label={`View source ${ref.source_id} / ${ref.span_id}`}
+                onClick={() => onInspect(ref)}
+              >
+                {locator.document_id} ·{" "}
+                {locator.kind === "pdf_page"
+                  ? `PDF page ${locator.physical_page}`
+                  : `CSV row ${locator.data_row}`}
+              </button>
+            );
+          })}
+        </div>
+      </>
+    );
+  return (
+    <>
+      {group(
+        finding.supports.filter((ref) => !listed(both, ref)),
+        "Cited as supporting evidence",
+      )}
+      {group(
+        finding.contradicts.filter((ref) => !listed(both, ref)),
+        "Cited as contrary evidence",
+      )}
+      {group(
+        both,
+        "Cited as both supporting and contrary evidence. Check which claim each passage addresses. Each shared passage is listed once.",
+      )}
+    </>
+  );
+}
 
 function RecordedSource({
   passage,
@@ -319,24 +385,11 @@ export function DocumentRecord({
                   </StatusLabel>
                 </summary>
                 <p>{finding.explanation}</p>
-                {finding.supports.length > 0 && (
-                  <>
-                    <p className="fine">Cited as supporting evidence</p>
-                    <SourceLinks
-                      references={finding.supports}
-                      onInspect={inspectSource}
-                    />
-                  </>
-                )}
-                {finding.contradicts.length > 0 && (
-                  <>
-                    <p className="fine">Cited as contrary evidence</p>
-                    <SourceLinks
-                      references={finding.contradicts}
-                      onInspect={inspectSource}
-                    />
-                  </>
-                )}
+                <RecordedReferences
+                  finding={finding}
+                  passages={record.evidence.passages}
+                  onInspect={inspectSource}
+                />
                 {finding.missing_evidence.length > 0 && (
                   <>
                     <h5>Missing evidence</h5>

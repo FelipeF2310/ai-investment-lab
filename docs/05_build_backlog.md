@@ -12,7 +12,7 @@ The three-case authored application is implemented in `web/`, including shared c
 
 ### December 17 continuation
 
-The coordinator is connecting local case-scoped search to Evidence and verifying the remaining offline development review under the one-use exception. See the [current task](../tasks/THURSDAY_DELIVERY_2026_12_03.md) for the retained campaign, previous results and execution stops. Earlier December checkpoints below remain historical.
+Current local document search covers all three cases. The final authorized v2 development input returned an inspected answer at 84c4ced. Both slots are now consumed, with one timeout and one ready output. No additional paid batch is eligible. The reviewed facts matched the five prewritten checks, with three ambiguous citation roles in two findings. Preserve 82/200 requests, $1.972256 reserved and $0.984778 known estimate. Keep formal B09 scoring, human walkthroughs, citation-role adjudication, incomplete paired assessment and native activation distinct. See the [current task](../tasks/THURSDAY_DELIVERY_2026_12_03.md) for the retained campaign, previous results and execution stops. Earlier December checkpoints below remain historical.
 
 ## Development groundwork
 
@@ -34,7 +34,7 @@ This slice addresses stale starting instructions, ambiguous agent handoffs and v
 | B10 | P0 / B09 | Freeze the version and assess candidate acceptance cases. | Rubric/version frozen before looking at results; repeated trials are identified correctly; any reuse after tuning is disclosed. Maps F12. |
 | B11 | P1 / B09 development evidence; before B10 freeze | Refine layout, copy and demo narrative using observed failures. | Improvements address concrete issues; keyboard and error-state review remains intact; presentation claims match measurements. Maps F11, F12. |
 
-## Next product milestone
+## Earlier milestone sequence
 
 **Thursday delivery:** the [B11A connected journey](../tasks/B11A_design_directions.md) is implemented, verified and accepted by Felipe. Preserve its approved design. Implement the additive supervisor and prove native operation; retrieval, scoring preserved captures and delivery preparation can proceed independently. Actual walkthroughs require the stable integrated interface; reserved assessment follows a frozen candidate. Native activation is required before claiming unattended readiness, not before useful isolated product work.
 
@@ -105,3 +105,5 @@ Completed software slice: **RAG prototype finalization** at `7257423`, prioritiz
 Felipe subsequently authorized two new accuracy checks. Current unit: verify the narrow explicit continuation with unknown generation usage fully reserved, then run one retrieval-v2 smoke and one development review in unused targeted cycle 2. Inspect each consequential claim against supplied sources; do not call these repair-guiding cases fresh assessment. Limit this allocation to eight requests/four generations/$0.32 additional reservations within the unchanged cumulative limits. Full current verification, independent review and successful smoke inspection precede dependent dispatch; stop on new failure or uncertainty. Original assessments and all prior outcomes remain unchanged. See the latest Thursday task section for exact ownership and results.
 
 Observed result at `af7d4f3`: full 98-core/224-web verification and independent review passed; the first new v2 review reached the 30-second deadline without an answer. Two provider requests brought accounting to 80/200, $1.922454 reserved and $0.953536 known estimate; both unknown generation reservations remain. The second case did not run because the smoke failed and a new unknown dispatch blocks continuation. No accuracy conclusion is available. Next actual evaluation requires a decision about the offline deadline and an eligible, separately recorded allocation; neither old claims nor repair counters are reset. Preserve the 331 current canonical files and existing B09/human/native gaps.
+
+**December 17 follow-through.** The one-use deadline decision above was made and consumed. Use the current December 17 entry near the top and the final section of the Thursday task. Preserve both old unknowns, the new qualified inspection and the earlier B09 execution bookmark. No new evaluation, merge or deployment is scheduled.
