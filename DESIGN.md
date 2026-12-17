@@ -40,6 +40,8 @@ Context first; consequential limitations stay visible. Positive support remains 
 
 `@web/components/journey/presentation.tsx` owns the connected visual composition. `@web/components/review/workspace.tsx` retains the existing state/calculation/draft/export engine and explicit adoption. Reuse source/error/status primitives; do not duplicate domain arithmetic or import evaluator labels.
 
+For the portfolio pass, use [Meta Astryx’s Stepper, ProgressBar and Banner specifications](https://github.com/meta/astryx/tree/ceb644a3c1c8a4dd3210f90dc8db9dbda5d58c2d/docs/specs/components) as interaction references. Keep stage indicators separate from labels, expose a named download value only when known and reserve alerts for actionable failures. Native elements and the existing tokens cover these needs without a second component library.
+
 ## Do’s and Don’ts
 
 - Do inspect actual desktop/narrow renders, keyboard sources, forms and exported identity.

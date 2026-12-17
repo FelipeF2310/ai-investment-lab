@@ -12,6 +12,8 @@ The three-case authored application is implemented in `web/`, including shared c
 
 ### Public portfolio
 
+The [finishing pass](../tasks/THURSDAY_DELIVERY_2026_12_03.md#portfolio-finishing-pass-december-17-2026) connects the numbered journey, comparison charts, local search recovery, opt-in cited questions, review details and original-versus-edited scenario. Verify question and review behavior separately. Next, observe a real person locating the complex-case regression and checking the changed scenario. Keep the existing assessment and billing stops intact.
+
 The [public portfolio](https://ai-investment-lab-felipe.vercel.app/) serves the three synthetic cases with on-device search, citations, case switching, editable assumptions, local save, export and restore. The static build remains available independently. Keep developer-only assets and the original evaluation campaign off the host.
 
 Optional live reviews are active under a separate $5 lifetime allowance and 60 total provider requests. The [hosted check](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) verified one Quality regression review, its citations and the private journal. Preserve the journal across releases. Inspect any unresolved reservation before further spending. The original 82-request campaign, its stops, pending human walkthroughs and assessment gaps remain separate.

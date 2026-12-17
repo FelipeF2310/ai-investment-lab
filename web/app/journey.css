@@ -505,8 +505,12 @@
 .connected-journey .tone-live {
   overflow-wrap: anywhere;
 }
+.connected-journey .visitor-controls {
+  border-top: 0;
+  padding-top: 0;
+}
 .connected-journey .visitor-controls > h2 {
-  font-size: var(--text-label);
+  font-size: 1.125rem;
   margin-bottom: var(--space-1);
 }
 .connected-journey .visitor-controls .review-mode-options {

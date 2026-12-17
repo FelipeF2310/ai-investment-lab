@@ -35,6 +35,10 @@
   gap: 6px 20px;
   font-size: 0.9375rem;
 }
+.trace dt {
+  margin: 0;
+  font-size: inherit;
+}
 .trace dt,
 .note,
 .empty {
@@ -42,6 +46,7 @@
 }
 .trace dd {
   margin: 0;
+  color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
 .references {

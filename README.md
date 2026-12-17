@@ -6,13 +6,17 @@
 
 [Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression) · [Supported pilot](https://ai-investment-lab-felipe.vercel.app/?packet=supported-pilot) · [Missing evidence](https://ai-investment-lab-felipe.vercel.app/?packet=missing-evidence)
 
-Start with **Quality regression → Evidence**. Ask “How many complex cases were successful?” and open the two sources. Choose **Live AI review → Request live review** to see a fresh assessment, or continue with the authored example. Change **Useful realization** from 40% to 25% in **Value scenario**. Write your own **Decision brief**, save it in this browser and export a JSON record.
+1. Open **Quality regression → Evidence**. Compare the gain overall with the decline for complex cases.
+2. Search “Why shouldn’t we expand if overall quality improved?” Try **Ask the evidence**, then open the citations and check the counts. Alternatively, choose **Live AI review → Request live review** to assess the complete original case.
+3. In **Value scenario**, change useful realization from 40% to 25%. Compare the original and revised monthly values.
+4. Write your own **Decision brief**, save it in your browser and export the record. Open **How we tested it** on Overview for the evidence and limitations.
 
-[![The evidence search shows 80 successful complex cases in the pilot and 92 at baseline.](design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/)
+[![The three labeled comparisons show complex quality falling from 92% to 80% while overall quality improves.](design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/)
 
 ## What the AI does
 
 - **Search in the browser.** A small [embedding model](https://huggingface.co/minishlab/potion-base-8M) and keyword ranking find original passages in the selected case. Try “budget expenses” and inspect the operating cost. If the model cannot load, the app labels keyword-only mode.
+- **Ask the evidence.** Search stays local until you explicitly send a question for an AI answer. The server resolves the retrieved source IDs to the original passages, includes related measurement or cost rows and checks citations against that selection. Open **What the AI used** to inspect the context. Missing evidence can lead to no answer. A valid link alone cannot prove support.
 - **Assess the proposal.** The demo opens with an authored example. On request, GPT-6.2 Sol reviews the original synthetic case. Inspect its citations and check whether they support the conclusions. The [hosted review check](tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) covers one case. The [separate document evaluation](docs/06_demo_and_interview.md#inspect-the-underlying-documents) found a timeout and ambiguous citation roles.
 - **Keep the decision with the reviewer.** Code checks calculations, missing evidence and permitted actions. Your draft stays in this browser. An exported record distinguishes your decision from the assessment and preserves the inputs you reviewed.
 
@@ -20,7 +24,7 @@ Felipe Furtado built this independent portfolio project around administrative me
 
 ## Project and cases
 
-The [visitor release branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/visitor-reviews) is in [draft PR #11](https://github.com/FelipeF2310/ai-investment-lab/pull/11), stacked on the [static demo in #10](https://github.com/FelipeF2310/ai-investment-lab/pull/10). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
+The [portfolio branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio) builds on [visitor reviews in #11](https://github.com/FelipeF2310/ai-investment-lab/pull/11) and the [static demo in #10](https://github.com/FelipeF2310/ai-investment-lab/pull/10). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
 
 The React application follows **Overview → Evidence → Value scenario → Decision brief** across three public synthetic examples. It preserves source inspection, scenario work, explicit recommendation adoption and case-bound drafts/exports. The [original wireframe](design/wireframe.html) remains a historical reference. Authored examples are labeled and make no model requests.
 
@@ -67,9 +71,11 @@ To prepare a release, `node scripts/stage-public-demo.mjs` copies only expected 
 
 ### Optional live reviews on the public site
 
-The [public demo](https://ai-investment-lab-felipe.vercel.app/) offers live reviews for all three synthetic cases. A request uses the original evidence and assumptions. Your searches, scenario edits and decision stay in your browser. To use the recommendation in your brief, adopt it explicitly. Export the record to keep the exact run and your own scenario together.
+The [public demo](https://ai-investment-lab-felipe.vercel.app/) offers live review of the original evidence and assumptions in all three cases. Open **How this AI review was produced** for the model, usage, estimated token cost, checks and correction count. Scenario edits and your decision stay local. Adopt a recommendation explicitly if you want to use it. Export the record to keep the exact review and your own scenario together.
 
-The owner funds a shared, limited allowance. A new review can start once per minute across the site. If live review is unavailable, choose **Authored example** to keep exploring, saving and exporting. Search works independently of the review allowance.
+**Ask the evidence** is separate. This sends your submitted question and synthetic case evidence to OpenAI. Use only public, non-personal questions. Answers stay outside the assessment and decision record.
+
+The owner funds a shared, limited allowance for both features. One new question or review can start per minute across the site. If busy or unavailable, choose **Authored example** to continue. Browser search remains available, with keyword fallback and a download retry.
 
 After installing the locked dependencies and Chromium, use these commands from the repository root. These checks use controlled responses. No key or visitor allowance is needed.
 
