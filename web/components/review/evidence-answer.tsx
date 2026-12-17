@@ -31,6 +31,16 @@ const errors: Record<string, string> = {
 export type CheckedAnswer = ReturnType<typeof parseAnswer>;
 type State = { mode: "idle" | "pending" } | { mode: "error"; message: string };
 
+function sourceName(packet: Packet, ref: SourceRef) {
+  const row = packet.metrics.find((metric) =>
+    metric.source_refs.some((source) => passageKey(source) === passageKey(ref)),
+  );
+  if (row)
+    return `${row.variant === "baseline" ? "Baseline" : "Candidate"} ${row.slice} cases`;
+  const source = packet.sources.find((s) => s.id === ref.source_id);
+  return source?.title.replace(/ \(synthetic\)$/, "") ?? ref.source_id;
+}
+
 export function EvidenceAnswer({
   binding,
   answer,
@@ -53,6 +63,11 @@ export function EvidenceAnswer({
   const [state, set] = useState<State>({ mode: "idle" });
   const pending = useRef<AbortController | null>(null);
   const note = useId();
+  const financialGap =
+    answer?.result.status === "insufficient" &&
+    packet.economics.evidence_status === "assumed" &&
+    answer.supplied.some((ref) => ref.source_id === "cost-assumptions") &&
+    /\b(revenue|cash|savings|profit|income)\b/i.test(question);
   // Parent keys this instance to one completed search and case.
   useLayoutEffect(
     () => () => {
@@ -129,12 +144,30 @@ export function EvidenceAnswer({
     <div className={styles.question}>
       {answer ? (
         <>
-          <h3>AI answer · {answer.result.model}</h3>
-          <p>
+          <h3>
             {answer.result.status === "answered"
-              ? answer.result.answer
-              : "These passages don’t establish an answer to your question. No conclusion was drawn."}
-          </p>
+              ? "AI answer"
+              : "Insufficient evidence"}{" "}
+            · {answer.result.model}
+          </h3>
+          <p className={styles.note}>Your question · {question}</p>
+          {answer.result.status === "answered" ? (
+            <p>{answer.result.answer}</p>
+          ) : (
+            <>
+              <p>
+                These passages don’t establish an answer to your question. No
+                conclusion was drawn.
+              </p>
+              {financialGap && (
+                <p className={styles.note}>
+                  <strong>Case limitation.</strong> The scenario estimates the
+                  value of released staff time. The available evidence does not
+                  establish realized revenue or cash savings.
+                </p>
+              )}
+            </>
+          )}
           {!!answer.references.length && (
             <div className={styles.references}>
               <strong>Check the citations</strong>
@@ -144,18 +177,27 @@ export function EvidenceAnswer({
                   key={passageKey(ref)}
                   className="source-link"
                   onClick={() => onSource(ref)}
-                  aria-label={"Inspect answer source " + passageKey(ref)}
+                  aria-label={`Inspect answer source ${passageKey(ref)} · ${sourceName(packet, ref)} · ${ref.span_id}`}
                 >
-                  {ref.source_id} / {ref.span_id}
+                  {sourceName(packet, ref)} · {ref.span_id}
                 </button>
               ))}
             </div>
           )}
           <p className={styles.note}>
-            Based on retrieved passages and the demo policy. Check whether each
-            citation supports the wording. Your assessment and decision are
-            unchanged.
+            {answer.references.length > 0 &&
+              "Check whether each passage supports the answer. "}
+            Your assessment and decision are unchanged.
           </p>
+          <details>
+            <summary>Decision policy · v{policy.version}</summary>
+            <p className={styles.note}>
+              The demo requires at least {policy.minimumQuality * 100}% quality
+              and at most a {policy.maximumDecline} percentage point decline per
+              group, with complete outcome coverage. These thresholds come from
+              the demo policy, separate from the case measurements.
+            </p>
+          </details>
           <details>
             <summary>What the AI used</summary>
             <p className={styles.note}>
@@ -164,31 +206,40 @@ export function EvidenceAnswer({
               {answer.result.answer_version}
             </p>
             <p className={styles.note}>
-              The demo requires at least {policy.minimumQuality * 100}% quality,
-              no more than a {policy.maximumDecline} percentage point decline
-              per group and complete outcome coverage.
+              Search finds passages in this case. The server can add related
+              rows for context.{" "}
+              {answer.references.length
+                ? "The citations above show which passages the model used to support its answer."
+                : "The model cited no passages."}
             </p>
-            <div className={styles.references}>
-              <strong>All passages supplied</strong>
-              {answer.supplied.map((ref) => (
-                <button
-                  type="button"
-                  key={passageKey(ref)}
-                  className="source-link"
-                  onClick={() => onSource(ref)}
-                  aria-label={"Inspect supplied passage " + passageKey(ref)}
-                >
-                  {ref.span_id}
-                  {references.some((r) => passageKey(r) === passageKey(ref))
-                    ? ""
-                    : " (context)"}
-                </button>
-              ))}
-            </div>
-            <p className={styles.note}>
-              Context rows supplement the search results so you can check
-              related measurements and assumptions.
-            </p>
+            {[
+              { label: "Retrieved by search", rows: references },
+              {
+                label: "Added for context",
+                rows: answer.supplied.filter(
+                  (ref) =>
+                    !references.some((r) => passageKey(r) === passageKey(ref)),
+                ),
+              },
+            ].map(({ label, rows }) => {
+              if (!rows.length) return null;
+              return (
+                <div className={styles.references} key={label}>
+                  <strong>{label}</strong>
+                  {rows.map((ref) => (
+                    <button
+                      type="button"
+                      key={passageKey(ref)}
+                      className="source-link"
+                      onClick={() => onSource(ref)}
+                      aria-label={`Inspect supplied passage ${passageKey(ref)} · ${sourceName(packet, ref)} · ${ref.span_id}`}
+                    >
+                      {sourceName(packet, ref)} · {ref.span_id}
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
           </details>
         </>
       ) : (
@@ -197,8 +248,8 @@ export function EvidenceAnswer({
             <h3>Want a cited answer?</h3>
             <p id={note} className={styles.note}>
               Only “Ask the evidence” sends this question and public case
-              evidence to OpenAI. Leave out personal information. This uses the
-              same limited allowance as a live review.
+              evidence to OpenAI. Leave out personal information. Questions and
+              live reviews share one request per minute across the site.
             </p>
           </div>
           {state.mode === "pending" ? (
@@ -229,7 +280,9 @@ export function EvidenceAnswer({
           : state.mode === "error"
             ? state.message
             : answer
-              ? "AI answer available above the search results."
+              ? answer.result.status === "answered"
+                ? "AI answer available above the search results."
+                : "Insufficient evidence. The passages remain available."
               : ""}
       </span>
     </div>

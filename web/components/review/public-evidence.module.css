@@ -69,7 +69,8 @@
   gap: 0 var(--space-4);
 }
 
-.examples button {
+.examples button,
+.search .previous {
   text-align: left;
 }
 

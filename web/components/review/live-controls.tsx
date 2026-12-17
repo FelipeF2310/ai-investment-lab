@@ -1,4 +1,5 @@
 import { RunDetails } from "./run-details";
+import type { PolicyResult } from "@/lib/domain";
 import type { LiveRun } from "@/lib/domain/live-review";
 import type { LiveState } from "@/lib/domain/live-state";
 
@@ -9,8 +10,10 @@ export function LiveControls({
   onStart,
   onCancel,
   visitor = false,
+  caseChecks,
 }: {
   visitor?: boolean;
+  caseChecks?: PolicyResult;
   state: LiveState;
   history: LiveRun[];
   onMode: (mode: "example" | "live") => void;
@@ -27,7 +30,9 @@ export function LiveControls({
         ? "Review requested. Waiting for the server; at most one correction is permitted."
         : state.phase === "complete"
           ? state.result.status === "ready"
-            ? "Live review available for human review. Schema, source references and fixed policy checks passed; semantic support is not independently evaluated."
+            ? visitor
+              ? "Live review available. Check each claim against its sources before deciding."
+              : "Live review available for human review. Schema, source references and fixed policy checks passed; semantic support is not independently evaluated."
             : `${state.result.status === "unresolved" ? "Live review unresolved" : "Live review unavailable"}: ${state.result.error.message} Your form is preserved.`
           : state.message;
   function download(run: LiveRun) {
@@ -84,9 +89,9 @@ export function LiveControls({
             <p className="fine">
               Requesting a review sends this synthetic case and its original
               assumptions to OpenAI. Your draft and scenario edits stay local.
-              The demo owner pays from a limited budget. Cancellation may still
-              incur a charge. If unavailable, choose Authored example to
-              continue.
+              The demo owner pays. Questions and reviews share one request per
+              minute across the site. Cancellation may still incur a charge. If
+              unavailable, choose Authored example to continue.
             </p>
           ) : (
             <p className="fine">
@@ -132,19 +137,14 @@ export function LiveControls({
             {message}
           </p>
           {visitor && result?.status === "ready" && (
-            <RunDetails run={result.run} />
+            <RunDetails run={result.run} caseChecks={caseChecks} />
           )}
           {result?.status === "ready" && (
             <p className="fine">
               {visitor ? (
-                <>
-                  Model {result.review.provenance.model_id} · Run{" "}
-                  {result.run.run_id} · {result.run.attempts.length}{" "}
-                  {result.run.attempts.length === 1 ? "attempt" : "attempts"}.{" "}
-                  <a href="#findings-title">
-                    Inspect the live findings and sources
-                  </a>
-                </>
+                <a href="#findings-title">
+                  Inspect the live findings and sources
+                </a>
               ) : (
                 <>
                   Model: {result.review.provenance.model_id} · Run:{" "}

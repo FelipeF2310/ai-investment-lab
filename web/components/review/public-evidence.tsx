@@ -31,6 +31,9 @@ type SearchState =
     };
 
 const previewCount = 3;
+type CompletedSearch = Extract<SearchState, { status: "ready" }> & {
+  answer: CheckedAnswer;
+};
 const fallback = {
   offline: "You were offline. Reconnect to download the model.",
   timeout: "The model download timed out.",
@@ -86,6 +89,20 @@ function CaseSearch({
   const sequence = useRef(0);
   const [query, setQuery] = useState("");
   const [state, setState] = useState<SearchState>({ status: "idle" });
+  // Keep one previous completed question in this case only. Nothing goes
+  // into browser storage, a decision export, or the next model request.
+  const [previous, setPrevious] = useState<CompletedSearch | null>(null);
+  function rememberAnswer() {
+    if (state.status === "ready" && state.answer)
+      setPrevious({ ...state, answer: state.answer });
+  }
+  function restoreAnswer(saved: CompletedSearch) {
+    pending.current?.abort();
+    if (state.status === "ready" && state.answer) rememberAnswer();
+    else setPrevious(null);
+    setQuery(saved.question);
+    setState(saved);
+  }
 
   // Keep the question and completed matches when navigating between views.
   useLayoutEffect(() => {
@@ -98,6 +115,8 @@ function CaseSearch({
 
   function edit(value: string) {
     pending.current?.abort();
+    if (value) rememberAnswer();
+    else setPrevious(null);
     setQuery(value);
     setState({ status: "idle" });
   }
@@ -105,6 +124,16 @@ function CaseSearch({
   async function search(value: string, retry = false) {
     const question = value.trim();
     if (!active || !question || question.length > 200) return;
+    if (!retry) {
+      if (
+        state.status === "ready" &&
+        state.question === question &&
+        state.answer
+      )
+        return;
+      if (previous?.question === question) return restoreAnswer(previous);
+    }
+    rememberAnswer();
     pending.current?.abort();
     const controller = new AbortController();
     const request = ++sequence.current;
@@ -148,7 +177,10 @@ function CaseSearch({
       : "How many complex cases were successful?",
     "What costs are included?",
     ...(visitor && packet.packet_id === "quality-regression"
-      ? ["Why shouldn’t we expand if overall quality improved?"]
+      ? [
+          "Why shouldn’t we expand if overall quality improved?",
+          "How much revenue did this generate?",
+        ]
       : []),
   ];
 
@@ -218,6 +250,15 @@ function CaseSearch({
           </button>
         )}
       </div>
+      {previous && (
+        <button
+          type="button"
+          className={`source-link ${styles.previous}`}
+          onClick={() => restoreAnswer(previous)}
+        >
+          Return to previous answer · {previous.question}
+        </button>
+      )}
       <p role="status" aria-label="Search status" className={styles.status}>
         {state.status === "loading" && "Loading the on-device search model…"}
         {ready && (

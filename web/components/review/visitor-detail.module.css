@@ -56,6 +56,18 @@
   flex-wrap: wrap;
   margin-bottom: 6px;
 }
+.question .references button {
+  text-align: left;
+}
+.question details {
+  border-top: 1px solid var(--color-border);
+}
+.question details[open] {
+  padding-bottom: 8px;
+}
+.references strong {
+  flex-basis: 100%;
+}
 .note,
 .empty {
   font-size: 0.9375rem;

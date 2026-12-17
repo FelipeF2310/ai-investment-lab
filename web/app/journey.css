@@ -453,6 +453,46 @@
 .connected-journey .journey-method p {
   max-width: 85ch;
 }
+.connected-journey .journey-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.connected-journey .journey-tests {
+  margin: 0;
+}
+.connected-journey .journey-tests summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.connected-journey .journey-tests-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 20px 32px;
+  padding: 16px 0;
+}
+.connected-journey .journey-tests-body > p {
+  grid-column: 1 / -1;
+}
+.connected-journey .journey-tests-body section {
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
+}
+.connected-journey .journey-tests-body h3 {
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+}
+.connected-journey .journey-tests-body p,
+.connected-journey .journey-tests-body a {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.connected-journey .journey-tests-body p {
+  margin: 0 0 8px;
+}
 .connected-journey .journey-overview-note {
   border-top: 1px solid var(--color-border);
   padding-top: 16px;

@@ -9,11 +9,22 @@ export const num = (value: number | null | undefined, digits = 0) =>
         maximumFractionDigits: digits,
         minimumFractionDigits: digits,
       });
-export const money = (value: number | null | undefined) =>
-  value == null
-    ? "Not available"
-    : new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0,
-      }).format(value);
+// Compare and present the same USD cents. Keep the original numbers in the
+// calculations and decision record, including fractions below one cent.
+export function displayedDollars(value: number | null | undefined) {
+  if (value == null || !Number.isFinite(value)) return null;
+  return Number(value.toFixed(2)) || 0;
+}
+export function money(
+  value: number | null | undefined,
+  fallback = "Not available",
+) {
+  const dollars = displayedDollars(value);
+  if (dollars == null) return fallback;
+  return dollars.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: Number.isInteger(dollars) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+}

@@ -16,6 +16,12 @@ import {
   type ScenarioFields,
 } from "@/lib/domain/decision";
 import type { ReviewWorkspace } from "@/lib/domain/workspace";
+import {
+  displayedDollars,
+  money as formatMoney,
+} from "../review/review-format";
+import { ScenarioImpact } from "./scenario-impact";
+import { TestingNotes } from "./testing-notes";
 
 const number = (value: number | null | undefined, digits = 0) =>
   value == null || !Number.isFinite(value)
@@ -27,13 +33,7 @@ const number = (value: number | null | undefined, digits = 0) =>
 const percent = (value: number | null | undefined) =>
   value == null ? "Unknown" : `${number(value * 100, 1)}%`;
 const money = (value: number | null | undefined) =>
-  value == null || !Number.isFinite(value)
-    ? "Unknown"
-    : new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0,
-      }).format(value);
+  formatMoney(value, "Unknown");
 
 function assessment(data: ReviewWorkspace, liveNotice?: string) {
   if (liveNotice || data.liveRun)
@@ -120,7 +120,11 @@ export function JourneyOverview({
   liveNotice?: string;
   publicDemo?: boolean;
   data: ReviewWorkspace;
-  onNavigate: (next: number) => void;
+  onNavigate: (
+    next: number,
+    target?:
+      "#case-document-search" | "#review-mode-title" | "#ai-review-details",
+  ) => void;
 }) {
   const current = assessment(data, liveNotice);
   const visitorReviews = publicDemo && !!data.liveBinding;
@@ -133,13 +137,38 @@ export function JourneyOverview({
           Evaluate outcomes, test the assumptions behind their value, and choose
           the next investment step for an AI workflow.
         </p>
-        <p className="journey-audience">
-          {visitorReviews
-            ? "In Evidence, request a live AI review or explore the example. Check the sources before deciding."
-            : publicDemo
+        {visitorReviews ? (
+          <div className="journey-shortcuts">
+            <button
+              type="button"
+              className="source-link"
+              onClick={() => onNavigate(0, "#case-document-search")}
+            >
+              Ask the evidence
+            </button>
+            <button
+              type="button"
+              className="source-link"
+              onClick={() =>
+                onNavigate(
+                  0,
+                  data.liveRun ? "#ai-review-details" : "#review-mode-title",
+                )
+              }
+            >
+              {data.liveRun
+                ? "Inspect AI review details"
+                : "Explore live AI review"}
+            </button>
+          </div>
+        ) : (
+          <p className="journey-audience">
+            {publicDemo
               ? "Try AI search in Evidence, change a cost assumption, then write your decision."
               : "For AI product managers working with operations and finance."}
-        </p>
+          </p>
+        )}
+        {publicDemo && <TestingNotes visitorReviews={visitorReviews} />}
       </header>
       <article className="journey-proposal" aria-labelledby="proposal-title">
         <div className="journey-proposal-context">
@@ -208,51 +237,7 @@ export function JourneyOverview({
           ))}
         </div>
       </section>
-      {publicDemo ? (
-        <details className="journey-method">
-          <summary>How we tested it</summary>
-          <p>
-            <strong>Search runs in your browser.</strong> Keywords and a small{" "}
-            <a
-              href="https://huggingface.co/minishlab/potion-base-8M"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Model2Vec model
-            </a>{" "}
-            rank this case’s passages. If the download fails, keyword search
-            still works. Your draft stays on this device.
-          </p>
-          <p>
-            {visitorReviews
-              ? "After a search, Ask the evidence lets you send your question and selected passages to OpenAI. Live AI review instead uses the full original case, independent of your search. Both require an explicit request and share one limited allowance."
-              : "These three assessments are prewritten examples. The static version sends no questions to a hosted AI service."}
-          </p>
-          <p>
-            <strong>One hosted review.</strong> On December 17, 2026, the AI
-            flagged a drop from 92% to 80% in complex cases in the Quality
-            regression example. The app flagged two citations used on both
-            sides. Those rows contributed to the overall gain calculation and
-            challenged readiness to expand.
-          </p>
-          <p>
-            <strong>Limits of the checks.</strong> Browser tests cover search,
-            simulated failures and late responses. On a separate development
-            collection, one review timed out and another gave an answer with
-            ambiguous citation roles. Overall accuracy and usability with real
-            reviewers remain unmeasured.
-          </p>
-          <p>
-            <a
-              href="https://github.com/FelipeF2310/ai-investment-lab/blob/codex/evidence-portfolio/docs/06_demo_and_interview.md"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Felipe Furtado · Explore the project on GitHub ↗
-            </a>
-          </p>
-        </details>
-      ) : (
+      {!publicDemo && (
         <details className="journey-method">
           <summary>Where AI fits in the review</summary>
           <p>
@@ -867,6 +852,24 @@ function AssumptionRows({
 }) {
   const original = parseScenario(priorFields);
   const current = parseScenario(fields);
+  function inputValue(values: ScenarioFields, key: keyof ScenarioFields) {
+    const raw = values[key].trim();
+    // Preserve invalid and higher-precision reviewer input exactly for reconciliation.
+    if (!raw) return "Unknown";
+    if (
+      key === "monthly_cases" &&
+      /^\d+$/.test(raw) &&
+      Number.isSafeInteger(Number(raw))
+    )
+      return Number(raw).toLocaleString("en-US");
+    if (
+      (key === "hourly_value" || key === "monthly_incremental_cost") &&
+      /^\d+(?:\.\d{1,2})?$/.test(raw) &&
+      Number.isSafeInteger(Math.trunc(Number(raw)))
+    )
+      return money(Number(raw));
+    return raw;
+  }
   return (Object.keys(scenarioLabels) as (keyof ScenarioFields)[]).map(
     (key) => (
       <tr key={key}>
@@ -876,8 +879,8 @@ function AssumptionRows({
             <span className="journey-edited">Edited</span>
           )}
         </th>
-        <td>{priorFields[key].trim() || "Unknown"}</td>
-        <td>{fields[key].trim() || "Unknown"}</td>
+        <td>{inputValue(priorFields, key)}</td>
+        <td>{inputValue(fields, key)}</td>
       </tr>
     ),
   );
@@ -886,38 +889,43 @@ function AssumptionRows({
 export function ScenarioComparison({
   data,
   fields,
+  liveNotice,
 }: {
   data: ReviewWorkspace;
   fields: ScenarioFields;
+  liveNotice?: string;
 }) {
   const original = initialScenario(data.packet.economics);
   const prior = computeEconomics(parseScenario(original));
   const current = computeEconomics(parseScenario(fields));
-  const net = current.value_less_incremental_cost;
+  const net = displayedDollars(current.value_less_incremental_cost);
   const changed = !sameScenario(fields, original);
   return (
     <section className="journey-comparison" aria-labelledby="compare-title">
       <div>
         <h3 id="compare-title">Compare with the original case</h3>
+        <ScenarioImpact data={data} fields={fields} liveNotice={liveNotice} />
         <p>
           {changed
-            ? "Your decision brief uses the edited assumptions. The assessment stays tied to the original case."
+            ? "The brief uses your edits. The assessment stays tied to the original case."
             : "You’re using the original assumptions. Edit a value above to see how the economics change."}
         </p>
-        <p>
-          <strong>
+        {!changed && (
+          <p>
+            <strong>
+              {net == null
+                ? "The current monthly value is unavailable."
+                : net < 0
+                  ? "Modeled capacity value falls short of recurring cost."
+                  : net === 0
+                    ? "Modeled capacity value just covers recurring cost."
+                    : "Modeled capacity value exceeds recurring cost."}
+            </strong>{" "}
             {net == null
-              ? "The current monthly value is unavailable."
-              : net < 0
-                ? "Modeled capacity value falls short of recurring cost."
-                : net === 0
-                  ? "Modeled capacity value just covers recurring cost."
-                  : "Modeled capacity value exceeds recurring cost."}
-          </strong>{" "}
-          {net == null
-            ? "Check for missing or invalid inputs before deciding."
-            : "This estimate depends on how the team can use released time. Cash savings remain unproven."}
-        </p>
+              ? "Check for missing or invalid inputs before deciding."
+              : "This estimate depends on how the team can use released time. Cash savings remain unproven."}
+          </p>
+        )}
       </div>
       <table className="rationale-comparison">
         <caption className="sr-only">

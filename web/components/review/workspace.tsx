@@ -266,7 +266,10 @@ export function Workspace({
           )
         : heading.current;
       evidenceTarget.current = null;
-      if (target) {
+      if (target instanceof HTMLDetailsElement) {
+        target.open = true;
+        target.querySelector("summary")?.focus();
+      } else if (target) {
         target.tabIndex = -1;
         target.focus();
       }
@@ -823,8 +826,9 @@ export function Workspace({
             {connected && stage === -1 && (
               <JourneyOverview
                 data={data}
-                onNavigate={(next) => {
-                  if (next === 0 && visitorReviews && isLive)
+                onNavigate={(next, target) => {
+                  if (next === 0 && target) evidenceTarget.current = target;
+                  else if (next === 0 && visitorReviews && isLive)
                     evidenceTarget.current = accepted
                       ? "#findings-title"
                       : "#review-mode-title";
@@ -850,6 +854,7 @@ export function Workspace({
             {visitorReviews && stage === 0 && (
               <LiveControls
                 visitor
+                caseChecks={data.checks}
                 state={live}
                 history={runHistory}
                 onMode={changeMode}
@@ -984,7 +989,11 @@ export function Workspace({
                   onSource={setReference}
                 />
                 {connected && (
-                  <ScenarioComparison data={data} fields={fields} />
+                  <ScenarioComparison
+                    data={data}
+                    fields={fields}
+                    liveNotice={liveNotice}
+                  />
                 )}
               </>
             )}

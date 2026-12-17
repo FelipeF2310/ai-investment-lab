@@ -77,6 +77,8 @@ for (const width of [390, 1280]) {
       "aria-current",
       "page",
     );
+    const impact = page.getByRole("group", { name: "Impact of your edits" });
+    await expect(impact).toHaveCount(0);
     await page.getByRole("button", { name: "Use 25% realization" }).click();
     const comparison = page.getByRole("region", {
       name: "Compare with the original case",
@@ -89,6 +91,15 @@ for (const width of [390, 1280]) {
       "-$750",
     ]);
     await expect(comparison).toContainText("falls short of recurring cost");
+    await expect(impact).toContainText(
+      "The authored assessment used 40% realization. You now assume 25%.",
+    );
+    await expect(impact).toContainText("from +$6,000 to -$750");
+    await expect(impact).toContainText("26.7% of released time to break even");
+    await expect(impact).toContainText("Cash savings remain unproven");
+    await expect(impact).toContainText(
+      "Complex-case quality remains below the 95% minimum",
+    );
     await expect(comparison).toContainText(
       "assessment stays tied to the original case",
     );
@@ -107,6 +118,73 @@ for (const width of [390, 1280]) {
       await expect(comparison).toContainText(
         "current monthly value is unavailable",
       );
+      await expect(impact).not.toContainText("-$750");
+      await expect(impact).toContainText("Expansion remains blocked");
     }
+    await input.fill("40000");
+    await page.getByRole("button", { name: "Use 40% realization" }).click();
+    await expect(impact).toHaveCount(0);
   });
 }
+
+test("editing cost changes break-even without changing the pilot scope or remedying missing evidence", async ({
+  page,
+}) => {
+  for (const [id, evidence, blocked] of [
+    ["supported-pilot", "supervised pilot in this team only", false],
+    [
+      "missing-evidence",
+      "40 candidate outcomes remain unresolved and staff time is incomplete",
+      true,
+    ],
+  ] as const) {
+    await page.goto(`/demo?packet=${id}`);
+    await stage(page, "Value scenario").click();
+    const impact = page.getByRole("group", { name: "Impact of your edits" });
+    const cost = page.getByLabel("Incremental monthly cost (USD)", {
+      exact: true,
+    });
+    await cost.fill("18000");
+    await expect(impact).toContainText("just covers recurring cost");
+    await expect(impact).toContainText(evidence);
+    await cost.fill("46000");
+    await expect(impact).toContainText("Even 100% realization falls short");
+    await expect(impact).toContainText(evidence);
+    await cost.fill("10000");
+    await expect(impact).toContainText("from +$6,000 to +$8,000");
+    await expect(impact).toContainText(evidence);
+    await stage(page, "Decision brief").click();
+    const expand = page.getByRole("radio", { name: /^Expand/ });
+    if (blocked) await expect(expand).toBeDisabled();
+    else await expect(expand).toBeEnabled();
+    await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  }
+});
+
+test("break-even and a sub-dollar loss agree with the monthly result and decision brief", async ({
+  page,
+}) => {
+  await page.goto("/demo");
+  await stage(page, "Value scenario").click();
+  const impact = page.getByRole("group", { name: "Impact of your edits" });
+  const cost = page.getByLabel("Incremental monthly cost (USD)", {
+    exact: true,
+  });
+  const row = page
+    .getByRole("row")
+    .filter({ hasText: "Value less recurring cost" })
+    .getByRole("cell")
+    .last();
+  await page.getByLabel("Useful realization (%)", { exact: true }).fill("35");
+  await cost.fill("15750");
+  await expect(impact).toContainText("just covers recurring cost");
+  await expect(impact).not.toContainText("falls short");
+  await expect(row).toHaveText("$0");
+  await expect(page.locator(".result output")).toHaveText("$0");
+  await cost.fill("15750.49");
+  await expect(impact).toContainText("falls short of recurring cost");
+  await expect(row).toHaveText("-$0.49");
+  await expect(page.locator(".result output")).toHaveText("-$0.49");
+  await stage(page, "Decision brief").click();
+  await expect(page.getByText(/-\$0\.49/).first()).toBeVisible();
+});

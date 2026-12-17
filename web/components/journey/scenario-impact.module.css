@@ -1,0 +1,15 @@
+.impact {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.impact p {
+  margin: 0;
+}
+
+.impact strong {
+  display: block;
+  margin-bottom: 2px;
+}

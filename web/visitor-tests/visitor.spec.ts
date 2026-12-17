@@ -625,8 +625,195 @@ test("live shortcuts focus the right controls and explain execution without impl
   await page.getByText("How this AI review was produced").click();
   await expect(page.getByText("50 (20 in, 30 out)")).toBeVisible();
   await expect(page.getByText(/Only you can record a decision/)).toBeVisible();
+  const details = page.locator("details").filter({
+    has: page.getByText("How this AI review was produced"),
+  });
+  await expect(details).toContainText("Quality regression · v1.0");
+  await expect(details).toContainText("0 of 1 allowed");
+  await expect(details).toContainText("Allows “Test further”");
+  await expect(details).toContainText("Expansion blocked");
+  await expect(details).toContainText("Outside this app");
+  await expect(details.getByText("Unavailable", { exact: true })).toBeVisible();
+  await view(page, "Value scenario");
+  await page.getByRole("button", { name: "Use 25% realization" }).click();
+  const comparison = page.getByRole("region", {
+    name: "Compare with the original case",
+  });
+  await expect(comparison).toContainText(/live AI review.*40%.*25%/i);
+  await expect(comparison).toContainText("-$750");
+  expect(posts).toHaveLength(1);
+  await view(page, "Overview");
+  await page.getByRole("button", { name: "Inspect AI review details" }).click();
+  await expect(page.getByText("How this AI review was produced")).toBeFocused();
+  await expect(details.getByText("Expansion blocked")).toBeVisible();
   await view(page, "Overview");
   await page.getByRole("button", { name: "Inspect the live findings" }).click();
   await expect(page.locator("#findings-title")).toBeFocused();
   expect(posts).toHaveLength(1);
+});
+
+test("the live panel includes correction usage and withholds partial totals on a new run", async ({
+  page,
+  posts,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await view(page, "Evidence");
+  const disclosure = page.getByText("How this AI review was produced");
+  await expect(disclosure).toHaveCount(0);
+  await live(page).check();
+  const input = await request(page, posts, "Request live review");
+  function controlledRun(request: LiveRequest, id: string) {
+    const result = ready(request, id);
+    const last = result.run.attempts[0];
+    result.run.requested_model = "gpt-6.2-sol";
+    result.review.provenance.model_id = result.run.requested_model;
+    last.model_id = result.run.requested_model;
+    last.raw_output = JSON.stringify(result.review);
+    return result;
+  }
+  const result = controlledRun(input, "controlled-corrected");
+  const { run, review } = result;
+  const last = run.attempts[0];
+  last.kind = "correction";
+  run.attempts.unshift({
+    ...last,
+    kind: "initial",
+    provider_response_id: "controlled-first-response",
+    raw_output: "{}",
+    review: null,
+    checks: {
+      schema: "invalid",
+      references: "not_checked",
+      policy: "not_checked",
+      semantic_support: "not_evaluated",
+      errors: [{ code: "required", path: "$", message: "Missing fields" }],
+    },
+    usage: { input_tokens: 1000, output_tokens: 100, total_tokens: 1100 },
+  });
+  run.elapsed_ms = 200;
+  run.ended_at = "2026-12-17T00:00:00.200Z";
+  result.content_digest = digest({ binding: input.binding, review, run });
+  await posts[0].fulfill({ json: result });
+  await disclosure.click();
+  const details = page.locator("details").filter({ has: disclosure });
+  await expect(details).toContainText("GPT-6.2 Sol");
+  await expect(details).toContainText("0.2 seconds");
+  await expect(details).toContainText("1 of 1 allowed");
+  await expect(details).toContainText("1,150 (1,020 in, 130 out)");
+  await expect(details).toContainText("$0.00334");
+  await expect(details).toContainText("Matches the required format");
+  await expect(details).toContainText("All resolve to case passages");
+  await expect(details).toContainText("Not independently verified");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  ).toBe(true);
+
+  const next = await request(page, posts, "Request new live review");
+  await expect(disclosure).toHaveCount(0);
+  const partial = controlledRun(next, "controlled-partial");
+  partial.run.attempts[0].usage = {
+    input_tokens: 20,
+    output_tokens: null,
+    total_tokens: null,
+  };
+  partial.content_digest = digest({
+    binding: next.binding,
+    review: partial.review,
+    run: partial.run,
+  });
+  await posts[1].fulfill({ json: partial });
+  await disclosure.click();
+  await expect(details.getByText("Unavailable", { exact: true })).toHaveCount(
+    2,
+  );
+  await expect(details).not.toContainText("$0.00334");
+  expect(posts).toHaveLength(2);
+});
+
+test("the two portfolio questions separate citations from context and can be revisited without another request", async ({
+  page,
+  posts,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByText("How we tested it", { exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "A failure we fixed" }),
+  ).toBeVisible();
+  await expect(page.getByText(/Structured walkthroughs/)).toBeVisible();
+  await askButton(page).click();
+  await expect(page.locator("#case-document-search")).toBeFocused();
+  const question = "Why shouldn’t we expand if overall quality improved?";
+  const revenue = "How much revenue did this generate?";
+  const previous = page.getByRole("button", {
+    name: /Return to previous answer/,
+  });
+  const choose = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await choose(question);
+  await expect(askButton(page)).toBeVisible();
+  expect(posts).toHaveLength(0);
+  await askButton(page).click();
+  await expect.poll(() => posts.length).toBe(1);
+  const first = answerDouble(posts[0]);
+  await posts[0].fulfill({ json: first });
+  await expect(page.getByText(first.answer)).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: /Inspect answer source .*Baseline complex cases · m2/,
+    }),
+  ).toBeVisible();
+  await page.getByText(/Decision policy · v/).click();
+  await expect(page.getByText(/at least 95% quality/)).toBeVisible();
+  await page.getByText("What the AI used").click();
+  await expect(page.getByText("Retrieved by search")).toBeVisible();
+  await expect(page.getByText("Added for context")).toBeVisible();
+  await choose(revenue);
+  await expect(askButton(page)).toBeVisible();
+  expect(posts).toHaveLength(1);
+  await askButton(page).click();
+  await expect.poll(() => posts.length).toBe(2);
+  expect(posts[1].request().postDataJSON().question).toBe(revenue);
+  expect(posts[1].request().postData()).not.toContain(question);
+  await posts[1].fulfill({
+    json: {
+      ...answerDouble(posts[1]),
+      status: "insufficient",
+      answer: "",
+      citations: [],
+    },
+  });
+  await expect(
+    page.getByText(/does not establish realized revenue or cash savings/),
+  ).toBeVisible();
+  await expect(page.getByText("Check the citations")).toHaveCount(0);
+  await page.getByText("What the AI used").click();
+  await expect(page.getByText(/cited no passages/)).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: /Inspect supplied passage cost-assumptions\/e2/,
+    })
+    .click();
+  await expect(page.getByRole("dialog").locator(".cited")).toContainText(
+    "e2 · selected passage",
+  );
+  await page.keyboard.press("Escape");
+  await previous.click();
+  await expect(page.getByText(first.answer)).toBeVisible();
+  await expect(
+    page.getByLabel("Search documents", { exact: true }),
+  ).toHaveValue(question);
+  await choose(question);
+  await expect(askButton(page)).toHaveCount(0);
+  await previous.click();
+  await expect(
+    page.getByRole("heading", { name: /Insufficient evidence/ }),
+  ).toBeVisible();
+  await choose("Clear search");
+  await expect(previous).toHaveCount(0);
+  await expect(page.getByText("What the AI used")).toHaveCount(0);
+  expect(posts).toHaveLength(2);
 });

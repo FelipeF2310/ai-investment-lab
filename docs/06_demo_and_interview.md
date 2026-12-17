@@ -18,6 +18,10 @@ Open **What an earlier AI review found** to compare one historical model judgmen
 
 ## Five-minute walkthrough
 
+On the hosted Overview, **Explore live AI review** opens the controls. After a successful request, expand **How this AI review was produced**. Compare the model’s proposed action with the case criteria. For example, a recommendation to revise can pass the policy check while expansion remains blocked. Explain the estimate using input and output usage across attempts. Human approval happens outside this prototype. If the shared allowance is unavailable, **How we tested it** includes an inspected review and a real failure and recovery. Identify these as prior observations.
+
+Use the evidence questions independently. A previous answer can be reopened in the same case without another model call. The next question receives no conversation history. Inspect **Decision policy** separately from the model’s citations, then explain why the revenue question needs evidence of an actual financial outcome. Ask a reviewer which conclusion changed when they edited realization and which evidence would change their decision. Record their own response separately from automated checks.
+
 | Beat | Action | What to say |
 | --- | --- | --- |
 | 1. Decision | Open the regression packet | “A PM is deciding whether to expand a proposed version of an administrative AI workflow. The current process may already use AI.” |

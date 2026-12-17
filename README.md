@@ -7,9 +7,11 @@
 [Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression) · [Supported pilot](https://ai-investment-lab-felipe.vercel.app/?packet=supported-pilot) · [Missing evidence](https://ai-investment-lab-felipe.vercel.app/?packet=missing-evidence)
 
 1. Open **Quality regression → Evidence**. Compare the gain overall with the decline for complex cases.
-2. Search “Why shouldn’t we expand if overall quality improved?” Try **Ask the evidence**, then open the citations and check the counts. Alternatively, choose **Live AI review → Request live review** to assess the complete original case.
-3. In **Value scenario**, change useful realization from 40% to 25%. Compare the original and revised monthly values.
+2. Choose “Why shouldn’t we expand if overall quality improved?” Select **Ask the evidence** and inspect the two complex-case sources. Open **What the AI used** to distinguish search hits from related rows. Try “How much revenue did this generate?” to probe what the evidence can establish.
+3. For a full assessment choose **Live AI review → Request live review** and expand **How this AI review was produced**. In **Value scenario**, change realization from 40% to 25%. See why +$6,000 becomes −$750 per month and which evidence limits still apply.
 4. Write your own **Decision brief**, save it in your browser and export the record. Open **How we tested it** on Overview for the evidence and limitations.
+
+The hosted demo shares one AI request per minute across visitors, with a lifetime cap. The Overview shortcuts only navigate. Local search, scenario editing, **How we tested it** and authored decisions work without a paid request.
 
 [![The three labeled comparisons show complex quality falling from 92% to 80% while overall quality improves.](design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/)
 
