@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from "@playwright/test";
+import hosting from "../showcase/vercel.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import regression from "../../data/demo/quality-regression.json" with { type: "json" };
 import missing from "../../data/demo/missing-evidence.json" with { type: "json" };
@@ -25,6 +26,15 @@ const test = base.extend<{ modelRequests: string[] }>({
         ) {
           forbidden.push(`${request.method()} ${url.origin}${url.pathname}`);
           return route.abort();
+        }
+        // Exercise the deployed CSP on the local build too. Eager Ajv
+        // compilation used to prevent the public client from hydrating.
+        if (request.resourceType() === "document") {
+          const response = await route.fetch();
+          const headers = response.headers();
+          for (const { key, value } of hosting.headers[0].headers)
+            headers[key.toLowerCase()] = value;
+          return route.fulfill({ response, headers });
         }
         if (url.pathname.startsWith("/models/")) {
           models.push(url.pathname);

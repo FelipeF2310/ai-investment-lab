@@ -1,4 +1,4 @@
-import Ajv2020 from "ajv/dist/2020.js";
+import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
 import { liveResultSchema } from "./live-response";
 const text = { type: "string", minLength: 1, maxLength: 128_000 };
 const hash = { type: "string", pattern: "^[a-f0-9]{64}$" };
@@ -61,10 +61,7 @@ const checks = object({
   semantic_support: { const: "not_evaluated" },
   errors: { type: "array", maxItems: 0 },
 });
-export const validateDocumentRecording = new Ajv2020({
-  strict: true,
-  allErrors: true,
-}).compile({
+const recordingSchema = {
   $defs: liveResultSchema.$defs,
   ...object({
     record_version: { const: "document-record-1" },
@@ -102,4 +99,14 @@ export const validateDocumentRecording = new Ajv2020({
     semantic_review: { const: "not_evaluated" },
     human_approval: { type: "null" },
   }),
-});
+};
+
+// Recorded reviews are local-only. Do not compile this validator during
+// startup of the public app, where runtime code generation is disabled.
+let validate: ValidateFunction | undefined;
+export function validateDocumentRecording(record: unknown) {
+  validate ??= new Ajv2020({ strict: true, allErrors: true }).compile(
+    recordingSchema,
+  );
+  return validate(record);
+}

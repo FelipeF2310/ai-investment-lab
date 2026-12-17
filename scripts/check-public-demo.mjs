@@ -72,7 +72,26 @@ try {
         assert.ok(refs.includes(ref), "Expected " + ref);
     return matches;
   };
-  await page.goto(origin);
+  const { headers } = JSON.parse(
+    await readFile(
+      new URL("../web/showcase/vercel.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const local = new URL(origin).hostname === "127.0.0.1";
+  if (local)
+    await page.route(origin + "/**", async (route) => {
+      if (route.request().resourceType() !== "document")
+        return route.continue();
+      const response = await route.fetch();
+      const values = response.headers();
+      for (const { key, value } of headers[0].headers)
+        values[key.toLowerCase()] = value;
+      return route.fulfill({ response, headers: values });
+    });
+  const response = await page.goto(origin);
+  for (const { key, value } of headers[0].headers)
+    assert.equal(await response.headerValue(key), value, key);
   await expect(select).toHaveValue("quality-regression");
   await capture("01-overview");
   await view("Evidence");

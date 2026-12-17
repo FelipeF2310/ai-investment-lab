@@ -1,16 +1,24 @@
 # AI Investment Lab
 
-**An independent portfolio prototype for reviewing the evidence behind an AI investment decision.**
+## [Try the live demo ↗](https://ai-investment-lab-felipe.vercel.app/)
 
-An AI pilot can look promising while leaving a product manager with an unresolved question: should the team expand it, revise it, retain the current process, or gather more evidence? An improving average may hide a subgroup regression. Faster draft generation may omit correction work. Released capacity may never become reduced spending.
+**Would you expand an AI pilot if overall quality improved but complex cases got worse?** Investigate the evidence, test the economics and make the call. The three cases are synthetic. No account, API key or installation is required.
 
-AI Investment Lab makes those distinctions inspectable. It organizes a review around the proposal, supporting and contrary evidence, explicit assumptions, and the next evidence that could change the decision. The initial workflow is administrative member-service case summaries.
-
-This project was developed for Felipe Furtado's product-management interview preparation and portfolio, informed by public Humana statements and AI-agent research. It uses **synthetic data** and is not affiliated with or endorsed by Humana. See the [product brief](docs/01_product_brief.md) and [source notes](docs/08_sources.md) for the rationale and scope.
-
-## Try the demonstration
+[Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression) · [Supported pilot](https://ai-investment-lab-felipe.vercel.app/?packet=supported-pilot) · [Missing evidence](https://ai-investment-lab-felipe.vercel.app/?packet=missing-evidence)
 
 Start with **Quality regression → Evidence** and ask “How many complex cases were successful?” Open the sources, then change **Useful realization** from 40% to 25% in **Value scenario**. Write your own **Decision brief**, save it in this browser and export a JSON record. Compare your decision with the example.
+
+[![The evidence search shows 80 successful complex cases in the pilot and 92 at baseline.](design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/)
+
+## What the AI does
+
+- **Search in the browser.** A small [embedding model](https://huggingface.co/minishlab/potion-base-8M) and keyword ranking find original passages in the selected case. Try “budget expenses” and inspect the operating cost. If the model cannot load, the app labels keyword-only mode.
+- **Assess the proposal.** The public assessments are prewritten. Quality regression also links to [one inspected historical model run](tasks/B04-B05_live_review.md#subsequent-actual-acceptance-december-2-2026). A separate [document retrieval and generation evaluation](docs/06_demo_and_interview.md#inspect-the-underlying-documents) found a timeout and ambiguous citation roles. The public site exposes no generation endpoint.
+- **Keep the decision with the reviewer.** Code checks calculations, missing evidence and permitted actions. Your draft stays in this browser. An exported record distinguishes your decision from the assessment and preserves the inputs you reviewed.
+
+Felipe Furtado built this independent portfolio project around administrative member-service case summaries. It uses synthetic data and has no affiliation with or endorsement from Humana. See the [product brief](docs/01_product_brief.md), [system design](docs/03_system_design.md#public-static-entry) and [sources](docs/08_sources.md).
+
+## Project and cases
 
 The portfolio branch is [codex/public-demo](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/public-demo), based on [draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
 
