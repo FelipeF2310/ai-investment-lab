@@ -212,8 +212,8 @@ export function JourneyOverview({
             received selected passages, returned structured findings and cited
             its sources. Of two follow-up development cases, one timed out. The
             other matched five prewritten factual checks, but two findings cited
-            the same evidence on opposing sides. Open the sources to judge
-            whether they support each claim.
+            the same evidence on opposing sides. Those tests used a separate
+            document collection. Only the three synthetic cases are public here.
           </p>
           <p>
             <a

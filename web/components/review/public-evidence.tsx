@@ -95,7 +95,7 @@ function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
       className={styles.search}
       aria-labelledby={heading}
     >
-      <h3 id={heading}>Search case documents</h3>
+      <h2 id={heading}>Search case documents</h2>
       <p id={help} className={styles.help}>
         Search this synthetic case with an on-device AI model (8 MB on first
         use). Your question stays in this browser. Results are original
@@ -164,7 +164,7 @@ function CaseSearch({ packet, active, onSource, inspectedSmoke }: Props) {
                 : "Keyword search only. The on-device AI model is unavailable."}
             </strong>{" "}
             {count
-              ? `${count} matching ${count === 1 ? "passage" : "passages"}. Inspect the source to check what it supports.`
+              ? `${count === 5 ? "Top 5 passages" : count === 1 ? "1 matching passage" : count + " matching passages"}. Inspect the source to check what it supports.`
               : "No matching passages. Try a different keyword."}
           </>
         )}

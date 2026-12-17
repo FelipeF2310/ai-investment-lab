@@ -69,6 +69,11 @@ test("public search degrades to keywords and inspects the selected case's exact 
     ).toHaveCount(0);
     await view(page, "Evidence");
     await expect(
+      panel.getByRole("heading", { name: "Search case documents" }),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(input).toBeFocused();
+    await expect(
       page.getByRole("radio", { name: "Live AI review" }),
     ).toHaveCount(0);
     await expect(

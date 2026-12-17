@@ -71,7 +71,7 @@ async function fetchEncoder() {
   return loadEncoder(await response.arrayBuffer());
 }
 export function rankPublicSources(
-  sources: Packet["sources"],
+  { sources, metrics }: Pick<Packet, "sources" | "metrics">,
   query: string,
   encode?: Encoder,
 ): Match[] {
@@ -85,7 +85,33 @@ export function rankPublicSources(
       text: span.text,
     })),
   );
-  const lexical = rankKeywords(entries, terms);
+  // Help subgroup questions retrieve observations alongside proposal language.
+  // Only the keyword index uses measurement metadata. Always encode and
+  // display the original source span, never a label or an assessment.
+  const indexed = entries.map(({ passage_id, text }) => {
+    const row = metrics.find((metric) =>
+      metric.source_refs.some(
+        (ref) => ref.source_id + "/" + ref.span_id === passage_id,
+      ),
+    );
+    const incomplete =
+      row &&
+      (row.unresolved > 0 ||
+        !row.human_minutes ||
+        Object.values(row.human_minutes).includes(null));
+    const measures = row
+      ? " " + row.slice + " quality outcomes performance"
+      : "";
+    const workload = /staff work|human minutes/i.test(text)
+      ? " labor effort"
+      : "";
+    const gaps =
+      incomplete || /remain unresolved|not captured/i.test(text)
+        ? " missing unknown incomplete"
+        : "";
+    return { passage_id, text: text + measures + gaps + workload };
+  });
+  const lexical = rankKeywords(indexed, terms);
   const scores = new Map(lexical.map((row) => [row.passage_id, row.score]));
   const question = encode?.(query);
   const matches = entries
@@ -109,13 +135,11 @@ export function rankPublicSources(
       (a, b) =>
         b.score - a.score || (a.entry.passage_id < b.entry.passage_id ? -1 : 1),
     );
-  return matches
-    .slice(0, 5)
-    .map(({ entry: { reference, title, text } }) => ({
-      reference,
-      title,
-      text,
-    }));
+  return matches.slice(0, 5).map(({ entry: { reference, title, text } }) => ({
+    reference,
+    title,
+    text,
+  }));
 }
 export async function searchPublicEvidence(
   packet: Packet,
@@ -136,6 +160,6 @@ export async function searchPublicEvidence(
   signal.throwIfAborted();
   return {
     mode: encode ? "hybrid" : "keyword",
-    results: rankPublicSources(packet.sources, query, encode),
+    results: rankPublicSources(packet, query, encode),
   };
 }

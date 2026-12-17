@@ -89,10 +89,12 @@ try {
   );
   await capture("03-source");
   await page.keyboard.press("Escape");
+  await search("Did AI quality fall for complex cases?", ["m2", "m4"]);
   await search("budget expenses", ["e2"]);
   await search("galaxies tennis", []);
   await select.selectOption("missing-evidence");
   await view("Evidence");
+  await search("missing evidence", ["m3", "m4", "r4"]);
   await search("Which reviews remain unresolved?", ["r4"]);
   await view("Decision brief");
   await expect(page.getByRole("radio", { name: /^Expand/ })).toBeDisabled();
