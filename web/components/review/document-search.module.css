@@ -77,6 +77,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .source blockquote {
+    white-space: pre-line;
+  }
+
   .source summary span {
     display: block;
     margin: var(--space-1) 0 0 var(--space-4);

@@ -370,6 +370,8 @@ export function DocumentRecord({
               <dd>{record.evidence.query}</dd>
               <dt>Evidence selection</dt>
               <dd>{record.evidence.mode.replaceAll("_", " ")}</dd>
+              <dt>Recorded retrieval version</dt>
+              <dd>{record.evidence.retrieval_config?.version ?? "Unknown"}</dd>
               <dt>Case and evidence digest</dt>
               <dd>
                 {record.binding.case_id} · {record.binding.case_digest}

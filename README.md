@@ -260,7 +260,7 @@ On this workstation, the current loopback preview is `http://127.0.0.1:3213/`. S
 
 ```sh
 cd /Users/felipefurtado/Projects/ai-investment-lab-thursday
-REVIEW_LIVE_ENABLED=false AIL_LOCAL_DOCUMENT_RECORDINGS=true npm run start --prefix web -- --hostname 127.0.0.1 --port 3213
+REVIEW_LIVE_ENABLED=false AIL_LOCAL_DOCUMENT_SEARCH=true AIL_LOCAL_DOCUMENT_RECORDINGS=true npm run start --prefix web -- --hostname 127.0.0.1 --port 3213
 # Stop the foreground process with Ctrl-C.
 ```
 

@@ -1,5 +1,16 @@
 import type { ExtractedPassage } from "./evidence-context";
 
+import type { ApprovedCaseId } from "./cases";
+// The other development packs have evaluation anchors only. They are never
+// evidence for these public cases, even when a capture shares a case ID.
+export const casePacks: Record<ApprovedCaseId, string> = {
+  "quality-regression": "pilot-104",
+  "supported-pilot": "pilot-207",
+  "missing-evidence": "pilot-318",
+};
+export const casePack = (id: string) =>
+  Object.hasOwn(casePacks, id) ? casePacks[id as ApprovedCaseId] : null;
+
 export type DocumentSearchRequest = {
   case_id: string;
   case_digest: string;
@@ -33,6 +44,7 @@ export function isSearchResult(
     hash(result.index_digest) &&
     hash(result.context_digest) &&
     label(result.pack_id) &&
+    result.pack_id === casePack(request.case_id) &&
     label(result.corpus_version) &&
     label(result.retrieval_version) &&
     Array.isArray(result.passages) &&

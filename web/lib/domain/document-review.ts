@@ -67,7 +67,7 @@ export type DocumentRecordedReview = {
     pack_id: string;
     passage_ids: string[];
     passages: ExtractedPassage[];
-    retrieval_config: unknown;
+    retrieval_config: { version: string; top_k: number };
   };
   semantic_review: "not_evaluated";
   human_approval: null;

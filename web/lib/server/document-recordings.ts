@@ -2,7 +2,7 @@ import { readFile, lstat, realpath } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, relative } from "node:path";
 import { digest, loadApprovedPacket } from "./approved-packet";
-import { casePack } from "./document-search";
+import { casePack } from "../domain/document-search";
 import { documentProviderContext } from "./document-context";
 import { validateDocumentDraft } from "./document-execution";
 import {

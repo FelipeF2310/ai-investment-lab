@@ -287,7 +287,9 @@ function QualityValue({
 export function JourneyEvidence({
   data,
   onSource,
+  documentSearch,
 }: {
+  documentSearch?: boolean;
   data: ReviewWorkspace;
   onSource: (ref: SourceRef) => void;
 }) {
@@ -310,6 +312,12 @@ export function JourneyEvidence({
           </div>
           <span className="journey-meta">
             Baseline is the current approved process.
+            {documentSearch && (
+              <>
+                <br />
+                <a href="#case-document-search">Search case documents</a>
+              </>
+            )}
           </span>
         </div>
         <table className="journey-quality-table">

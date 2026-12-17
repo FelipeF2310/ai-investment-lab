@@ -14,6 +14,8 @@ import {
 } from "../evaluation/document-runner";
 import { projectDocumentRecording } from "../lib/server/document-recordings";
 import { recordingMatchesCase } from "../lib/domain/document-review";
+import { loadApprovedPacket } from "../lib/server/approved-packet";
+import { createCampaignProvider } from "../evaluation/campaign-provider";
 import { campaignDirectory } from "../evaluation/live-runner";
 import {
   documentDigest,
@@ -367,4 +369,42 @@ test("bounded capacity and invalid inputs fail before dispatch", async () => {
   other.trials[0].context = { ...context, context_digest: "c".repeat(64) };
   await expect(runDocumentBatch(other)).rejects.toThrow("identity changed");
   expect(await readdir(other.directory)).toEqual([]);
+});
+
+test("an earlier count deadline retains its own cancellation and cannot generate", async () => {
+  const { directory } = await setup();
+  const ledger = await CampaignLedger.acquire(directory, {
+    ...campaign,
+    timeout_ms: 50,
+  });
+  const signal = new AbortController().signal;
+  let generated = false;
+  try {
+    const counted = createCampaignProvider({
+      ledger,
+      directory,
+      trialId: "doc-inner-timeout",
+      controlledProvider: async (input) => {
+        generated = true;
+        return provider(input);
+      },
+      controlledCounter: async () => new Promise(() => {}),
+    });
+    await expect(
+      counted.provider({
+        signal,
+        config: { ...config, timeoutMs: 90000 },
+        documentContext: context,
+        approved: loadApprovedPacket("quality-regression", "1.0")!,
+      }),
+    ).rejects.toThrow();
+    await counted.settle();
+    expect(signal.aborted).toBe(false);
+    expect(generated).toBe(false);
+    const status = await ledger.summary();
+    expect(status.observations[0].diagnostic?.category).toBe("cancelled");
+    expect(status.dispatch_blocker_ids).toEqual(["call-001"]);
+  } finally {
+    await ledger.close();
+  }
 });

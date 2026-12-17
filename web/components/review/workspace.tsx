@@ -824,7 +824,11 @@ export function Workspace({
               <JourneyOverview data={data} onNavigate={navigate} />
             )}
             {connected && stage === 0 && (
-              <JourneyEvidence data={data} onSource={setReference} />
+              <JourneyEvidence
+                data={data}
+                onSource={setReference}
+                documentSearch={documentSearch && !!authored.liveBinding}
+              />
             )}
             {connected && documentSearch && authored.liveBinding && (
               <DocumentSearch

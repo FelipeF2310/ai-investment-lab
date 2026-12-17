@@ -291,6 +291,7 @@ test("recorded review is explicitly loaded, separately checked, source-inspectab
     .getByText("Recorded inputs and identity", { exact: true })
     .click();
   await expect(panel).toContainText(record.evidence.query);
+  await expect(panel).toContainText(record.evidence.retrieval_config.version);
   await expect(panel).toContainText(record.binding.context_digest);
   const downloadPromise = page.waitForEvent("download");
   await panel

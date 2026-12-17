@@ -3,6 +3,7 @@ import type {
   DocumentSearchRequest,
   DocumentSearchResult,
 } from "../lib/domain/document-search";
+import { casePack } from "../lib/domain/document-search";
 import { digest, loadApprovedPacket } from "../lib/server/approved-packet";
 
 // Controlled browser responses only. These are independent of the local corpus,
@@ -34,7 +35,7 @@ function controlled(
   query: string,
   version = "current",
 ): DocumentSearchResult {
-  const pack = `controlled-${caseId}`;
+  const pack = casePack(caseId)!;
   const passages: DocumentSearchResult["passages"] = [
     {
       pack_id: pack,
@@ -100,6 +101,8 @@ test("explicit search sends only the current case identity and trimmed query and
   });
   await page.goto("/");
   await view(page, "Evidence");
+  await page.getByRole("link", { name: "Search case documents" }).click();
+  await expect(panel(page)).toBeInViewport();
   await input(page).fill(`  ${result.query}  `);
   expect(requests).toEqual([]);
   await input(page).press("Enter");
@@ -146,6 +149,13 @@ test("empty results, unavailable search and mismatched responses remain distinct
     { json: { ...result, case_digest: digest("old") } },
     { json: { ...result, query: "earlier" } },
     { json: { ...result, pack_id: "controlled-wrong-pack" } },
+    {
+      json: {
+        ...controlled("supported-pilot", result.query),
+        case_id: result.case_id,
+        case_digest: result.case_digest,
+      },
+    },
     { json: result },
   ];
   let calls = 0;

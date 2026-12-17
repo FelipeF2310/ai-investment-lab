@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { loadApprovedPacket } from "./approved-packet";
-import type { ApprovedCaseId } from "../domain/cases";
+import { casePack, casePacks } from "../domain/document-search";
 import type {
   DocumentSearchRequest,
   DocumentSearchResult,
@@ -9,16 +9,6 @@ import {
   createDocumentIndexLoader,
   selectDocumentContext,
 } from "./document-retrieval";
-
-// The other development packs have evaluation anchors only. They are never
-// evidence for these public cases, even when a capture shares a case ID.
-const packs: Record<ApprovedCaseId, string> = {
-  "quality-regression": "pilot-104",
-  "supported-pilot": "pilot-207",
-  "missing-evidence": "pilot-318",
-};
-export const casePack = (id: string) =>
-  Object.hasOwn(packs, id) ? packs[id as ApprovedCaseId] : null;
 
 // Runtime-only, source-only development index. No evaluator plan, answers,
 // supplemental recordings or unselected passage text cross the boundary.
@@ -29,7 +19,7 @@ const loadIndex = createDocumentIndexLoader({
     "72a755482db59c3421d1a4cbf0401f66ce80e4f9a37259c630286d816afd48cb",
   corpusVersion: "thursday-v1",
   allowedPackIds: [
-    ...Object.values(packs),
+    ...Object.values(casePacks),
     "pilot-429",
     "pilot-536",
     "pilot-647",

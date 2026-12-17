@@ -20,7 +20,10 @@ function Passage({ passage }: { passage: ExtractedPassage }) {
   return (
     <details className={styles.source}>
       <summary>
-        {locator.document_id}
+        {locator.document_id
+          .replace(/^pilot-\d+-/, "")
+          .replaceAll("-", " ")
+          .replace(/^./, (ch) => ch.toUpperCase())}
         <span>
           {locator.kind === "pdf_page"
             ? `PDF page ${locator.physical_page}`
@@ -29,6 +32,8 @@ function Passage({ passage }: { passage: ExtractedPassage }) {
       </summary>
       <blockquote>{passage.text}</blockquote>
       <dl>
+        <dt>Document ID</dt>
+        <dd>{locator.document_id}</dd>
         <dt>Document version</dt>
         <dd>{locator.document_version}</dd>
         {locator.kind === "csv_row" && (
@@ -126,7 +131,12 @@ function CaseSearch({ caseId, caseDigest, active }: Props) {
   const result = state.status === "ready" ? state.result : null;
   const count = result?.passages.length ?? 0;
   return (
-    <section className={styles.search} aria-labelledby={heading}>
+    <section
+      id="case-document-search"
+      tabIndex={-1}
+      className={styles.search}
+      aria-labelledby={heading}
+    >
       <p className="eyebrow">Local sources · synthetic</p>
       <h3 id={heading}>Search case documents</h3>
       <p id={help} className={styles.help}>
