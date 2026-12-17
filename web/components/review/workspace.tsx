@@ -59,6 +59,12 @@ import {
   type StoredDecision,
 } from "@/lib/domain/draft-storage";
 import { SourceDrawer } from "./source-drawer";
+// Keep the adoption source with its in-memory undo snapshots. The exported
+// record already binds an adopted rationale to one exact review and run.
+type RationaleState = {
+  affirmation: RationaleAffirmation | null;
+  adoptedFrom?: string;
+};
 const stages = ["Review evidence", "Test assumptions", "Record decision"];
 const workspaceIdentity = (data: ReviewWorkspace) =>
   `${data.contentDigest}:${JSON.stringify(data.liveBinding ?? null)}`;
@@ -158,6 +164,17 @@ export function Workspace({
     : authored;
   const isLive = live.mode === "live";
   const reviewAvailable = !isLive || accepted !== null;
+  const visitorReviews = connected && publicDemo && !!authored.liveBinding;
+  const liveNotice =
+    visitorReviews && isLive && !accepted
+      ? live.phase === "pending"
+        ? "Live review in progress"
+        : live.phase === "idle"
+          ? "No live review requested"
+          : live.phase === "cancelled"
+            ? "Live review cancelled"
+            : "No accepted live review"
+      : undefined;
   const storageKey = draftKey(authored);
   const { packet, review, quality, work, checks, policy } = data;
   const criteriaMet = checks.status === "pass";
@@ -190,21 +207,35 @@ export function Workspace({
     initialScenario(packet.economics),
   );
   const [decision, setDecision] = useState<Decision>(emptyDecision);
-  const [affirmation, setAffirmation] = useState<RationaleAffirmation | null>(
-    null,
-  );
+  const [rationaleState, setRationaleState] = useState<RationaleState>({
+    affirmation: null,
+  });
+  const { affirmation, adoptedFrom } = rationaleState;
+  function setAffirmation(value: RationaleAffirmation | null) {
+    setRationaleState({
+      affirmation: value,
+      adoptedFrom:
+        value?.method === "assessment_adopted" ? data.contentDigest : undefined,
+    });
+  }
   // Legacy drafts have no affirmation. Retain their actual saved scenario so
   // later edits can still be compared without inventing a prior affirmation.
   const [rationaleScenario, setRationaleScenario] = useState<ScenarioFields>(
     () => initialScenario(packet.economics),
   );
-  const rationalePending =
+  const scenarioPending =
     !!decision.rationale.trim() &&
     !rationaleAffirmed(decision.rationale, fields, affirmation);
+  const adoptionPending =
+    reviewAvailable &&
+    affirmation?.method === "assessment_adopted" &&
+    (adoptedFrom !== data.contentDigest ||
+      decision.rationale.trim() !== review.action_rationale.trim());
+  const rationalePending = scenarioPending || adoptionPending;
   const [adoptConfirm, setAdoptConfirm] = useState(false);
   const [undoAdoption, setUndoAdoption] = useState<{
     decision: Decision;
-    affirmation: RationaleAffirmation | null;
+    rationaleState: RationaleState;
     rationaleScenario: ScenarioFields;
     notice: string;
   } | null>(null);
@@ -225,7 +256,7 @@ export function Workspace({
   const [undoRestore, setUndoRestore] = useState<{
     decision: Decision;
     fields: ScenarioFields;
-    affirmation: RationaleAffirmation | null;
+    rationaleState: RationaleState;
     rationaleScenario: ScenarioFields;
     notice: string;
   } | null>(null);
@@ -331,6 +362,7 @@ export function Workspace({
   }, [active]);
   function changeMode(mode: "example" | "live") {
     if (mode === live.mode) return;
+    if (visitorReviews) setAdoptionMessage("");
     stopRequest();
     dirty();
     dispatchLive({ type: "mode", mode });
@@ -348,6 +380,7 @@ export function Workspace({
     )
       return;
     stopRequest();
+    if (visitorReviews) setAdoptionMessage("");
     dirty();
     const request: LiveRequest = {
       request_version: LIVE_REQUEST_VERSION,
@@ -453,7 +486,7 @@ export function Workspace({
       return;
     setUndoAdoption({
       decision,
-      affirmation,
+      rationaleState,
       rationaleScenario,
       notice: restoreNotice,
     });
@@ -477,7 +510,8 @@ export function Workspace({
     });
     setAdoptConfirm(false);
     setAdoptionMessage(
-      "Authored action, rationale and condition adopted. Review them as your decision. Your existing owner and date were kept." +
+      (isLive ? "Live" : "Authored") +
+        " action, rationale and condition adopted. Review them as your decision. Your existing owner and date were kept." +
         (sameScenario(fields, assessmentScenario)
           ? ""
           : " The assessment uses the original packet scenario. Review its rationale against your edited assumptions before saving."),
@@ -541,7 +575,7 @@ export function Workspace({
       });
       return;
     }
-    if (writeInFlight.current) return;
+    if (writeInFlight.current || adoptionPending) return;
     const issues = decisionIssues(decision, fields, data, affirmation);
     setErrors(issues);
     if (issues.length) return;
@@ -614,7 +648,7 @@ export function Workspace({
       setUndoRestore({
         decision,
         fields,
-        affirmation,
+        rationaleState,
         rationaleScenario,
         notice: restoreNotice,
       });
@@ -761,7 +795,9 @@ export function Workspace({
         <main className="shell">
           {!connected && caseNavigation}
           {connected ? (
-            stage >= 0 && <JourneyAssessment data={data} />
+            stage >= 0 && (
+              <JourneyAssessment data={data} liveNotice={liveNotice} />
+            )
           ) : presentation ? (
             <DesignContext data={data} />
           ) : (
@@ -838,6 +874,17 @@ export function Workspace({
                 data={data}
                 onNavigate={navigate}
                 publicDemo={publicDemo}
+                liveNotice={liveNotice}
+              />
+            )}
+            {visitorReviews && stage === 0 && (
+              <LiveControls
+                visitor
+                state={live}
+                history={runHistory}
+                onMode={changeMode}
+                onStart={requestLive}
+                onCancel={cancelLive}
               />
             )}
             {connected && publicDemo && (
@@ -852,6 +899,7 @@ export function Workspace({
             {connected && stage === 0 && (
               <JourneyEvidence
                 data={data}
+                reviewAvailable={reviewAvailable}
                 onSource={setReference}
                 documentSearch={documentSearch && !!authored.liveBinding}
               />
@@ -1321,7 +1369,30 @@ export function Workspace({
                 </aside>
               </div>
             )}
-            {(stage === 1 || stage === 2) && rationalePending && (
+            {(stage === 1 || stage === 2) && adoptionPending && (
+              <section className="notice" aria-label="Review adopted rationale">
+                <h3>Review the rationale from a different assessment</h3>
+                <p
+                  id={
+                    scenarioPending ? undefined : "rationale-review-description"
+                  }
+                >
+                  Your action and text are preserved. Check them against the
+                  current assessment before saving or exporting. Edit your
+                  rationale or explicitly keep it as your own.
+                </p>
+                {!scenarioPending && (
+                  <button
+                    type="button"
+                    onClick={reaffirmRationale}
+                    disabled={economics.status === "invalid"}
+                  >
+                    Keep as my rationale
+                  </button>
+                )}
+              </section>
+            )}
+            {(stage === 1 || stage === 2) && scenarioPending && (
               <RationaleReview
                 priorFields={affirmation?.scenario_fields ?? rationaleScenario}
                 fields={fields}
@@ -1481,6 +1552,13 @@ export function Workspace({
                         After changing a scenario, review and update your
                         rationale or explicitly keep it for the new assumptions.
                       </p>
+                      {isLive && (
+                        <p className="notice">
+                          {reviewAvailable
+                            ? "Export before switching modes, requesting a new review or reloading. A live draft can only be restored while its exact run is still current."
+                            : "You can keep editing. To save or export, finish the live review in Evidence or switch back to the authored example."}
+                        </p>
+                      )}
                       <details className="brief-save-help">
                         <summary>How saving and exporting work</summary>
                         <p>
@@ -1488,13 +1566,15 @@ export function Workspace({
                           Export includes evidence, assumptions, your decision
                           and retained local history. If browser storage fails,
                           the prepared export remains available and the failure
-                          is shown. Reloading requires explicit restore of a
-                          matching saved draft, followed by review and re-save
-                          before export.
+                          is shown.{" "}
+                          {isLive
+                            ? "A live export includes the accepted run. Browser storage cannot reactivate a previous run."
+                            : "Reloading requires explicit restore of a matching saved draft, followed by review and re-save before export."}
                         </p>
                       </details>
                       <button
                         type="button"
+                        disabled={!reviewAvailable || !inputsCurrent}
                         onClick={() => {
                           if (
                             Object.values(decision).some((value) =>
@@ -1505,7 +1585,7 @@ export function Workspace({
                           else adoptRecommendation();
                         }}
                       >
-                        Use authored recommendation
+                        Use {isLive ? "live" : "authored"} recommendation
                       </button>
                       {adoptConfirm && (
                         <div
@@ -1515,11 +1595,13 @@ export function Workspace({
                         >
                           <p>
                             Replace your action, rationale and reconsideration
-                            condition with the authored assessment? Your
-                            existing owner and date will be kept.
+                            condition with the {isLive ? "live" : "authored"}{" "}
+                            assessment? Your existing owner and date will be
+                            kept.
                           </p>
                           <button type="button" onClick={adoptRecommendation}>
-                            Replace with authored recommendation
+                            Replace with {isLive ? "live" : "authored"}{" "}
+                            recommendation
                           </button>{" "}
                           <button
                             type="button"
@@ -1537,7 +1619,7 @@ export function Workspace({
                           type="button"
                           onClick={() => {
                             setDecision(undoAdoption.decision);
-                            setAffirmation(undoAdoption.affirmation);
+                            setRationaleState(undoAdoption.rationaleState);
                             setRationaleScenario(
                               undoAdoption.rationaleScenario,
                             );
@@ -1581,7 +1663,7 @@ export function Workspace({
                         onClick={() => {
                           setDecision(undoRestore.decision);
                           setFields(undoRestore.fields);
-                          setAffirmation(undoRestore.affirmation);
+                          setRationaleState(undoRestore.rationaleState);
                           setRationaleScenario(undoRestore.rationaleScenario);
                           setRestoreNotice(undoRestore.notice);
                           setUndoRestore(null);
@@ -1807,9 +1889,10 @@ export function Workspace({
                 {connected ? (
                   <BriefPreview
                     data={data}
+                    liveNotice={liveNotice}
                     decision={decision}
                     fields={fields}
-                    rationalePending={rationalePending}
+                    rationalePending={scenarioPending}
                   />
                 ) : (
                   <aside>

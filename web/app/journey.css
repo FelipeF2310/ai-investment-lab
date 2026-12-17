@@ -476,6 +476,30 @@
 .connected-journey .journey-assessment-attribution span {
   display: block;
 }
+.connected-journey .journey-assessment.tone-live {
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border);
+  border-left-color: var(--color-action);
+}
+.connected-journey .journey-assessment.tone-live .eyebrow {
+  color: var(--color-text-muted);
+}
+.connected-journey .tone-live {
+  overflow-wrap: anywhere;
+}
+.connected-journey .visitor-controls > h2 {
+  font-size: var(--text-label);
+  margin-bottom: var(--space-1);
+}
+.connected-journey .visitor-controls .review-mode-options {
+  margin: 0;
+  column-gap: var(--space-4);
+  row-gap: 0;
+}
+.connected-journey .visitor-controls .fine {
+  max-width: 85ch;
+  margin-block: var(--space-2);
+}
 .connected-journey .journey-assessment.tone-supported {
   background: #f4f7ec;
   border-color: #dce3ca;

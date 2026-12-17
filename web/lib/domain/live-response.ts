@@ -1,4 +1,4 @@
-import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
+import { validateResult } from "./live-validation";
 import reviewSchema from "../../../contracts/review.schema.json" with { type: "json" };
 import { validateReview } from "./index";
 import {
@@ -102,9 +102,6 @@ export const liveResultSchema = {
     }),
   ],
 };
-// The public static entry never accepts live results. Its CSP disallows
-// runtime code generation, so compile only at a real validation boundary.
-let validate: ValidateFunction | undefined;
 
 /** Validate the API boundary before any result becomes current. Local storage never calls this to establish a run. */
 export function parseLiveResult(
@@ -117,10 +114,7 @@ export function parseLiveResult(
       "The review response did not match the current request, evidence, or execution contract. Your work is preserved.",
     );
   };
-  validate ??= new Ajv2020({ strict: true, allErrors: true }).compile(
-    liveResultSchema,
-  );
-  if (!validate(value)) return reject();
+  if (!validateResult(value, liveResultSchema)) return reject();
   const result = value as LiveResult;
   if (
     result.request_id !== request.request_id ||

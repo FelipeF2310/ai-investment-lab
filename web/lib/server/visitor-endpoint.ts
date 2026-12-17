@@ -1,0 +1,35 @@
+import { handleLiveReview } from "./live-endpoint";
+import { visitorOrigin, visitorConfig } from "./visitor-config";
+import { privateStore, visitorProvider } from "./visitor-provider";
+
+// Build-time literals are the same two public prompt files used to bind the UI.
+// Credentials are never read by the build.
+declare const VISITOR_INSTRUCTIONS: string;
+declare const VISITOR_CORRECTION: string;
+
+export default {
+  async fetch(request: Request) {
+    const env = process.env;
+    const key = env.AIL_VISITOR_REVIEW_KEY?.trim();
+    const token = env.AIL_VISITOR_BLOB_TOKEN?.trim();
+    if (
+      env.VERCEL_ENV !== "production" ||
+      env.AIL_VISITOR_LIVE_ENABLED !== "true" ||
+      !key ||
+      !token ||
+      new URL(request.url).origin !== visitorOrigin ||
+      request.headers.get("origin") !== visitorOrigin ||
+      request.headers.get("host") !== new URL(visitorOrigin).host
+    )
+      return new Response(null, {
+        status: 403,
+        headers: { "cache-control": "no-store" },
+      });
+    const config = visitorConfig(key, VISITOR_INSTRUCTIONS, VISITOR_CORRECTION);
+    const provider = visitorProvider(privateStore(token), {
+      requests: Number(env.AIL_VISITOR_REQUEST_LIMIT),
+      micros: Number(env.AIL_VISITOR_BUDGET_MICROUSD),
+    });
+    return handleLiveReview(request, { provider, config });
+  },
+};

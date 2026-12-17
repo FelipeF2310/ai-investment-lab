@@ -22,6 +22,7 @@ web/tsconfig.tsbuildinfo
 # Reproducible public portfolio export, including locally prepared model files
 web/showcase/public/models/
 web/showcase/out/
+web/showcase/.visitor/
 web/showcase/next-env.d.ts
 web/showcase/tsconfig.tsbuildinfo
 .vercel/

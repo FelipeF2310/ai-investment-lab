@@ -55,7 +55,16 @@ export class ProviderFault extends Error {
     super(code);
   }
 }
+// Fixed, public-safe availability reasons. Never reflect storage errors or
+// provider messages to a visitor.
+export class VisitorLimit extends ProviderFault {
+  constructor(public readonly reason: "cooldown" | "exhausted" | "pending") {
+    super(reason === "cooldown" ? "provider_error" : "not_configured");
+  }
+}
 export type ProviderInput = {
+  // Local idempotency metadata only. Never included in the provider payload.
+  requestId?: string;
   approved: ApprovedPacket;
   config: LiveConfig;
   signal: AbortSignal;

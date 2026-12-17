@@ -58,6 +58,12 @@ jobs:
       - name: Verify application build and browser journeys
         if: ${{ !cancelled() }}
         run: npm run verify -- --scope web
+      - name: Check optional visitor flow with intercepted responses and no external model
+        env:
+          REVIEW_LIVE_ENABLED: "false"
+        run: |
+          npm run build:visitor:app
+          npm run check:visitor
       - name: Retain web verification evidence
         if: always()
         uses: actions/upload-artifact@v7

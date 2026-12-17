@@ -28,6 +28,7 @@ import {
 } from "./live-config";
 import {
   openAIProvider,
+  VisitorLimit,
   modelDraftSchema,
   ProviderFault,
   unknownUsage,
@@ -319,6 +320,7 @@ export async function executeValidatedReview(
       try {
         output = await withAbort(controller.signal, () =>
           provider({
+            requestId,
             approved: approved!,
             config,
             signal: controller.signal,
@@ -345,7 +347,22 @@ export async function executeValidatedReview(
           attempt.usage = error.observation.usage ?? unknownUsage();
         }
         finish("failed");
-        return failureResult(requestId, code, run);
+        const failure = failureResult(requestId, code, run);
+        if (
+          error instanceof VisitorLimit &&
+          error.code === code &&
+          failure.status === "failed"
+        ) {
+          failure.error.message = {
+            cooldown:
+              "Please wait one minute between public reviews. You can continue with the authored example.",
+            exhausted:
+              "The public review allowance has been used. Choose Authored example to continue.",
+            pending:
+              "Another review is pending or its usage is unknown. Try later or choose Authored example.",
+          }[error.reason];
+        }
+        return failure;
       }
       attempt.elapsed_ms = Date.now() - attemptStart;
       attempt.raw_output = output.raw;

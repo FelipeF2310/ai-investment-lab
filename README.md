@@ -65,6 +65,20 @@ Open `http://127.0.0.1:3220`. After installing Chromium as described below, run 
 
 To prepare a release, `node scripts/stage-public-demo.mjs` copies only expected static files and hosting headers into a fresh temporary folder. Inspect that folder before publication. Never upload the repository, development server, private fixtures or local captures. Hosting does not follow branch pushes.
 
+### Optional visitor reviews (prepared, inactive)
+
+The link above serves the keyless static release. The opt-in build lets a visitor request a new review of an approved synthetic packet. In **Evidence**, choose **Live AI review**, then **Request live review**. A visitor can inspect citations, keep their own decision or explicitly adopt a recommendation. Export the bound record before leaving. The browser cannot turn a saved draft into a new authenticated provider run.
+
+After installing the locked dependencies and Chromium, use these commands from the repository root. These checks use controlled responses. No key or visitor allowance is needed.
+
+```bash
+npm run build:visitor
+npm run check:visitor
+node scripts/stage-public-demo.mjs --visitor
+```
+
+The final command prepares an isolated folder without deploying it. The static and visitor builds share an output directory. Rebuild with `npm run build:demo` before staging a static release. The [visitor execution boundary](docs/03_system_design.md#optional-visitor-reviewer) describes server settings, limits and stop conditions. The existing evaluation campaign and its keys do not enable public spending.
+
 ### Verify a change
 
 Install the test browser once after installing the locked web dependencies:

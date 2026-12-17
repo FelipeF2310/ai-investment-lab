@@ -35,7 +35,17 @@ const money = (value: number | null | undefined) =>
         maximumFractionDigits: 0,
       }).format(value);
 
-function assessment(data: ReviewWorkspace) {
+function assessment(data: ReviewWorkspace, liveNotice?: string) {
+  if (liveNotice || data.liveRun)
+    return {
+      tone: "live",
+      title: liveNotice ?? actionLabels[data.review.proposed_action as Action],
+      reason: liveNotice
+        ? "You can still inspect the sources and edit your brief. Manage the review in Evidence."
+        : data.review.action_rationale,
+      question: data.packet.decision.question,
+      entry: liveNotice ? "Go to review controls" : "Inspect the live findings",
+    };
   if (data.checks.status === "pass")
     return {
       tone: "supported",
@@ -101,12 +111,15 @@ export function JourneyOverview({
   data,
   onNavigate,
   publicDemo = false,
+  liveNotice,
 }: {
+  liveNotice?: string;
   publicDemo?: boolean;
   data: ReviewWorkspace;
   onNavigate: (next: number) => void;
 }) {
-  const current = assessment(data);
+  const current = assessment(data, liveNotice);
+  const visitorReviews = publicDemo && !!data.liveBinding;
   return (
     <div className="journey-overview">
       <header className="journey-opening">
@@ -117,9 +130,11 @@ export function JourneyOverview({
           the next investment step for an AI workflow.
         </p>
         <p className="journey-audience">
-          {publicDemo
-            ? "Try AI search in Evidence, change a cost assumption, then write your decision."
-            : "For AI product managers working with operations and finance."}
+          {visitorReviews
+            ? "In Evidence, request a live AI review or explore the example. Check the sources before deciding."
+            : publicDemo
+              ? "Try AI search in Evidence, change a cost assumption, then write your decision."
+              : "For AI product managers working with operations and finance."}
         </p>
       </header>
       <article className="journey-proposal" aria-labelledby="proposal-title">
@@ -149,7 +164,12 @@ export function JourneyOverview({
             {current.entry}
           </button>
           <p className="journey-meta">
-            Prewritten assessment · You own the final decision.
+            {liveNotice
+              ? "Live review mode"
+              : data.liveRun
+                ? `Live AI review · ${data.review.provenance.model_id}`
+                : "Prewritten assessment"}{" "}
+            · You own the final decision.
           </p>
         </div>
       </article>
@@ -202,10 +222,10 @@ export function JourneyOverview({
             sees the authored assessment or your draft.
           </p>
           <p>
-            <strong>Check the judgment.</strong> These three assessments are
-            prewritten examples. Code calculates rates, staff time and scenario
-            values. You decide what the evidence supports. The public site sends
-            no questions to a hosted AI service.
+            <strong>Check the judgment.</strong>{" "}
+            {visitorReviews
+              ? "Each case opens with a prewritten example. Requesting a live review sends only the approved synthetic evidence, instructions and checks to OpenAI. The model can misinterpret a source. Code calculates rates, staff time and scenario values. You make the decision."
+              : "These three assessments are prewritten examples. Code calculates rates, staff time and scenario values. You decide what the evidence supports. The public site sends no questions to a hosted AI service."}
           </p>
           <p>
             <strong>Earlier development tests.</strong> A reviewer model
@@ -245,8 +265,14 @@ export function JourneyOverview({
   );
 }
 
-export function JourneyAssessment({ data }: { data: ReviewWorkspace }) {
-  const current = assessment(data);
+export function JourneyAssessment({
+  data,
+  liveNotice,
+}: {
+  data: ReviewWorkspace;
+  liveNotice?: string;
+}) {
+  const current = assessment(data, liveNotice);
   return (
     <>
       <p className="journey-request">
@@ -263,7 +289,13 @@ export function JourneyAssessment({ data }: { data: ReviewWorkspace }) {
           <p>{current.reason}</p>
         </div>
         <div className="journey-assessment-attribution">
-          <strong>Authored example</strong>
+          <strong>
+            {liveNotice
+              ? "Live review mode"
+              : data.liveRun
+                ? `Live AI review · ${data.review.provenance.model_id}`
+                : "Authored example"}
+          </strong>
           <span>Separate from your decision</span>
         </div>
       </section>
@@ -298,6 +330,47 @@ function References({
         </button>
       ))}
     </div>
+  );
+}
+
+function LiveReferences({
+  finding,
+  onSource,
+}: {
+  finding: ReviewWorkspace["review"]["findings"][number];
+  onSource: (ref: SourceRef) => void;
+}) {
+  // One cited span can play both roles. Preserve both without counting it twice.
+  const listed = (refs: SourceRef[], ref: SourceRef) =>
+    refs.some(
+      (other) =>
+        other.source_id === ref.source_id && other.span_id === ref.span_id,
+    );
+  const shared = finding.supports.filter((ref) =>
+    listed(finding.contradicts, ref),
+  );
+  const group = (refs: SourceRef[], label: string) =>
+    refs.length > 0 && (
+      <>
+        <strong>{label}</strong>
+        <References refs={refs} onSource={onSource} />
+      </>
+    );
+  return (
+    <>
+      {group(
+        finding.supports.filter((ref) => !listed(shared, ref)),
+        "Cited as supporting evidence",
+      )}
+      {group(
+        finding.contradicts.filter((ref) => !listed(shared, ref)),
+        "Cited as contrary evidence",
+      )}
+      {group(
+        shared,
+        "Cited on both sides. Check which claim each passage addresses.",
+      )}
+    </>
   );
 }
 
@@ -337,7 +410,9 @@ export function JourneyEvidence({
   data,
   onSource,
   documentSearch,
+  reviewAvailable = true,
 }: {
+  reviewAvailable?: boolean;
   documentSearch?: boolean;
   data: ReviewWorkspace;
   onSource: (ref: SourceRef) => void;
@@ -529,73 +604,106 @@ export function JourneyEvidence({
           scenario is not derived from these observations.
         </p>
       </section>
-      <div className="journey-evidence-detail">
-        <section className="journey-findings" aria-labelledby="findings-title">
-          <h3 id="findings-title">Claims and supporting evidence</h3>
-          {data.review.findings.map((finding) => {
-            const claim = data.packet.claims.find(
-              (item) => item.id === finding.claim_id,
-            );
-            return (
-              <details key={finding.id}>
-                <summary>
-                  <span>{claim?.kind.replaceAll("_", " ") ?? "Claim"}</span>
-                  <span
-                    className={`journey-finding-status status-${finding.status}`}
-                  >
-                    {finding.status.replaceAll("_", " ")}
-                  </span>
-                </summary>
-                {claim && (
-                  <>
-                    <p className="eyebrow">Proposal claim</p>
-                    <blockquote>{claim.text}</blockquote>
-                    <References refs={[claim.source_ref]} onSource={onSource} />
-                  </>
-                )}
-                <p>
-                  <strong>Authored finding.</strong> {finding.explanation}
-                </p>
-                <References
-                  refs={[...finding.contradicts, ...finding.supports]}
-                  onSource={onSource}
-                />
-                {finding.missing_evidence.length > 0 && (
-                  <div className="journey-missing">
-                    <strong>Missing evidence</strong>
-                    <ul>
-                      {finding.missing_evidence.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </details>
-            );
-          })}
-        </section>
-        <section className="journey-next" aria-labelledby="next-title">
-          <p className="eyebrow">Next evidence to gather</p>
-          <h3 id="next-title">{data.review.next_evidence.evidence_needed}</h3>
-          <p>
-            <strong>Owner:</strong> {data.review.next_evidence.owner_role}
-          </p>
-          {missing.length > 0 && (
-            <>
-              <h4>Missing evidence</h4>
-              <ul>
-                {missing.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </>
-          )}
-          <details>
-            <summary>What would change this assessment?</summary>
-            <p>{data.review.next_evidence.decision_change_condition}</p>
-          </details>
-        </section>
-      </div>
+      {reviewAvailable && (
+        <div
+          className={
+            data.liveRun
+              ? "journey-evidence-detail tone-live"
+              : "journey-evidence-detail"
+          }
+        >
+          <section
+            className="journey-findings"
+            aria-labelledby="findings-title"
+          >
+            <h3 id="findings-title" tabIndex={data.liveRun ? -1 : undefined}>
+              Claims and supporting evidence
+            </h3>
+            {data.review.findings.map((finding) => {
+              const claim = data.packet.claims.find(
+                (item) => item.id === finding.claim_id,
+              );
+              return (
+                <details key={finding.id}>
+                  <summary>
+                    <span>{claim?.kind.replaceAll("_", " ") ?? "Claim"}</span>
+                    <span
+                      className={`journey-finding-status status-${finding.status}`}
+                    >
+                      {finding.status.replaceAll("_", " ")}
+                    </span>
+                  </summary>
+                  {claim && (
+                    <>
+                      <p className="eyebrow">Proposal claim</p>
+                      <blockquote>{claim.text}</blockquote>
+                      <References
+                        refs={[claim.source_ref]}
+                        onSource={onSource}
+                      />
+                    </>
+                  )}
+                  <p>
+                    <strong>
+                      {data.liveRun ? "Live AI finding." : "Authored finding."}
+                    </strong>{" "}
+                    {finding.explanation}
+                  </p>
+                  {data.liveRun ? (
+                    <LiveReferences finding={finding} onSource={onSource} />
+                  ) : (
+                    <References
+                      refs={[...finding.contradicts, ...finding.supports]}
+                      onSource={onSource}
+                    />
+                  )}
+                  {finding.missing_evidence.length > 0 && (
+                    <div className="journey-missing">
+                      <strong>Missing evidence</strong>
+                      <ul>
+                        {finding.missing_evidence.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </details>
+              );
+            })}
+          </section>
+          <section className="journey-next" aria-labelledby="next-title">
+            <p className="eyebrow">Next evidence to gather</p>
+            <h3 id="next-title">{data.review.next_evidence.evidence_needed}</h3>
+            <p>
+              <strong>Owner:</strong> {data.review.next_evidence.owner_role}
+            </p>
+            {missing.length > 0 && (
+              <>
+                <h4>Missing evidence</h4>
+                <ul>
+                  {missing.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {data.liveRun && data.review.unresolved_questions.length > 0 && (
+              <>
+                <h4>Unresolved questions</h4>
+                <ul>
+                  {data.review.unresolved_questions.map((question, index) => (
+                    <li key={index}>{question}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <details>
+              <summary>What would change this assessment?</summary>
+              <p>{data.review.next_evidence.decision_change_condition}</p>
+            </details>
+          </section>
+        </div>
+      )}
       <details className="journey-checks">
         <summary>Demonstration criteria and their limits</summary>
         <p>
@@ -619,8 +727,11 @@ export function JourneyEvidence({
         <p>
           Schema validity checks structure. Source resolution checks that cited
           passages exist. Demonstration criteria check fixed conditions. None of
-          these proves semantic support or human approval. The assessment shown
-          here is authored.
+          these proves semantic support or human approval.{" "}
+          {reviewAvailable &&
+            (data.liveRun
+              ? "The live assessment needs your review."
+              : "The assessment shown here is authored.")}
         </p>
       </details>
       <details className="journey-checks">
@@ -784,7 +895,9 @@ export function BriefPreview({
   decision,
   fields,
   rationalePending = false,
+  liveNotice,
 }: {
+  liveNotice?: string;
   data: ReviewWorkspace;
   decision: Decision;
   fields: ScenarioFields;
@@ -894,15 +1007,24 @@ export function BriefPreview({
             <p>{decision.reviewDate || "Not selected"}</p>
           </div>
         </div>
-        <h4>Current assessment · authored</h4>
-        <p>
-          <strong>
-            {actionLabels[data.review.proposed_action as Action]}.
-          </strong>{" "}
-          {data.review.action_rationale}
-        </p>
-        <h4>Next evidence</h4>
-        <p>{data.review.next_evidence.evidence_needed}</p>
+        {liveNotice ? (
+          <>
+            <h4>Current assessment · live</h4>
+            <p>{liveNotice}. Return to Evidence to manage your review.</p>
+          </>
+        ) : (
+          <>
+            <h4>Current assessment · {data.liveRun ? "live" : "authored"}</h4>
+            <p>
+              <strong>
+                {actionLabels[data.review.proposed_action as Action]}.
+              </strong>{" "}
+              {data.review.action_rationale}
+            </p>
+            <h4>Next evidence</h4>
+            <p>{data.review.next_evidence.evidence_needed}</p>
+          </>
+        )}
         <h4>Current value scenario</h4>
         <p>
           {economics.status === "available"
@@ -911,7 +1033,9 @@ export function BriefPreview({
               ? "Invalid assumptions need correction before saving."
               : "Unknown: one or more assumptions remain blank."}{" "}
           {changed
-            ? "Edited assumptions; the original authored assessment is retained."
+            ? data.liveRun || liveNotice
+              ? "Edited assumptions stay local. Live reviews use the original case assumptions."
+              : "Edited assumptions; the original authored assessment is retained."
             : "Original illustrative assumptions."}
         </p>
         <p className="journey-caption">
@@ -922,9 +1046,16 @@ export function BriefPreview({
           <summary>Record context and limitations</summary>
           <p>
             Packet {data.packet.packet_id} · version{" "}
-            {data.packet.packet_version}. Authored review{" "}
-            {data.review.provenance.run_id}. Policy {data.policy.id} · version{" "}
-            {data.policy.version}.
+            {data.packet.packet_version}.{" "}
+            {!liveNotice && (
+              <>
+                {data.liveRun
+                  ? `Live model ${data.review.provenance.model_id} · Run`
+                  : "Authored review"}{" "}
+                {data.review.provenance.run_id}.{" "}
+              </>
+            )}
+            Policy {data.policy.id} · version {data.policy.version}.
           </p>
           <ul>
             {data.packet.comparison.limitations.map((limit) => (

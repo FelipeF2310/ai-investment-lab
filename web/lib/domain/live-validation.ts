@@ -1,0 +1,8 @@
+import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
+// Visitor builds alias this module to Ajv standalone code, generated from
+// the same fixed schema. The normal application compiles only on first use.
+let validate: ValidateFunction | undefined;
+export function validateResult(value: unknown, schema: object) {
+  validate ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
+  return validate(value);
+}

@@ -7,7 +7,9 @@ export function LiveControls({
   onMode,
   onStart,
   onCancel,
+  visitor = false,
 }: {
+  visitor?: boolean;
   state: LiveState;
   history: LiveRun[];
   onMode: (mode: "example" | "live") => void;
@@ -42,11 +44,16 @@ export function LiveControls({
   }
   return (
     <section
-      className="review-mode-controls"
+      className={
+        visitor
+          ? "review-mode-controls visitor-controls"
+          : "review-mode-controls"
+      }
       aria-label="Review mode and execution"
     >
+      {visitor && <h2>Review this case</h2>}
       <fieldset className="review-mode-options">
-        <legend>Review mode</legend>
+        <legend className={visitor ? "sr-only" : undefined}>Review mode</legend>
         <label>
           <input
             type="radio"
@@ -68,14 +75,34 @@ export function LiveControls({
       </fieldset>
       {state.mode === "live" && (
         <>
-          <p className="fine">
-            Reviews the approved synthetic packet with the server-configured
-            model. Selecting this mode does not send a request. Your edited
-            capacity assumptions and decision stay local and are not sent to the
-            model.
-          </p>
+          {visitor ? (
+            <p className="fine">
+              Requesting a review sends this synthetic case and its original
+              assumptions to OpenAI. Searches, edits and decisions stay in your
+              browser. The demo owner pays from a limited budget. Cancellation
+              may still incur a charge. If unavailable, choose Authored example
+              to continue.
+            </p>
+          ) : (
+            <p className="fine">
+              Reviews the approved synthetic packet with the server-configured
+              model. Selecting this mode does not send a request. Your edited
+              capacity assumptions and decision stay local and are not sent to
+              the model.
+            </p>
+          )}
           <div className="review-request-actions">
-            <button type="button" onClick={onStart} disabled={pending}>
+            <button
+              type="button"
+              onClick={onStart}
+              disabled={
+                pending ||
+                (visitor &&
+                  !!result &&
+                  result.status !== "ready" &&
+                  !result.error.retryable)
+              }
+            >
               {state.phase === "idle"
                 ? "Request live review"
                 : result?.status === "ready"
@@ -101,10 +128,23 @@ export function LiveControls({
           </p>
           {result?.status === "ready" && (
             <p className="fine">
-              Model: {result.review.provenance.model_id} · Run:{" "}
-              {result.run.run_id} · {result.run.attempts.length} provider{" "}
-              {result.run.attempts.length === 1 ? "call" : "calls"}. This is
-              model output, not human approval.
+              {visitor ? (
+                <>
+                  Model {result.review.provenance.model_id} · Run{" "}
+                  {result.run.run_id} · {result.run.attempts.length}{" "}
+                  {result.run.attempts.length === 1 ? "attempt" : "attempts"}.{" "}
+                  <a href="#findings-title">
+                    Inspect the live findings and sources
+                  </a>
+                </>
+              ) : (
+                <>
+                  Model: {result.review.provenance.model_id} · Run:{" "}
+                  {result.run.run_id} · {result.run.attempts.length} provider{" "}
+                  {result.run.attempts.length === 1 ? "call" : "calls"}. This is
+                  model output, not human approval.
+                </>
+              )}
             </p>
           )}
         </>
@@ -116,11 +156,18 @@ export function LiveControls({
             This session only. Download execution records to retain them. A
             saved live decision includes its selected run; previous runs cannot
             become current merely by restoring browser data.
+            {visitor &&
+              " Attempts describe the review process. Input counts and any other provider requests are accounted for separately."}
           </p>
           {history.map((run) => (
             <details key={run.run_id}>
               <summary>
-                {run.run_id} · {run.status} · {run.attempts.length} calls
+                {run.run_id} · {run.status} · {run.attempts.length}{" "}
+                {visitor
+                  ? run.attempts.length === 1
+                    ? "attempt"
+                    : "attempts"
+                  : "calls"}
               </summary>
               <p>
                 {run.provider} · requested model {run.requested_model} ·{" "}
