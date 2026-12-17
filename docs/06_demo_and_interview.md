@@ -4,11 +4,13 @@
 
 Show a reviewer discovering a consequential weakness in an AI expansion proposal, tracing it to evidence, understanding the economics, and recording a useful next action. Present only capabilities actually implemented and results actually measured.
 
-The connected application opens with authored synthetic cases. The prepared workstation also supports current document search and inspection of historical model outputs. Browser generation stays disabled. Keep the authored assessment, recorded recommendation and human decision separate.
+The connected application opens with authored synthetic cases. The prepared workstation also supports current document search and inspection of historical model outputs. Browser generation stays disabled on that local workstation. The hosted demo offers an optional, owner-funded review. Keep the authored assessment, recorded recommendation and human decision separate.
 
 ## Try the public version
 
 Open **Quality regression → Evidence**. Ask “How many complex cases were successful?” and compare the two cited rows. Try “budget expenses” to find the operating-cost source through semantic similarity. The public model searches only the selected synthetic packet. It returns excerpts without generating advice. If the download fails, try “costs” in keyword mode.
+
+For a fresh assessment on the [public site](https://ai-investment-lab-felipe.vercel.app/), choose **Live AI review → Request live review**. The reviewer uses the original synthetic case. Search results and edits stay local. Check the complex-case claim against the cited counts, then make your own decision. The site shares a finite allowance across visitors. **Authored example** remains available if the live option is busy or unavailable.
 
 Open **What an earlier AI review found** to compare one historical model judgment against this evidence. Read the [original smoke inspection](../tasks/B04-B05_live_review.md#subsequent-actual-acceptance-december-2-2026). This summary describes a supplied-packet run. The [separate document evaluation](../tasks/THURSDAY_DELIVERY_2026_12_03.md) used a different retrieval method and inputs. Neither measures the accuracy of the browser search.
 

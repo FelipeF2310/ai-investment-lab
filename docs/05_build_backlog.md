@@ -12,9 +12,9 @@ The three-case authored application is implemented in `web/`, including shared c
 
 ### Public portfolio
 
-The [portfolio task](../tasks/THURSDAY_DELIVERY_2026_12_03.md#public-portfolio-demo) adds a keyless, static entry to the connected application. Verify the public artifact from a clean browser, including on-device retrieval, missing or invalid model fallback, citations, case switching, edited assumptions, local save, export and restore. Keep developer-only document assets and generation off the host. Human walkthroughs, assessment evidence and existing campaign stops remain separate.
+The [public portfolio](https://ai-investment-lab-felipe.vercel.app/) serves the three synthetic cases with on-device search, citations, case switching, editable assumptions, local save, export and restore. The static build remains available independently. Keep developer-only assets and the original evaluation campaign off the host.
 
-Visitor reviews have a separately approved lifetime allowance of $5 and 60 total provider requests. The private journal was provisioned once after a successful conditional-write race. The disabled hosted candidate passed its access checks. Preserve the working static site and historical 82-request campaign. The next step is to verify a dedicated sensitive production reviewer key, activate the bounded candidate and inspect the first authorized review against its original evidence. See [the activation record](../tasks/THURSDAY_DELIVERY_2026_12_03.md#visitor-allowance-december-17-2026).
+Optional live reviews are active under a separate $5 lifetime allowance and 60 total provider requests. The [hosted check](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) verified one Quality regression review, its citations and the private journal. Preserve the journal across releases. Inspect any unresolved reservation before further spending. The original 82-request campaign, its stops, pending human walkthroughs and assessment gaps remain separate.
 
 ### December 17 continuation
 

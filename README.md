@@ -6,21 +6,21 @@
 
 [Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression) · [Supported pilot](https://ai-investment-lab-felipe.vercel.app/?packet=supported-pilot) · [Missing evidence](https://ai-investment-lab-felipe.vercel.app/?packet=missing-evidence)
 
-Start with **Quality regression → Evidence** and ask “How many complex cases were successful?” Open the sources, then change **Useful realization** from 40% to 25% in **Value scenario**. Write your own **Decision brief**, save it in this browser and export a JSON record. Compare your decision with the example.
+Start with **Quality regression → Evidence**. Ask “How many complex cases were successful?” and open the two sources. Choose **Live AI review → Request live review** to see a fresh assessment, or continue with the authored example. Change **Useful realization** from 40% to 25% in **Value scenario**. Write your own **Decision brief**, save it in this browser and export a JSON record.
 
 [![The evidence search shows 80 successful complex cases in the pilot and 92 at baseline.](design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/)
 
 ## What the AI does
 
 - **Search in the browser.** A small [embedding model](https://huggingface.co/minishlab/potion-base-8M) and keyword ranking find original passages in the selected case. Try “budget expenses” and inspect the operating cost. If the model cannot load, the app labels keyword-only mode.
-- **Assess the proposal.** The public assessments are prewritten. Quality regression also links to [one inspected historical model run](tasks/B04-B05_live_review.md#subsequent-actual-acceptance-december-2-2026). A separate [document retrieval and generation evaluation](docs/06_demo_and_interview.md#inspect-the-underlying-documents) found a timeout and ambiguous citation roles. The public site exposes no generation endpoint.
+- **Assess the proposal.** The demo opens with an authored example. On request, GPT-6.2 Sol reviews the original synthetic case. Inspect its citations and check whether they support the conclusions. The [hosted review check](tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) covers one case. The [separate document evaluation](docs/06_demo_and_interview.md#inspect-the-underlying-documents) found a timeout and ambiguous citation roles.
 - **Keep the decision with the reviewer.** Code checks calculations, missing evidence and permitted actions. Your draft stays in this browser. An exported record distinguishes your decision from the assessment and preserves the inputs you reviewed.
 
 Felipe Furtado built this independent portfolio project around administrative member-service case summaries. It uses synthetic data and has no affiliation with or endorsement from Humana. See the [product brief](docs/01_product_brief.md), [system design](docs/03_system_design.md#public-static-entry) and [sources](docs/08_sources.md).
 
 ## Project and cases
 
-The portfolio branch is [codex/public-demo](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/public-demo), based on [draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
+The [visitor release branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/visitor-reviews) is in [draft PR #11](https://github.com/FelipeF2310/ai-investment-lab/pull/11), stacked on the [static demo in #10](https://github.com/FelipeF2310/ai-investment-lab/pull/10). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
 
 The React application follows **Overview → Evidence → Value scenario → Decision brief** across three public synthetic examples. It preserves source inspection, scenario work, explicit recommendation adoption and case-bound drafts/exports. The [original wireframe](design/wireframe.html) remains a historical reference. Authored examples are labeled and make no model requests.
 
@@ -52,9 +52,9 @@ REVIEW_LIVE_ENABLED=false npm run dev --prefix web
 
 Open `http://127.0.0.1:3000` for the React application. Use **Example case** to review quality-regression, supported-pilot or missing-evidence in explicit authored-example mode. Stop with Ctrl+C. No model key is needed.
 
-### Run the public experience locally
+### Run the free static version locally
 
-Use the portfolio branch above. After `npm ci --prefix web`, run these commands from the root. The build downloads pinned public model files and prepares an 8 MB browser asset. No provider account or private document bundle is needed.
+Use the visitor release branch above. After `npm ci --prefix web`, run these commands from the root. The build downloads pinned public model files and prepares an 8 MB browser asset. No provider account or private document bundle is needed.
 
 ```bash
 REVIEW_LIVE_ENABLED=false npm run build:demo
@@ -65,9 +65,11 @@ Open `http://127.0.0.1:3220`. After installing Chromium as described below, run 
 
 To prepare a release, `node scripts/stage-public-demo.mjs` copies only expected static files and hosting headers into a fresh temporary folder. Inspect that folder before publication. Never upload the repository, development server, private fixtures or local captures. Hosting does not follow branch pushes.
 
-### Optional visitor reviews (staged, inactive)
+### Optional live reviews on the public site
 
-The link above serves the keyless static release. The opt-in build lets a visitor request a new review of an approved synthetic packet. In **Evidence**, choose **Live AI review**, then **Request live review**. A visitor can inspect citations, keep their own decision or explicitly adopt a recommendation. Export the bound record before leaving. The browser cannot turn a saved draft into a new authenticated provider run.
+The [public demo](https://ai-investment-lab-felipe.vercel.app/) offers live reviews for all three synthetic cases. A request uses the original evidence and assumptions. Your searches, scenario edits and decision stay in your browser. To use the recommendation in your brief, adopt it explicitly. Export the record to keep the exact run and your own scenario together.
+
+The owner funds a shared, limited allowance. A new review can start once per minute across the site. If live review is unavailable, choose **Authored example** to keep exploring, saving and exporting. Search works independently of the review allowance.
 
 After installing the locked dependencies and Chromium, use these commands from the repository root. These checks use controlled responses. No key or visitor allowance is needed.
 
@@ -137,7 +139,7 @@ The single adapter uses the [OpenAI Responses API](https://developers.openai.com
 
 The page supplies expected packet/policy/prompt/configuration bindings. If they change, reload before requesting another review. Scenario edits remain a separate user sensitivity analysis; the model reviews the approved packet's original assumptions. Failed or pending live requests cannot create a human decision record. Switching mode or retrying preserves form fields but invalidates prepared exports. Live drafts restore only against the same currently accepted run; reloading does not trust historical local model output as a current review. Existing authored drafts remain compatible.
 
-The browser verification server explicitly disables live-provider execution. Browser response controls and injected providers exercise software behavior without spending credentials. The endpoint has same-origin checks but no enterprise authentication or durable server run store; it is a local prototype, not a deployment-ready paid endpoint.
+The browser verification server explicitly disables live-provider execution. Browser response controls and injected providers exercise software behavior without spending credentials. The local endpoint has same-origin checks and no enterprise authentication or durable server run store. The public visitor build uses a separate function with a private spending journal.
 
 ## Architecture and evaluation
 
