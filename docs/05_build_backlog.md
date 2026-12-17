@@ -12,6 +12,8 @@ The three-case authored application is implemented in `web/`, including shared c
 
 ### Public portfolio
 
+The [inspection and scenario update](../tasks/THURSDAY_DELIVERY_2026_12_03.md#making-ai-decisions-inspectable-december-17-2026) at `f74bfe9` is live. Visitors can inspect the run, question the sources, compare two answers and test the economic case. The next evidence needed is an observed human walkthrough of the subgroup finding, edited realization and independent decision. Replay and software checks remain separate from that observation.
+
 The [finishing pass](../tasks/THURSDAY_DELIVERY_2026_12_03.md#portfolio-finishing-pass-december-17-2026) connects the numbered journey, comparison charts, local search recovery, opt-in cited questions, review details and original-versus-edited scenario. [Two hosted questions](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-evidence-questions-december-17-2026) verified a cited comparison and an abstention separately from the earlier full review. Next, observe a real person locating the complex-case regression and checking the changed scenario. Keep the existing assessment and billing stops intact.
 
 The [public portfolio](https://ai-investment-lab-felipe.vercel.app/) serves the three synthetic cases with on-device search, citations, case switching, editable assumptions, local save, export and restore. The static build remains available independently. Keep developer-only assets and the original evaluation campaign off the host.
