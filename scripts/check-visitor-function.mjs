@@ -33,17 +33,25 @@ let revision = 1;
 let events = [];
 let counted;
 let questionMode = false;
+// A larger journal can arrive compressed with a weak ETag. The Blob API
+// accepts only the original strong revision for the conditional write.
+let forceWeak = false;
+function readTag(headers) {
+  const identity = new Headers(headers).get("accept-encoding") === "identity";
+  const tag = `"${revision}"`;
+  return forceWeak || (questionMode && !identity) ? "W/" + tag : tag;
+}
 agent
   .get(new URL(blob).origin)
   .intercept({ path: new URL(blob).pathname + "?cache=0", method: "GET" })
-  .reply(() => {
+  .reply((opts) => {
     events.push("read");
     return {
       statusCode: 200,
       data: JSON.stringify(ledger),
       responseOptions: {
         headers: {
-          etag: String(revision),
+          etag: readTag(opts.headers),
           "content-length": String(JSON.stringify(ledger).length),
         },
       },
@@ -54,9 +62,10 @@ agent
   .get("https://vercel.com")
   .intercept({ path: /^\/api\/blob\//, method: "PUT" })
   .reply((opts) => {
+    if (forceWeak) events.push("unsafe-write");
     const value = JSON.parse(opts.body);
     const tag = opts.headers["x-if-match"];
-    if (tag !== String(revision))
+    if (tag !== `"${revision}"`)
       return {
         statusCode: 412,
         data: { error: { code: "precondition_failed" } },
@@ -68,7 +77,7 @@ agent
       data: {
         url: blob,
         pathname: "visitor-reviews/allowance-v1.json",
-        etag: String(++revision),
+        etag: `"${++revision}"`,
       },
     };
   })
@@ -77,7 +86,9 @@ globalThis.fetch = async (target, options) => {
   const addr = String(target);
   if (addr === blob + "?cache=0") {
     events.push("read");
-    return Response.json(ledger, { headers: { etag: String(revision) } });
+    return Response.json(ledger, {
+      headers: { etag: readTag(options.headers) },
+    });
   }
   if (addr === "https://api.openai.com/v1/responses/input_tokens") {
     events.push("controlled-count");
@@ -192,7 +203,19 @@ assert.deepEqual(await (await send(url, true, "ask")).json(), {
 });
 // Advance only the in-process mock clock for the next visitor.
 ledger.entries[0].at -= 61_000;
-const answered = await (await send(url, true, "ask")).json();
+// Even if an intermediary ignores identity, never strip W/ or write unconditionally.
+forceWeak = true;
+const before = events.length;
+assert.equal((await send(url, true, "weak-tag")).status, 502);
+assert.deepEqual(events.slice(before), ["read"]);
+forceWeak = false;
+const question = await send(url, true, "ask");
+assert.equal(
+  question.status,
+  200,
+  "A growing journal must still accept questions",
+);
+const answered = await question.json();
 assert.equal(answered.status, "answered");
 assert.deepEqual(answered.citations, ["pilot-data/m2", "pilot-data/m4"]);
 assert.equal(ledger.entries.length, 2);
@@ -207,6 +230,7 @@ assert.deepEqual(events, [
   "write:generation_reserved",
   "controlled-generation",
   "write:observed",
+  "read",
   "read",
   "read",
   "write:count_reserved",

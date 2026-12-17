@@ -52,12 +52,16 @@ export function privateStore(token: string): VisitorStore {
       const item = await get(path, {
         access: "private",
         useCache: false,
+        // Compression can turn the stored revision into a weak ETag. Read
+        // the original bytes so If-Match protects the exact journal we saw.
+        headers: { "Accept-Encoding": "identity" },
         token,
         abortSignal: signal,
       });
       if (
         item?.statusCode !== 200 ||
         !item.blob.etag ||
+        item.blob.etag.startsWith("W/") ||
         item.blob.size > 64_000
       )
         throw new Error("Visitor ledger unavailable");
