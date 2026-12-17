@@ -230,6 +230,15 @@ The document commands `smoke`, `development`, `ablation` and `assessment` are ex
 
 The follow-up repair uses `node scripts/evaluate-documents.mjs targeted-smoke`, followed only after cited-claim inspection by `node scripts/evaluate-documents.mjs targeted-development`. These are also paid entry points. The ignored `targeted-execution.json` pins historical input captures, current verification and the original study hash. Each of two maximum repair cycles has one smoke and up to two regression reviews; immutable claims prevent replay, and every count/correction remains in the original campaign. Reused assessment inputs are explicitly development regressions. A ready result establishes mechanics, not semantic agreement or human approval.
 
+On the prepared workstation, start the private local preview from the repository root with Node 24 and the locked dependencies installed.
+
+```sh
+REVIEW_LIVE_ENABLED=false npm --prefix web run build
+REVIEW_LIVE_ENABLED=false AIL_LOCAL_DOCUMENT_SEARCH=true AIL_LOCAL_DOCUMENT_RECORDINGS=true npm --prefix web run start -- --port 3213
+```
+
+Open http://127.0.0.1:3213/ and choose **Evidence → Search case documents**. Try `correction minutes` or `cost`, then open a PDF page or CSV row to inspect it. Stop with Control-C. Search requires the pinned development extraction in this worktree. It is off by default and accepts only the selected public case and current evidence identity. A search cannot run the model, change the authored assessment or update a saved decision. A keyword match alone does not verify a claim.
+
 The supplemental recorded-document panel makes no model requests. By default its route has no available recording. A local integration owner can select verified private captures in the fixed ignored recording manifest and launch a loopback preview with `AIL_LOCAL_DOCUMENT_RECORDINGS=true`; this is a recorded fallback, not a new live review. Do not publish that manifest, private sources or captures. The usual human decision/export path stays separate.
 
 

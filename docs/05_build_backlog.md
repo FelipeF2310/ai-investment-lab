@@ -10,6 +10,10 @@ The three-case authored application is implemented in `web/`, including shared c
 4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
+### December 17 continuation
+
+The coordinator is connecting local case-scoped search to Evidence and verifying the remaining offline development review under the one-use exception. See the [current task](../tasks/THURSDAY_DELIVERY_2026_12_03.md) for the retained campaign, previous results and execution stops. Earlier December checkpoints below remain historical.
+
 ## Development groundwork
 
 This slice addresses stale starting instructions, ambiguous agent handoffs and verification evidence that was difficult to retain. It adds a task template, a bounded delegation workflow, a behavior-to-check map and commands wrapping the existing tests. It adds no product-runtime agent hierarchy and makes no model calls. The [workflow](12_agent_development.md) records the operating contract; implementation and execution claims must be supported by the current change's checks and CI run.

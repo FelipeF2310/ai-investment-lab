@@ -2,6 +2,7 @@ import { readFile, lstat, realpath } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, relative } from "node:path";
 import { digest, loadApprovedPacket } from "./approved-packet";
+import { casePack } from "./document-search";
 import { documentProviderContext } from "./document-context";
 import { validateDocumentDraft } from "./document-execution";
 import {
@@ -143,9 +144,13 @@ export async function loadDocumentRecording(
   const bytes = await readFile(/* turbopackIgnore: true */ path);
   if (sha(bytes) !== entry.sha256)
     throw new Error("Recording changed since selection.");
-  return projectDocumentRecording(
-    JSON.parse(bytes.toString("utf8")),
-    entry.sha256,
-    caseId,
-  );
+  const capture: Capture = JSON.parse(bytes.toString("utf8"));
+  if (
+    capture.context.pack_id !== casePack(caseId) ||
+    capture.execution_mode !== "actual_provider"
+  )
+    throw new Error(
+      "Recording is not a selected provider review for this case.",
+    );
+  return projectDocumentRecording(capture, entry.sha256, caseId);
 }

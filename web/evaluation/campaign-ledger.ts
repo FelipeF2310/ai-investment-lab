@@ -45,6 +45,35 @@ export type GenerationContinuation = {
   max_additional_reserved_microusd: 320000;
 };
 
+// This one amendment inherits the unattempted slot of an existing, immutable
+// allocation. It cannot introduce another input or extend a later timeout.
+export type RemainingReview = Omit<
+  GenerationContinuation,
+  | "schema_version"
+  | "purpose"
+  | "approved_trials"
+  | "max_additional_requests"
+  | "max_additional_generations"
+  | "max_additional_reserved_microusd"
+> & {
+  schema_version: 2;
+  purpose: "remaining_retrieval_smoke";
+  previous_dispatch_id: string;
+  previous_receipt_sha256: string;
+  timeout_ms: 90000;
+  approved_trials: [GenerationContinuation["approved_trials"][1]];
+  max_additional_requests: 4;
+  max_additional_generations: 2;
+  max_additional_reserved_microusd: 160000;
+};
+type Approval = GenerationContinuation | RemainingReview;
+function retained(approval: Approval, id: string) {
+  return (
+    id === approval.dispatch_id ||
+    (approval.schema_version === 2 && id === approval.previous_dispatch_id)
+  );
+}
+
 export type CampaignConfig = {
   campaign_id: string;
   authorized: boolean;
@@ -183,7 +212,7 @@ export class CampaignLedger {
   private configurationDigest: string;
   private ownerLockDigest: string | null = null;
   private activeGenerationContinuation: {
-    approval: GenerationContinuation;
+    approval: Approval;
     receipt_sha256: string;
   } | null = null;
   private constructor(
@@ -271,7 +300,9 @@ export class CampaignLedger {
       this.busy = false;
     }
   }
-  private validateGenerationApproval(approval: GenerationContinuation) {
+  private validateGenerationApproval(approval: Approval) {
+    const remaining = approval?.schema_version === 2;
+    const slots = remaining ? 1 : 2;
     const exact = (value: unknown, keys: string[]) =>
       !!value &&
       typeof value === "object" &&
@@ -297,9 +328,20 @@ export class CampaignLedger {
         "max_additional_requests",
         "max_additional_generations",
         "max_additional_reserved_microusd",
+        ...(remaining
+          ? ["previous_dispatch_id", "previous_receipt_sha256", "timeout_ms"]
+          : []),
       ]) ||
-      approval.schema_version !== 1 ||
-      approval.purpose !== "two_targeted_reviews_with_retained_unknown_usage" ||
+      (remaining
+        ? approval.purpose !== "remaining_retrieval_smoke" ||
+          approval.timeout_ms !== 90_000 ||
+          typeof approval.previous_dispatch_id !== "string" ||
+          !/^call-\d{3}$/.test(approval.previous_dispatch_id) ||
+          approval.previous_dispatch_id === approval.dispatch_id ||
+          !hash(approval.previous_receipt_sha256)
+        : approval.schema_version !== 1 ||
+          approval.purpose !==
+            "two_targeted_reviews_with_retained_unknown_usage") ||
       approval.campaign_id !== this.config.campaign_id ||
       approval.campaign_config_digest !== this.configurationDigest ||
       typeof approval.authorization_basis !== "string" ||
@@ -320,7 +362,7 @@ export class CampaignLedger {
       !hash(approval.observation_sha256) ||
       !integer(approval.baseline_requests, 1, this.config.max_calls) ||
       !Array.isArray(approval.approved_trials) ||
-      approval.approved_trials.length !== 2 ||
+      approval.approved_trials.length !== slots ||
       approval.approved_trials.some(
         (trial) =>
           !exact(trial, ["trial_id", "case_id", "context_digest"]) ||
@@ -331,10 +373,10 @@ export class CampaignLedger {
           !hash(trial.context_digest),
       ) ||
       new Set(approval.approved_trials.map((trial) => trial.trial_id)).size !==
-        2 ||
-      approval.max_additional_requests !== 8 ||
-      approval.max_additional_generations !== 4 ||
-      approval.max_additional_reserved_microusd !== 320_000
+        slots ||
+      approval.max_additional_requests !== slots * 4 ||
+      approval.max_additional_generations !== slots * 2 ||
+      approval.max_additional_reserved_microusd !== slots * 160_000
     )
       throw new Error(
         "Invalid explicit generation continuation authorization.",
@@ -364,7 +406,7 @@ export class CampaignLedger {
       );
   }
   private async validateGenerationBasis(
-    approval: GenerationContinuation,
+    approval: Approval,
     reservations: Reservation[],
     observations: Observation[],
   ) {
@@ -454,6 +496,42 @@ export class CampaignLedger {
         `${reservation.count_request_id}.observation.json`,
       ),
     );
+    if (approval.schema_version === 2) {
+      const bytes = await this.continuationBytes(
+        resolve(
+          this.directory,
+          "continuations",
+          approval.previous_dispatch_id + ".json",
+        ),
+      );
+      const previous = JSON.parse(bytes.toString()) as Approval;
+      if (
+        createHash("sha256").update(bytes).digest("hex") !==
+          approval.previous_receipt_sha256 ||
+        previous.schema_version !== 1 ||
+        previous.dispatch_id !== approval.previous_dispatch_id
+      )
+        throw new Error("Previous continuation receipt changed.");
+      // Validate both retained observations and the first allocation every
+      // time, including before each count, generation and correction.
+      await this.validateGenerationBasis(previous, reservations, observations);
+      const first = previous.approved_trials[0];
+      const second = previous.approved_trials[1];
+      if (
+        approval.plan_digest !== previous.plan_digest ||
+        digest(approval.approved_trials[0]) !== digest(second) ||
+        second.context_digest === first.context_digest ||
+        approval.baseline_requests !== previous.baseline_requests + 2 ||
+        reservation.sequence !== approval.baseline_requests ||
+        reservation.trial_id !== first.trial_id ||
+        trial.length !== 2 ||
+        trial[0].sequence !== previous.baseline_requests + 1 ||
+        trial[0].dispatch_id !== reservation.count_request_id ||
+        trial[0].attempt !== 1 ||
+        reservation.attempt !== 1
+      )
+        throw new Error("Only the original unused second input can proceed.");
+    }
     const allowed = new Set(
       approval.approved_trials.map((item) => item.trial_id),
     );
@@ -473,9 +551,7 @@ export class CampaignLedger {
         "Generation continuation scope or retained allowance changed.",
       );
   }
-  async authorizeGenerationContinuation(
-    approval: GenerationContinuation,
-  ): Promise<void> {
+  async authorizeGenerationContinuation(approval: Approval): Promise<void> {
     if (!this.owned || this.closed || this.busy)
       throw new CampaignRefusal(
         "ownership",
@@ -489,7 +565,9 @@ export class CampaignLedger {
       const s = await this.summary();
       if (
         s.accounting_violation_dispatch_ids.length ||
-        s.unresolved_dispatch_ids.some((id) => id !== approval.dispatch_id)
+        s.unresolved_dispatch_ids.length !==
+          (approval.schema_version === 2 ? 2 : 1) ||
+        s.unresolved_dispatch_ids.some((id) => !retained(approval, id))
       )
         throw new Error(
           "Other unresolved requests or accounting violations block continuation.",
@@ -741,7 +819,7 @@ export class CampaignLedger {
         .reduce((n, r) => n + r.reserved_microusd, 0),
       unresolved_dispatch_ids: unresolved,
       dispatch_blocker_ids: unresolved.filter(
-        (id) => id !== active?.approval.dispatch_id,
+        (id) => !active || !retained(active.approval, id),
       ),
       active_generation_continuation: active
         ? {

@@ -1,4 +1,5 @@
 import "server-only";
+import { localDocumentRequest } from "@/lib/server/document-search";
 import { loadDocumentRecording } from "@/lib/server/document-recordings";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -6,8 +7,7 @@ export const dynamic = "force-dynamic";
 // runner and cannot dispatch a provider request. It is disabled by default.
 export async function GET(request: Request) {
   const headers = { "Cache-Control": "no-store" };
-  const host = new URL(request.url).hostname;
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(host))
+  if (!localDocumentRequest(request))
     return Response.json(
       { error: "Local recordings are unavailable." },
       { status: 404, headers },

@@ -9,8 +9,10 @@ export function CaseNavigator({
   initialPacketId,
   presentation,
   connected = false,
+  documentSearch = false,
 }: {
   connected?: boolean;
+  documentSearch?: boolean;
   workspaces: ReviewWorkspace[];
   initialPacketId: string;
   presentation?: "decision-brief" | "evidence-workspace";
@@ -106,6 +108,7 @@ export function CaseNavigator({
       caseNavigation={navigation}
       presentation={presentation}
       connected={connected}
+      documentSearch={documentSearch}
     />
   ));
 }

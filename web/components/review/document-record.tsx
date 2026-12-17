@@ -237,9 +237,10 @@ export function DocumentRecord({
       <p className="eyebrow">Supplemental document review</p>
       <h3 id={headingId}>Inspect a recorded document review</h3>
       <p>
-        Read an existing local record and its supplied passages. This action
-        does not request a new AI review or change the authored assessment, your
-        scenario, or your decision form.
+        Read an existing local record and its original passages. A new document
+        search does not change these sources. This action does not request a new
+        AI review or change the authored assessment, your scenario, or your
+        decision form.
       </p>
       {!record && (
         <button type="button" onClick={inspect} disabled={status === "loading"}>

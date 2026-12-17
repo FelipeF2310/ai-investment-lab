@@ -101,13 +101,11 @@ const freeze = <T>(value: T): T => {
   return value;
 };
 const issues = (errors: typeof validDraft.errors): CheckIssue[] =>
-  (errors ?? [])
-    .slice(0, 40)
-    .map((error) => ({
-      path: error.instancePath || "$",
-      code: error.keyword,
-      message: (error.message ?? "Invalid JSON draft.").slice(0, 300),
-    }));
+  (errors ?? []).slice(0, 40).map((error) => ({
+    path: error.instancePath || "$",
+    code: error.keyword,
+    message: (error.message ?? "Invalid JSON draft.").slice(0, 300),
+  }));
 
 function assertContext(context: DocumentContext): void {
   documentProviderContext(context);
@@ -296,6 +294,8 @@ export type DocumentExecutionOptions = {
   provider: ReviewProvider;
   signal?: AbortSignal;
   deadlineAt?: number;
+  // Only set by the offline runner after validating the single-use amendment.
+  remainingSmokeId?: string;
 };
 
 export async function executeDocumentReview(
@@ -345,7 +345,11 @@ export async function executeDocumentReview(
   if (
     !Number.isSafeInteger(config.timeoutMs) ||
     config.timeoutMs < 1 ||
-    config.timeoutMs > 30_000 ||
+    (config.timeoutMs > 30_000 &&
+      !(
+        config.timeoutMs === 90_000 &&
+        options.remainingSmokeId === request.request_id
+      )) ||
     !Number.isSafeInteger(config.maxOutputTokens) ||
     config.maxOutputTokens < 1 ||
     config.maxOutputTokens > 4_000 ||

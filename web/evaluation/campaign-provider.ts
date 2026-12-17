@@ -55,12 +55,20 @@ export function createCampaignProvider(options: {
         countDispatchId = counting.dispatch_id;
         dispatchIds.push(counting.dispatch_id);
         try {
-          const count = await withAbort(input.signal, () =>
+          // The extended offline review never extends count freshness.
+          const countSignal =
+            input.config.timeoutMs > campaign.timeout_ms
+              ? AbortSignal.any([
+                  input.signal,
+                  AbortSignal.timeout(campaign.timeout_ms),
+                ])
+              : input.signal;
+          const count = await withAbort(countSignal, () =>
             options.controlledCounter
-              ? options.controlledCounter(prepared, input.signal)
+              ? options.controlledCounter(prepared, countSignal)
               : countProviderInput(prepared, {
                   apiKey: input.config.apiKey,
-                  signal: input.signal,
+                  signal: countSignal,
                 }),
           );
           await ledger.observeCount(counting, count);

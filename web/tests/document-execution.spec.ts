@@ -601,3 +601,42 @@ test("invalid requests and disabled configuration never dispatch, and a late fir
   expect(calls).toBe(1);
   expect(result.run?.attempts[0].raw_output).toBe("invalid output");
 });
+
+test("only an explicitly bound offline smoke can use the extended total deadline", async () => {
+  const f = fixture();
+  let calls = 0;
+  const run = async (timeoutMs: number, remainingSmokeId?: string) => {
+    const config = { ...f.config, timeoutMs };
+    return executeDocumentReview(
+      {
+        request_id: "remaining",
+        binding: createDocumentBinding(f.approved, f.context, config),
+      },
+      f.approved,
+      f.context,
+      {
+        config,
+        remainingSmokeId,
+        provider: async () => {
+          calls++;
+          return output(JSON.stringify(draft(f.context)));
+        },
+      },
+    );
+  };
+  for (const result of [
+    await run(90000),
+    await run(90000, "other"),
+    await run(30001, "remaining"),
+    await run(90001, "remaining"),
+  ])
+    expect(result.error?.code).toBe("invalid_request");
+  expect(calls).toBe(0);
+  const accepted = await run(90000, "remaining");
+  expect(accepted.status).toBe("ready");
+  expect(accepted.run?.timeout_ms).toBe(90000);
+  expect(accepted.binding.configuration_digest).not.toBe(
+    request(f).binding.configuration_digest,
+  );
+  expect(calls).toBe(1);
+});

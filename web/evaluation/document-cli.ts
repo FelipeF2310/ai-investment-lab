@@ -64,6 +64,10 @@ export default async function main() {
     await targeted(command, campaign, config, directory);
     return;
   }
+  if (command === "retrieval-remaining") {
+    await targeted("targeted-smoke", campaign, config, directory, true, true);
+    return;
+  }
   if (command === "retrieval-smoke" || command === "retrieval-development") {
     await targeted(
       command === "retrieval-smoke" ? "targeted-smoke" : "targeted-development",
@@ -644,6 +648,7 @@ async function targeted(
   config: LiveConfig,
   directory: string,
   currentRetrieval = false,
+  remaining = false,
 ) {
   const plan = JSON.parse(
     await readFile(
@@ -816,22 +821,45 @@ async function targeted(
     throw new Error(
       "Continuation does not bind this exact two-review allocation.",
     );
+  // The original allocation and captures remain byte-for-byte unchanged.
+  // The only new selection allowed is its still-unused second input.
+  const amendment = remaining
+    ? JSON.parse(
+        await readFile(
+          resolve(documentRepositoryRoot, ".artifacts/dec17/remaining.json"),
+          "utf8",
+        ),
+      )
+    : null;
+  if (
+    remaining &&
+    (!continuation ||
+      amendment?.approval?.schema_version !== 2 ||
+      amendment.approval.previous_receipt_sha256 !==
+        createHash("sha256")
+          .update(JSON.stringify(continuation, null, 2) + "\n")
+          .digest("hex") ||
+      !amendment.verification)
+  )
+    throw new Error(
+      "Remaining smoke requires the exact original continuation receipt.",
+    );
   const result = await runDocumentBatch({
     kind,
     campaign,
     config,
     directory,
-    trials: plan.groups[kind].map((item: { trial_id: string }) =>
-      contexts.get(item.trial_id)!,
+    trials: plan.groups[remaining ? "development" : kind].map(
+      (item: { trial_id: string }) => contexts.get(item.trial_id)!,
     ),
     targeted: {
       cycle: plan.cycle,
       predecessor_sha256: plan.predecessor_sha256,
     },
-    verification: plan.verification,
+    verification: remaining ? amendment.verification : plan.verification,
     smokeInspection,
     studyPlanDigest: continuation ? digest(allocation) : digest(plan),
-    generationContinuation: continuation,
+    generationContinuation: remaining ? amendment.approval : continuation,
   });
   const {
     reservations: _reservations,

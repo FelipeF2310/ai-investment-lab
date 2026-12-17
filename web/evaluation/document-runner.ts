@@ -24,6 +24,7 @@ import {
   writeExclusive,
   type CampaignConfig,
   type GenerationContinuation,
+  type RemainingReview,
 } from "./campaign-ledger";
 import { createCampaignProvider } from "./campaign-provider";
 import {
@@ -51,7 +52,7 @@ type Options = {
   studyPlanDigest?: string;
   // Separate attributable repair candidate; never replay an original study group.
   targeted?: { cycle: 1 | 2; predecessor_sha256: string };
-  generationContinuation?: GenerationContinuation;
+  generationContinuation?: GenerationContinuation | RemainingReview;
   // One additive assessment allocation after the original exposed case became
   // regression material. This is not another repair cycle or replay namespace.
   freshAssessment?: {
@@ -359,6 +360,15 @@ export async function runDocumentBatch(options: Options) {
     if (!/^[a-f0-9]{64}$/.test(options.studyPlanDigest ?? ""))
       throw new Error("Frozen study-plan digest required.");
   }
+  const continuation = structuredClone(options.generationContinuation);
+  const remaining = continuation?.schema_version === 2;
+  if (remaining) {
+    if (options.kind !== "smoke" || continuation.timeout_ms !== 90_000)
+      throw new Error(
+        "Only the remaining offline smoke has a separate deadline.",
+      );
+    config.timeoutMs = continuation.timeout_ms;
+  }
   const source =
     options.source ?? (() => sourceIdentity(documentRepositoryRoot));
   const before = await source();
@@ -405,7 +415,6 @@ export async function runDocumentBatch(options: Options) {
       .size !== 1
   )
     throw new Error("Comparison configuration changed.");
-  const continuation = options.generationContinuation;
   if (continuation) {
     const approved =
       continuation.approved_trials?.[options.kind === "smoke" ? 0 : 1];
@@ -463,11 +472,13 @@ export async function runDocumentBatch(options: Options) {
       throw new Error(
         "Campaign capacity or unresolved accounting blocks dispatch.",
       );
-    const namespace = targeted
-      ? `document-targeted-${targeted.cycle}`
-      : options.freshAssessment
-        ? "document-assessment-followup-1"
-        : "document";
+    const namespace = remaining
+      ? "document-targeted-2-remaining"
+      : targeted
+        ? `document-targeted-${targeted.cycle}`
+        : options.freshAssessment
+          ? "document-assessment-followup-1"
+          : "document";
     if (targeted) {
       const predecessor = await readFile(
         resolve(options.directory, "document-study-plan.json"),
@@ -491,6 +502,12 @@ export async function runDocumentBatch(options: Options) {
       const study = {
         study_plan_digest: options.studyPlanDigest,
         ...(targeted ? { targeted } : {}),
+        ...(remaining
+          ? {
+              timeout_ms: config.timeoutMs,
+              original_allocation_digest: continuation.plan_digest,
+            }
+          : {}),
         ...(continuation
           ? { generation_continuation_digest: digest(continuation) }
           : {}),
@@ -584,7 +601,11 @@ export async function runDocumentBatch(options: Options) {
         request,
         approved,
         trial.context,
-        { config, provider: counted.provider },
+        {
+          config,
+          provider: counted.provider,
+          ...(remaining ? { remainingSmokeId: trial.trial_id } : {}),
+        },
       );
       await counted.settle();
       let after: SourceIdentity | null = null;

@@ -23,6 +23,7 @@ import {
 import { liveTransition, type LiveState } from "@/lib/domain/live-state";
 import { parseLiveResult } from "@/lib/domain/live-response";
 import { LiveControls } from "./live-controls";
+import { DocumentSearch } from "./document-search";
 import { DocumentRecord } from "./document-record";
 import {
   computeEconomics,
@@ -107,10 +108,12 @@ export function Workspace({
   caseNavigation,
   presentation,
   connected = false,
+  documentSearch = false,
 }: {
   data: ReviewWorkspace;
   active?: boolean;
   connected?: boolean;
+  documentSearch?: boolean;
   caseNavigation?: ReactNode;
   presentation?: "decision-brief" | "evidence-workspace";
 }) {
@@ -822,6 +825,13 @@ export function Workspace({
             )}
             {connected && stage === 0 && (
               <JourneyEvidence data={data} onSource={setReference} />
+            )}
+            {connected && documentSearch && authored.liveBinding && (
+              <DocumentSearch
+                caseId={authored.packet.packet_id}
+                caseDigest={authored.liveBinding.evidence_digest}
+                active={active && stage === 0}
+              />
             )}
             {connected && authored.liveBinding && (
               <DocumentRecord

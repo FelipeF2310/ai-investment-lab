@@ -12,6 +12,9 @@ export default async function Page({
   return (
     <CaseNavigator
       connected
+      documentSearch={["true", "controlled"].includes(
+        process.env.AIL_LOCAL_DOCUMENT_SEARCH ?? "",
+      )}
       workspaces={loadReviewCases()}
       initialPacketId={workspace.packet.packet_id}
     />
