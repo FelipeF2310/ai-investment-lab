@@ -10,6 +10,8 @@ This project was developed for Felipe Furtado's product-management interview pre
 
 ## Try the demonstration
 
+The review branch is [codex/thursday-delivery in draft PR #9](https://github.com/FelipeF2310/ai-investment-lab/pull/9). Start with the [public run instructions](#run-locally). The [local document preview](#thursday-document-work-local-development) requires the separately prepared development index.
+
 The React application follows **Overview → Evidence → Value scenario → Decision brief** across three public synthetic examples. It preserves source inspection, scenario work, explicit recommendation adoption and case-bound drafts/exports. The [original wireframe](design/wireframe.html) remains a historical reference. Authored examples are labeled and make no model requests.
 
 | Example | What the reviewer discovers |
@@ -246,7 +248,7 @@ The supplemental recorded-document panel makes no model requests. By default its
 
 Search uses the current local index across all three cases. Quality regression and Supported pilot also have separately selected historical outputs on the prepared workstation. The earlier Missing evidence recording was excluded because the case changed. Shared citation roles are labeled together in the viewer and preserved in the export.
 
-The two known v2 development inputs yielded one timeout and one answer. The remaining offline review ran once on 84c4ced with a specific 90-second exception. The response arrived in 27.620 seconds. All five prewritten factual checks matched, with ambiguity about the direction of three references across two findings. This is limited development evidence. The paired assessment, formal B09 scoring and structured human walkthroughs remain incomplete.
+The two known v2 development inputs yielded one timeout and one answer. The remaining offline review ran once on 84c4ced with a specific 90-second exception. The response arrived in 27.620 seconds. All five prewritten factual checks matched, with ambiguity about the direction of three references across two findings. This is limited development evidence. The 16 earlier B09 development captures received independent developer review. Human adjudication, structured walkthroughs and the paired assessment remain incomplete.
 
 The canonical campaign has consumed 82/200 requests with $1.972256 reserved and a $0.984778 known estimate. Both prior generation timeouts remain fully reserved. The single-use exception is consumed. Do not replay it. See the [current task](tasks/THURSDAY_DELIVERY_2026_12_03.md) and [demo walkthrough](docs/06_demo_and_interview.md).
 

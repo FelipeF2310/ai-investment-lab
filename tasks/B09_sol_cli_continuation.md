@@ -1,6 +1,8 @@
 # B09: Sol execution and bounded CLI continuation
 
-Status: software verified, native CLI continuation exercised, genuine smoke inspected, and all 16 valid development captures completed. Formal scoring and human walkthroughs remain open; B09 is not complete. Model observations are frozen at `7c50ae8f115493e39fc1a41aad801df6c3ea5180`; the later documentation commit records their results without changing that execution identity.
+Current pointer (December 17). See [Thursday delivery](THURSDAY_DELIVERY_2026_12_03.md) for the subsequent independent developer review of the 16 retained outputs. Human adjudication and actual structured walkthroughs remain open. Keep all observations bound to their original revision. Do not replay the completed groups.
+
+Original status: software verified, native CLI continuation exercised, genuine smoke inspected, and all 16 valid development captures completed. Formal scoring and human walkthroughs remain open; B09 is not complete. Model observations are frozen at `7c50ae8f115493e39fc1a41aad801df6c3ea5180`; the later documentation commit records their results without changing that execution identity.
 
 December 2 continuation note: Felipe has approved and closed the connected design. [Thursday delivery](THURSDAY_DELIVERY_2026_12_03.md) supersedes the former strict pause order and permits scoring these preserved captures, isolated retrieval and delivery preparation in parallel. The historical pause/resume bookmark and every original observation below remain unchanged. Design acceptance does not complete formal scoring or actual human walkthroughs. The completed Sol engine, configuration, counters and native evidence are not repurposed for the additive Thursday supervisor.
 
