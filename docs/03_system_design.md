@@ -193,6 +193,8 @@ The offline remaining-review command binds a separate immutable amendment to the
 
 ## Public static entry
 
+When the encoder is unavailable and no literal result scores above zero, a question using a financial term such as “revenue” can surface the case’s original cost and capacity assumptions. This limited keyword fallback points to the available assumptions. It supplies no generated answer, measured financial outcome or invented citation. Other unmatched queries retain the no-results state.
+
 `web/showcase` exports the same connected React application as `/demo`, with build-time validation of three approved public packets. The default static build omits the live binding and all API routes. The [hosted demo](https://ai-investment-lab-felipe.vercel.app/) uses the [visitor build](#optional-visitor-reviewer), adding the binding and one server function. Both versions exclude private indices, credentials, offline captures and evaluation labels from the public files. A historical smoke summary appears only for the original packet and policy digest.
 
 Keyword matching alone misses “budget expenses” in the cost passage. On explicit search, the browser loads a SHA-256 checked, locally quantized [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) embedding table with its license. A small WordPiece encoder and cosine similarity augment the existing deterministic keyword ranking over the selected source spans. The keyword index includes measurement type, subgroup and missingness terms from the referenced observations. Ranking always returns unmodified source text. Five results at most are shown. Scores order results and carry no support or confidence meaning. No generated answer or assessment text enters this search.

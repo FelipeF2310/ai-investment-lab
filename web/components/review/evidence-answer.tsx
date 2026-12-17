@@ -67,7 +67,7 @@ export function EvidenceAnswer({
     answer?.result.status === "insufficient" &&
     packet.economics.evidence_status === "assumed" &&
     answer.supplied.some((ref) => ref.source_id === "cost-assumptions") &&
-    /\b(revenue|cash|savings|profit|income)\b/i.test(question);
+    /\b(revenue|cash|savings|profit|income|earnings|roi)\b/i.test(question);
   // Parent keys this instance to one completed search and case.
   useLayoutEffect(
     () => () => {

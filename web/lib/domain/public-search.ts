@@ -155,7 +155,24 @@ export function rankPublicSources(
         : "";
     return { passage_id, text: text + measures + gaps + workload };
   });
-  const lexical = rankKeywords(indexed, terms);
+  let lexical = rankKeywords(indexed, terms);
+  // Without embeddings, financial questions may share no literal words with
+  // the assumptions. Surface the related cost and capacity passages only.
+  // These are still original source spans, never evidence of realized returns.
+  if (
+    !encode &&
+    !lexical.some(({ score }) => score > 0) &&
+    terms.some((term) =>
+      ["revenue", "profit", "earnings", "savings", "roi"].includes(term),
+    )
+  ) {
+    lexical = rankKeywords(
+      indexed.filter(({ passage_id }) =>
+        passage_id.startsWith("cost-assumptions/"),
+      ),
+      ["cost", "capacity", "cash"],
+    );
+  }
   const scores = new Map(lexical.map((row) => [row.passage_id, row.score]));
   const question = encode?.(query);
   const matches = entries

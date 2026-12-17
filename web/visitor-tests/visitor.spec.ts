@@ -737,6 +737,10 @@ test("the two portfolio questions separate citations from context and can be rev
   page,
   posts,
 }) => {
+  // A fresh checkout and a browser with a failed download both lack the encoder.
+  await page.route("**/models/potion-8m-v1.bin", (route) =>
+    route.fulfill({ status: 404 }),
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByText("How we tested it", { exact: true }).click();
@@ -772,11 +776,17 @@ test("the two portfolio questions separate citations from context and can be rev
   await expect(page.getByText("Retrieved by search")).toBeVisible();
   await expect(page.getByText("Added for context")).toBeVisible();
   await choose(revenue);
+  await expect(
+    page.getByRole("status", { name: "Search status" }),
+  ).toContainText("Keyword search only");
   await expect(askButton(page)).toBeVisible();
   expect(posts).toHaveLength(1);
   await askButton(page).click();
   await expect.poll(() => posts.length).toBe(2);
   expect(posts[1].request().postDataJSON().question).toBe(revenue);
+  const related = posts[1].request().postDataJSON().passages as string[];
+  expect(related).toContain("cost-assumptions/e2");
+  expect(related.every((id) => id.startsWith("cost-assumptions/"))).toBe(true);
   expect(posts[1].request().postData()).not.toContain(question);
   await posts[1].fulfill({
     json: {
