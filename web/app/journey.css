@@ -162,6 +162,16 @@
   margin: 32px 0 24px;
   padding: 0 0 24px;
 }
+.connected-journey .case-navigation .pilot-entry {
+  margin-top: 10px;
+  width: 100%;
+  padding: 9px 8px;
+  background: var(--color-action-subtle);
+  border-color: var(--color-border-control);
+}
+.connected-journey .case-navigation .pilot-entry:hover {
+  background: #e7ecda;
+}
 .connected-journey .case-navigation label {
   font-size: 0.875rem;
   font-weight: 600;

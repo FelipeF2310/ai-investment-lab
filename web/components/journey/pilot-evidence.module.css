@@ -1,0 +1,62 @@
+.evidence {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.source {
+  margin: 8px 0 20px;
+  color: var(--color-action);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.source summary {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.source dl {
+  margin: 0 0 16px;
+  padding: 16px;
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+}
+
+.source dt {
+  font-weight: 600;
+}
+
+.source dd {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+
+.source dl > div + div {
+  border-top: 1px solid var(--color-border);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+@media (max-width: 480px) {
+  .evidence :global(.journey-quality-table) tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .evidence :global(.journey-quality-table) td:global(.journey-change) {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding-top: 0;
+  }
+
+  .evidence :global(.journey-change) span {
+    margin: 0;
+  }
+
+  .evidence :global(.journey-work) :global(.journey-work-values) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

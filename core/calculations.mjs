@@ -13,7 +13,12 @@ function qualityRow(metric) {
 export function computeQuality(packet) {
   const check = validatePacket(packet);
   if (!check.valid) return { status: "invalid", errors: check.errors, rows: [], totals: { baseline: null, candidate: null } };
-  const rows = packet.metrics.map(qualityRow);
+  return summarizeQuality(packet.metrics);
+}
+
+// Callers validate either the approved packet or the aggregate CSV first.
+export function summarizeQuality(metrics) {
+  const rows = metrics.map(qualityRow);
   const totals = Object.fromEntries(VARIANTS.map(variant => {
     const group = rows.filter(row => row.variant === variant);
     if (!group.length) return [variant, null];
@@ -29,7 +34,11 @@ export function computeQuality(packet) {
 export function computeHumanWork(packet) {
   const check = validatePacket(packet);
   if (!check.valid) return { status: "invalid", errors: check.errors, rows: [], totals: { baseline: null, candidate: null }, difference_minutes_per_case: null };
-  const rows = packet.metrics.map(metric => {
+  return summarizeHumanWork(packet.metrics);
+}
+
+export function summarizeHumanWork(metrics) {
+  const rows = metrics.map(metric => {
     const missing_components = COMPONENTS.filter(key => metric.human_minutes?.[key] === null || metric.human_minutes?.[key] === undefined);
     const known_component_minutes = COMPONENTS.reduce((sum, key) => sum + (metric.human_minutes?.[key] ?? 0), 0);
     const total_minutes = missing_components.length ? null : known_component_minutes;

@@ -80,7 +80,9 @@ function assessment(data: ReviewWorkspace, liveNotice?: string) {
 export function JourneyNav({
   stage,
   onNavigate,
+  overviewOnly = false,
 }: {
+  overviewOnly?: boolean;
   stage: number;
   onNavigate: (next: number) => void;
 }) {
@@ -96,6 +98,7 @@ export function JourneyNav({
           key={name}
           type="button"
           aria-label={name}
+          disabled={overviewOnly && index > 0}
           aria-description={`Step ${index + 1} of ${steps.length}`}
           aria-current={stage === index - 1 ? "page" : undefined}
           onClick={() => onNavigate(index - 1)}

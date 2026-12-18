@@ -1,0 +1,273 @@
+import { useState } from "react";
+import { computeEconomics } from "@/lib/domain";
+import {
+  actionLabels,
+  affirmRationale,
+  emptyDecision,
+  parseScenario,
+  rationaleAffirmed,
+  scenarioLabels,
+  type Action,
+  type Decision,
+  type ScenarioFields,
+  type RationaleAffirmation,
+} from "@/lib/domain/decision";
+import {
+  pilotRecord,
+  scenarioError,
+  type LocalReview,
+} from "@/lib/domain/pilot-review";
+import { money } from "../review/review-format";
+import styles from "./pilot.module.css";
+
+const keys = Object.keys(scenarioLabels) as (keyof ScenarioFields)[];
+const monthly = (fields: ScenarioFields) =>
+  scenarioError(fields)
+    ? "Check inputs"
+    : money(
+        computeEconomics(parseScenario(fields)).value_less_incremental_cost,
+        "Unknown",
+      );
+
+export function PilotBrief({
+  active,
+  study,
+  fields,
+  onScenario,
+}: {
+  active: boolean;
+  study: LocalReview;
+  fields: ScenarioFields;
+  onScenario: () => void;
+}) {
+  const [decision, setDecision] = useState<Decision>(emptyDecision);
+  const [affirmation, setAffirmation] = useState<RationaleAffirmation | null>(
+    null,
+  );
+  const [error, setError] = useState("");
+  if (!active) return null;
+  const invalid = scenarioError(fields);
+  const pending =
+    !!decision.rationale.trim() &&
+    !rationaleAffirmed(decision.rationale, fields, affirmation);
+  const blocked = study.checks.blocked_actions;
+  function edit<K extends keyof Decision>(key: K, value: Decision[K]) {
+    if (
+      key === "rationale" &&
+      value.trim() !== decision.rationale.trim() &&
+      !invalid
+    )
+      setAffirmation(affirmRationale(value, fields, "rationale_updated"));
+    setError("");
+    setDecision({ ...decision, [key]: value });
+  }
+  function download(event: React.FormEvent) {
+    event.preventDefault();
+    setError("");
+    try {
+      const record = pilotRecord(study, fields, decision, affirmation);
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(record, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "pilot-decision.json";
+      try {
+        link.click();
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Download failed. Your work is still in this tab.",
+      );
+    }
+  }
+
+  return (
+    <form onSubmit={download} autoComplete="off" spellCheck={false}>
+      <h2>Your decision</h2>
+      <p>
+        Choose a next step and explain why. Your brief updates as you type.
+        Nothing is saved automatically.
+      </p>
+      {invalid && (
+        <p role="alert" className={styles.error}>
+          Correct the value scenario before exporting. {invalid}{" "}
+          <button type="button" onClick={onScenario}>
+            Edit assumptions
+          </button>
+        </p>
+      )}
+      {pending && !invalid && (
+        <div role="alert" className={styles.hold}>
+          <strong>Review your rationale again</strong>
+          {affirmation ? (
+            <>
+              <p>
+                Your previous scenario modeled{" "}
+                {monthly(affirmation.scenario_fields)} per month. The current
+                scenario models {monthly(fields)} per month.
+              </p>
+              <ul>
+                {keys
+                  .filter(
+                    (key) => affirmation.scenario_fields[key] !== fields[key],
+                  )
+                  .map((key) => (
+                    <li key={key}>
+                      {scenarioLabels[key]} ·{" "}
+                      {affirmation.scenario_fields[key] || "Unknown"} →{" "}
+                      {fields[key] || "Unknown"}
+                    </li>
+                  ))}
+              </ul>
+            </>
+          ) : (
+            <p>
+              Your earlier inputs were invalid. The current scenario models{" "}
+              {monthly(fields)} per month.
+            </p>
+          )}
+          <p>
+            Update your rationale or confirm that it still applies before
+            exporting.
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              setAffirmation(
+                affirmRationale(
+                  decision.rationale,
+                  fields,
+                  "explicit_reaffirmation",
+                ),
+              )
+            }
+          >
+            Keep rationale for this scenario
+          </button>
+        </div>
+      )}
+      <div className={styles.columns}>
+        <div>
+          <div className="field">
+            <label htmlFor="local-action">Next step</label>
+            <select
+              id="local-action"
+              required
+              value={decision.action}
+              onChange={(e) => edit("action", e.target.value as Action)}
+            >
+              <option value="">Choose an action</option>
+              {(Object.keys(actionLabels) as Action[]).map((key) => (
+                <option key={key} disabled={blocked.includes(key)} value={key}>
+                  {actionLabels[key]}
+                </option>
+              ))}
+            </select>
+            {blocked.includes("expand") && (
+              <p className="fine">
+                Expansion is unavailable while the illustrative criteria remain
+                unmet.
+              </p>
+            )}
+          </div>
+          <div className="field">
+            <label htmlFor="local-reason">Rationale</label>
+            <textarea
+              id="local-reason"
+              rows={4}
+              maxLength={2000}
+              required
+              value={decision.rationale}
+              onChange={(e) => edit("rationale", e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="local-condition">
+              What would change your decision?
+            </label>
+            <textarea
+              id="local-condition"
+              rows={2}
+              maxLength={1000}
+              required
+              value={decision.condition}
+              onChange={(e) => edit("condition", e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="local-owner">Next review owner role</label>
+            <input
+              id="local-owner"
+              maxLength={120}
+              required
+              placeholder="e.g. Operations lead"
+              value={decision.owner}
+              onChange={(e) => edit("owner", e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="local-date">Next review date</label>
+            <input
+              id="local-date"
+              type="date"
+              required
+              value={decision.reviewDate}
+              onChange={(e) => edit("reviewDate", e.target.value)}
+            />
+          </div>
+        </div>
+        <section className={styles.summary} aria-label="Decision preview">
+          <p className="eyebrow">Decision brief</p>
+          <h3>
+            {decision.action
+              ? actionLabels[decision.action]
+              : "No decision selected"}
+          </h3>
+          <p className={styles.prose}>
+            {decision.rationale || "Your rationale will appear here."}
+          </p>
+          <dl>
+            <dt>Reconsider when</dt>
+            <dd>{decision.condition || "To be defined"}</dd>
+            <dt>Next review</dt>
+            <dd>
+              {decision.owner || "Unassigned"} ·{" "}
+              {decision.reviewDate || "No date"}
+            </dd>
+            <dt>Modeled monthly value after cost</dt>
+            <dd>{monthly(fields)} · Estimate only</dd>
+          </dl>
+          <button type="button" onClick={onScenario}>
+            Review assumptions
+          </button>
+        </section>
+      </div>
+      <div className="action-bar">
+        <p className="fine" id="pilot-disclosure">
+          The JSON file includes your initiative, original CSV rows, checks,
+          assumptions and decision. Keep it somewhere private.
+        </p>
+        <button
+          className="primary"
+          type="submit"
+          disabled={pending || !!invalid}
+          aria-describedby="pilot-disclosure"
+        >
+          Export JSON record
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}

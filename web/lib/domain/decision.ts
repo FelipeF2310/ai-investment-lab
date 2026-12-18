@@ -152,7 +152,7 @@ export type DecisionIssue = {
 export function decisionIssues(
   decision: Decision,
   fields: ScenarioFields,
-  data: ReviewWorkspace,
+  data: Pick<ReviewWorkspace, "checks">,
   affirmation?: RationaleAffirmation | null,
 ): DecisionIssue[] {
   const issues: DecisionIssue[] = [];

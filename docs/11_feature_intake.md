@@ -75,3 +75,9 @@ The supplied Next Execution Plan extends the prototype toward real evidence-grou
 Retrieval follows extraction with neutral pack-scoped queries, complete mandatory structured facts, selected narrative passages and document citation inspection. Compare full extracted documents against retrieved documents using identical facts/model/settings; canonical JSON alone is not an equivalent narrative baseline. The consequential tradeoff is additional extraction/citation/state identity and empirical coverage work before claiming working RAG. Target six development packs and two separately reserved fresh assessment packs; do not expand the public case navigation merely to host evaluation inputs.
 
 Actual model and human findings inform B11 refinement before B10 freeze. The user has authorized the bounded campaign in `evaluation/campaign.v1.json`; merging, deployment, public corpus distribution and fabricated participants remain outside the task. Current scope and exact ownership live in [the current task](../tasks/B09_live_capture_extraction.md), not a parallel planning system.
+
+### Evaluate your own initiative · December 17
+
+People need to test an investment question using their own pilot results. Start with four rows of non-sensitive group totals, a user-defined success measure, a proposal and a case-mix declaration. Reject inconsistent counts at the source line. Surface incomplete work and unfavorable subgroups before modeling value. Let the reviewer export a decision with the exact inputs behind it. Importing two groups with improving overall quality and a worsening complex group must still restrict expansion. See [the local CSV slice](05_build_backlog.md#local-csv-review).
+
+This scope prioritizes a complete review without transmitting customer data. Arbitrary documents, persistent accounts and sending imported evidence to a model are separate decisions.

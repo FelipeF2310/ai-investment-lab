@@ -15,6 +15,14 @@ The hosted demo shares one AI request per minute across visitors, with a lifetim
 
 [![The three labeled comparisons show complex quality falling from 92% to 80% while overall quality improves.](design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/)
 
+## Evaluate your own initiative locally
+
+On this development branch, run the [local application](#run-locally) and choose **Use your own CSV**. Download the template, fill in counts for the four baseline and candidate groups, and enter any known staff minutes. Use non-sensitive aggregate results only. A blank staff-time cell means unknown. Enter zero only if you measured zero.
+
+Define the requested decision and what counts as success. Inspect the original rows, test your assumptions and export your decision as JSON. The export includes all imported rows and your written responses. Clear your work with **Clear my data** or reload the page. Switching to an example preserves your work in memory.
+
+Custom review uses fixed illustrative criteria in the browser. It has no model access, external file transfer or automatic saving. The hosted demo link above still points to the earlier three-example release.
+
 ## What the AI does
 
 - **Search in the browser.** A small [embedding model](https://huggingface.co/minishlab/potion-base-8M) and keyword ranking find original passages in the selected case. Try “budget expenses” and inspect the operating cost. If the model cannot load, the app labels keyword-only mode.

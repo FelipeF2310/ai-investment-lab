@@ -10,6 +10,10 @@ The three-case authored application is implemented in `web/`, including shared c
 4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
+### Local CSV review
+
+[Current additive slice](../tasks/THURSDAY_DELIVERY_2026_12_03.md#local-initiative-review--december-17) on the portfolio branch. Accept aggregate pilot results, validate before use, compare quality and staff effort, test economic assumptions and export a human decision without transmitting or storing imported data. Scope, ownership and acceptance are in the task. Keep the hosted cases and evaluation stops separate. Subsequent document ingestion and optional live assessment need explicit data-handling, consent and spending controls before any external processing.
+
 ### Public portfolio
 
 The [inspection and scenario update](../tasks/THURSDAY_DELIVERY_2026_12_03.md#making-ai-decisions-inspectable-december-17-2026) at `f74bfe9` is live. Visitors can inspect the run, question the sources, compare two answers and test the economic case. The next evidence needed is an observed human walkthrough of the subgroup finding, edited realization and independent decision. Replay and software checks remain separate from that observation.

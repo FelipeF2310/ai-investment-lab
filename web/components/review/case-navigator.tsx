@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { APPROVED_CASES } from "@/lib/domain/cases";
 import type { ReviewWorkspace } from "@/lib/domain/workspace";
 import { Workspace } from "./workspace";
+import { PilotWorkspace } from "../journey/pilot-workspace";
 
 export function CaseNavigator({
   workspaces,
@@ -20,6 +21,7 @@ export function CaseNavigator({
   presentation?: "decision-brief" | "evidence-workspace";
 }) {
   const [selected, setSelected] = useState(initialPacketId);
+  const [local, setLocal] = useState(false);
   const selector = useRef<HTMLSelectElement>(null);
   const previousSelection = useRef(selected);
   const previousInitial = useRef(initialPacketId);
@@ -27,11 +29,13 @@ export function CaseNavigator({
   useEffect(() => {
     if (previousInitial.current === initialPacketId) return;
     previousInitial.current = initialPacketId;
+    setLocal(false);
     setSelected(initialPacketId);
   }, [initialPacketId]);
 
   useEffect(() => {
     const onHistory = () => {
+      setLocal(false);
       const query = new URL(window.location.href).searchParams;
       const id = query.get("packet") ?? "quality-regression";
       const version = query.get("packet_version");
@@ -66,6 +70,11 @@ export function CaseNavigator({
     setSelected(id);
   };
 
+  function returnToCases() {
+    setLocal(false);
+    requestAnimationFrame(() => selector.current?.focus());
+  }
+
   const navigation = (
     <nav className="case-navigation" aria-label="Example navigation">
       <div>
@@ -84,6 +93,15 @@ export function CaseNavigator({
           ))}
         </select>
       </div>
+      {connected && (
+        <button
+          className="pilot-entry"
+          type="button"
+          onClick={() => setLocal(true)}
+        >
+          Use your own CSV
+        </button>
+      )}
       {presentation || connected ? (
         <details className="design-draft-help">
           <summary>Drafts stay in this tab</summary>
@@ -102,16 +120,21 @@ export function CaseNavigator({
     </nav>
   );
 
-  return workspaces.map((data) => (
-    <Workspace
-      key={data.packet.packet_id}
-      data={data}
-      active={data.packet.packet_id === selected}
-      caseNavigation={navigation}
-      presentation={presentation}
-      connected={connected}
-      documentSearch={documentSearch}
-      publicDemo={publicDemo}
-    />
-  ));
+  return (
+    <>
+      {connected && <PilotWorkspace active={local} onBack={returnToCases} />}
+      {workspaces.map((data) => (
+        <Workspace
+          key={data.packet.packet_id}
+          data={data}
+          active={!local && data.packet.packet_id === selected}
+          caseNavigation={navigation}
+          presentation={presentation}
+          connected={connected}
+          documentSearch={documentSearch}
+          publicDemo={publicDemo}
+        />
+      ))}
+    </>
+  );
 }
