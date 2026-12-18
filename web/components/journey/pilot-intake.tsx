@@ -1,10 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import type { Initiative, PilotCsv } from "@/lib/domain/pilot-contract";
-import { PILOT_TEMPLATE, readPilotCsv } from "@/lib/domain/pilot-csv";
-import { reviewPilot, type LocalReview } from "@/lib/domain/pilot-review";
+import {
+  PILOT_TEMPLATE,
+  PILOT_HEADERS,
+  parsePilotCsv,
+} from "@/lib/domain/pilot-csv";
+import { reviewPilot } from "@/lib/domain/pilot-review";
 import styles from "./pilot.module.css";
 
-type Ready = { kind: "ready"; csv: PilotCsv; filename?: string };
+import type { Dataset, Mapping, Criteria } from "@/lib/domain/adaptive";
+import { importDataset, suggestMapping } from "@/lib/domain/adaptive-import";
+import { type Study, prepareStudy, count } from "@/lib/domain/adaptive-review";
+import { AdaptiveSetup } from "./adaptive-setup";
+import a from "./adaptive.module.css";
+
+type Ready = {
+  kind: "ready";
+  filename?: string;
+  data?: Dataset;
+  csv?: PilotCsv;
+  mapping?: Mapping;
+};
+function restore(study: Study): Ready {
+  if ("data" in study)
+    return { kind: "ready", data: study.data, mapping: study.mapping };
+  return { kind: "ready", csv: study.csv };
+}
 type Import =
   | { kind: "empty" }
   | { kind: "reading"; previous?: Ready }
@@ -21,8 +42,8 @@ export function PilotIntake({
 }: {
   active: boolean;
   analysisEnabled: boolean;
-  onReview: (study: LocalReview) => void;
-  initialReview?: LocalReview;
+  onReview: (study: Study) => void;
+  initialReview?: Study;
   onCancel?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
@@ -35,12 +56,21 @@ export function PilotIntake({
     },
   );
   const [file, setFile] = useState<Import>(
-    initialReview
-      ? { kind: "ready", csv: initialReview.csv }
-      : { kind: "empty" },
+    initialReview ? restore(initialReview) : { kind: "empty" },
   );
+  const [targets, setTargets] = useState<Criteria>(
+    initialReview && "data" in initialReview
+      ? initialReview.criteria
+      : { floor: 95, decline: 2, coverage: 100 },
+  );
+  const [confirmed, confirm] = useState(false);
+  const operation = useRef<AbortController | null>(null);
+  const issue = useRef<HTMLParagraphElement>(null);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (error) issue.current?.focus();
+  }, [error]);
   const sequence = useRef(0);
   const dirty = Boolean(
     form.title ||
@@ -66,6 +96,7 @@ export function PilotIntake({
       );
     }
     return () => {
+      operation.current?.abort();
       sequence.current++;
     };
   }, [active]);
@@ -82,6 +113,10 @@ export function PilotIntake({
     !form.proposal.trim() && "decision requested",
     !form.success.trim() && "definition of success",
     file.kind !== "ready" && "a valid CSV",
+    file.kind === "ready" &&
+      file.mapping &&
+      !confirmed &&
+      "confirmation of the mapping",
   ].filter(Boolean);
 
   async function select(input: HTMLInputElement) {
@@ -89,12 +124,43 @@ export function PilotIntake({
     if (!upload) return;
     input.value = "";
     const id = ++sequence.current;
+    operation.current?.abort();
+    const ctl = (operation.current = new AbortController());
+    confirm(false);
     setFile({ kind: "reading", previous });
     setError("");
     try {
-      const csv = await readPilotCsv(upload);
+      const data = await importDataset(upload, ctl.signal);
+      if (id !== sequence.current) return;
+      // Preserve the original template contract only for its exact shape.
+      const template =
+        data.rows.length === 4 &&
+        data.columns.length === PILOT_HEADERS.length &&
+        data.columns.every((c, i) => c.name === PILOT_HEADERS[i]) &&
+        data.rows.every(
+          (r) =>
+            ["baseline", "candidate"].includes(r[0]) &&
+            ["routine", "complex"].includes(r[1]),
+        );
+      const templateText =
+        template && upload.size <= 65536
+          ? new TextDecoder("utf-8", { fatal: true }).decode(
+              await upload.arrayBuffer(),
+            )
+          : "";
+      const csv =
+        templateText.split(/\r?\n/, 1)[0].replaceAll('"', "") ===
+        PILOT_HEADERS.join(",")
+          ? parsePilotCsv(templateText)
+          : undefined;
       if (id === sequence.current)
-        setFile({ kind: "ready", csv, filename: upload.name });
+        setFile({
+          kind: "ready",
+          data,
+          csv,
+          filename: upload.name,
+          mapping: csv ? undefined : suggestMapping(data),
+        });
     } catch (e) {
       if (id === sequence.current)
         setFile({
@@ -115,16 +181,26 @@ export function PilotIntake({
     const id = ++sequence.current;
     setProcessing(true);
     try {
-      const result = await reviewPilot(form, file.csv);
+      const ctl = (operation.current = new AbortController());
+      const result =
+        file.mapping && file.data
+          ? await prepareStudy(
+              file.data,
+              { initiative: form, mapping: file.mapping, criteria: targets },
+              ctl.signal,
+            )
+          : await reviewPilot(form, file.csv!);
       if (id === sequence.current) {
         setProcessing(false);
         onReview(result);
       }
-    } catch {
+    } catch (e) {
       if (id === sequence.current) {
         setProcessing(false);
         setError(
-          "Could not bind the review to your evidence. Use a current browser on HTTPS or localhost and try again.",
+          file.mapping && e instanceof Error
+            ? e.message
+            : "Could not bind the review to your evidence. Use a current browser on HTTPS or localhost and try again.",
         );
       }
     }
@@ -140,9 +216,8 @@ export function PilotIntake({
             : "Evaluate your own AI initiative"}
         </h1>
         <p className="journey-lead">
-          Use the four-row CSV template to compare your current process
-          (baseline) with your AI pilot (candidate) for routine and complex
-          cases.
+          Compare your current process with an AI pilot. Use your own columns
+          and groups, or start with our four-row template.
         </p>
         <a
           className={styles.download}
@@ -157,104 +232,89 @@ export function PilotIntake({
       <p className={styles.notice}>
         {analysisEnabled ? (
           <>
-            <strong>Your file stays in this tab.</strong> Use non-sensitive
-            group totals. In Evidence, you can choose to share outcome counts
-            and case mix with OpenAI after previewing them. Nothing is sent or
-            saved automatically.
+            <strong>Your file stays in this tab.</strong> Use only non-sensitive
+            data. In Evidence, you can choose to share outcome counts and case
+            mix, plus any custom thresholds, with OpenAI after previewing them.
+            Nothing is sent or saved automatically.
           </>
         ) : (
           <>
-            <strong>Only in this tab.</strong> Use non-sensitive group totals.
+            <strong>Only in this tab.</strong> Use only non-sensitive data.
             Nothing is uploaded, sent to AI or saved automatically.
           </>
         )}{" "}
         Switching to examples keeps your work. Reloading clears it.
       </p>
       <form onSubmit={start} autoComplete="off" spellCheck={false}>
-        <div className={styles.columns}>
-          <fieldset className={styles.section} disabled={processing}>
-            <legend>Define the initiative</legend>
-            <p className="fine">
-              Complete all three text fields. Leave case mix as Unknown if
-              you’re unsure.
-            </p>
-            <div className="field">
-              <label htmlFor="pilot-title">Initiative name</label>
-              <input
-                id="pilot-title"
-                autoComplete="off"
-                required
-                maxLength={100}
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="e.g. Support ticket triage"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="pilot-proposal">Decision requested</label>
-              <textarea
-                id="pilot-proposal"
-                required
-                rows={2}
-                maxLength={500}
-                value={form.proposal}
-                onChange={(e) => setForm({ ...form, proposal: e.target.value })}
-                placeholder="Should we extend the pilot to the entire support team?"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="pilot-success">What counts as success?</label>
-              <textarea
-                id="pilot-success"
-                required
-                rows={2}
-                maxLength={500}
-                value={form.success}
-                onChange={(e) => setForm({ ...form, success: e.target.value })}
-                placeholder="A reviewer confirms the ticket reached the right queue."
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="pilot-mix">
-                Were the baseline and pilot case mixes comparable?
+        <div className={a.upload}>
+          <div>
+            {" "}
+            <div className={styles.picker}>
+              <label htmlFor="pilot-file" id="pilot-file-label">
+                Pilot results CSV
               </label>
-              <select
-                id="pilot-mix"
-                aria-describedby="pilot-mix-help"
-                value={
-                  form.comparable === null ? "unknown" : String(form.comparable)
-                }
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    comparable:
-                      e.target.value === "unknown"
-                        ? null
-                        : e.target.value === "true",
-                  })
-                }
-              >
-                <option value="unknown">Unknown</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-              </select>
-              <p className="fine" id="pilot-mix-help">
-                Compare the types and difficulty of cases. You can continue with
-                No or Unknown, but expansion requires a comparable mix.
+              <div className={styles.file}>
+                <span id="pilot-file-action">
+                  {file.kind === "ready" ? "Replace CSV" : "Choose CSV file"}
+                </span>
+                <input
+                  type="file"
+                  id="pilot-file"
+                  accept=".csv,text/csv"
+                  disabled={processing}
+                  aria-labelledby="pilot-file-action pilot-file-label"
+                  aria-describedby="csv-help csv-status"
+                  aria-invalid={file.kind === "error"}
+                  aria-errormessage={
+                    file.kind === "error" ? "pilot-file-error" : undefined
+                  }
+                  onChange={(e) => void select(e.currentTarget)}
+                />
+              </div>
+              <p id="csv-help" className="fine">
+                UTF-8 · One case or one group total per row · 32 MiB, 250,000
+                rows and 5 million cells maximum
               </p>
+              <div role="status" id="csv-status">
+                {file.kind === "reading" ? (
+                  "Checking rows…"
+                ) : file.kind === "ready" ? (
+                  <>
+                    <strong>
+                      {count(file.data?.rows.length ?? 4)} rows checked
+                    </strong>{" "}
+                    · {file.filename ?? "Current review data"}
+                  </>
+                ) : null}
+              </div>
+              {file.kind === "error" && (
+                <>
+                  <p
+                    role="alert"
+                    id="pilot-file-error"
+                    className={styles.error}
+                  >
+                    {file.message}{" "}
+                    {previous &&
+                      "Choose another file or restore the previous CSV to continue."}
+                  </p>
+                  {previous && (
+                    <button type="button" onClick={() => setFile(previous)}>
+                      Use previous CSV
+                    </button>
+                  )}
+                </>
+              )}
             </div>
-          </fieldset>
-          <section
-            className={styles.importer}
-            aria-labelledby="pilot-upload-title"
-          >
-            <h2 id="pilot-upload-title">Add your pilot results</h2>
+          </div>
+          <div>
+            <h2>What to include</h2>
             <p>
-              Enter three counts in each row. You can review results without
-              staff minutes, but expansion requires all four time columns for
-              every group. Leave unknown minutes blank. Use 0 only if you
-              measured zero.
-            </p>
+              A column for the process and one for the outcome, or counts for
+              eligible, observed and successful cases. Group, date and staff
+              time are optional. For the standard template, expansion requires
+              all four time columns.
+            </p>{" "}
             <details className={styles.guide}>
               <summary>How to fill in the template</summary>
               <p>
@@ -289,68 +349,136 @@ export function PilotIntake({
                 formulas and extra columns.
               </p>
             </details>
-            <div className={styles.picker}>
-              <label htmlFor="pilot-file" id="pilot-file-label">
-                Pilot results CSV
-              </label>
-              <div className={styles.file}>
-                <span id="pilot-file-action">
-                  {file.kind === "ready" ? "Replace CSV" : "Choose CSV file"}
-                </span>
+          </div>
+        </div>
+        {file.kind === "ready" && file.csv && !file.mapping && (
+          <p className={styles.notice}>
+            Template detected. The standard review checks routine and complex
+            cases with fixed criteria and requires all four time columns for
+            expansion.{" "}
+            {file.data && (
+              <button
+                type="button"
+                onClick={() =>
+                  setFile({ ...file, mapping: suggestMapping(file.data!) })
+                }
+              >
+                Customize groups and criteria
+              </button>
+            )}
+          </p>
+        )}
+        <fieldset className={styles.section} disabled={processing}>
+          {file.kind === "ready" && file.mapping && file.data && (
+            <AdaptiveSetup
+              data={file.data}
+              map={file.mapping}
+              targets={targets}
+              set={(mapping) => {
+                setFile({ ...file, mapping });
+                confirm(false);
+                setError("");
+              }}
+              onTargets={(c) => {
+                setTargets(c);
+                confirm(false);
+                setError("");
+              }}
+            />
+          )}
+          <div className={a.initiative} onChange={() => confirm(false)}>
+            <fieldset className={styles.section} disabled={processing}>
+              <legend>Define the initiative</legend>
+              <p className="fine">
+                Complete all three text fields. Leave case mix as Unknown if
+                you’re unsure.
+              </p>
+              <div className="field">
+                <label htmlFor="pilot-title">Initiative name</label>
                 <input
-                  type="file"
-                  id="pilot-file"
-                  accept=".csv,text/csv"
-                  disabled={processing}
-                  aria-labelledby="pilot-file-action pilot-file-label"
-                  aria-describedby="csv-help csv-status"
-                  aria-invalid={file.kind === "error"}
-                  aria-errormessage={
-                    file.kind === "error" ? "pilot-file-error" : undefined
-                  }
-                  onChange={(e) => void select(e.currentTarget)}
+                  id="pilot-title"
+                  autoComplete="off"
+                  required
+                  maxLength={100}
+                  value={form.title}
+                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  placeholder="e.g. Support ticket triage"
                 />
               </div>
-              <p id="csv-help" className="fine">
-                Required · UTF-8 CSV · 64 KiB maximum
-              </p>
-              <div role="status" id="csv-status">
-                {file.kind === "reading" ? (
-                  "Checking rows…"
-                ) : file.kind === "ready" ? (
-                  <>
-                    <strong>4 rows checked</strong> ·{" "}
-                    {file.filename ?? "Current review data"}
-                  </>
-                ) : null}
+              <div className="field">
+                <label htmlFor="pilot-proposal">Decision requested</label>
+                <textarea
+                  id="pilot-proposal"
+                  required
+                  rows={2}
+                  maxLength={500}
+                  value={form.proposal}
+                  onChange={(e) =>
+                    setForm({ ...form, proposal: e.target.value })
+                  }
+                  placeholder="Should we extend the pilot to the entire support team?"
+                />
               </div>
-              {file.kind === "error" && (
-                <>
-                  <p
-                    role="alert"
-                    id="pilot-file-error"
-                    className={styles.error}
-                  >
-                    {file.message}{" "}
-                    {previous &&
-                      "Choose another file or restore the previous CSV to continue."}
-                  </p>
-                  {previous && (
-                    <button type="button" onClick={() => setFile(previous)}>
-                      Use previous CSV
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-            <p className="fine">
-              Next, inspect the results and original rows. The review applies
-              fixed rules and cannot verify the accuracy of your data.
-            </p>
-          </section>
-        </div>
+              <div className="field">
+                <label htmlFor="pilot-success">What counts as success?</label>
+                <textarea
+                  id="pilot-success"
+                  required
+                  rows={2}
+                  maxLength={500}
+                  value={form.success}
+                  onChange={(e) =>
+                    setForm({ ...form, success: e.target.value })
+                  }
+                  placeholder="A reviewer confirms the ticket reached the right queue."
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="pilot-mix">
+                  Were the baseline and pilot case mixes comparable?
+                </label>
+                <select
+                  id="pilot-mix"
+                  aria-describedby="pilot-mix-help"
+                  value={
+                    form.comparable === null
+                      ? "unknown"
+                      : String(form.comparable)
+                  }
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      comparable:
+                        e.target.value === "unknown"
+                          ? null
+                          : e.target.value === "true",
+                    })
+                  }
+                >
+                  <option value="unknown">Unknown</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+                <p className="fine" id="pilot-mix-help">
+                  Compare the types and difficulty of cases. You can continue
+                  with No or Unknown, but expansion requires a comparable mix.
+                </p>
+              </div>
+            </fieldset>
+          </div>
+          {file.kind === "ready" && file.mapping && (
+            <label className={a.confirm}>
+              <input
+                type="checkbox"
+                checked={confirmed}
+                onChange={(e) => confirm(e.target.checked)}
+              />
+              I confirm the mapping, outcome definitions and review criteria.
+            </label>
+          )}
+        </fieldset>
         {error && (
-          <p className={styles.error} role="alert">
+          <p className={styles.error} role="alert" ref={issue} tabIndex={-1}>
             {error}
           </p>
         )}

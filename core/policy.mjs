@@ -35,9 +35,12 @@ export function assessMeasurements(metrics, comparable, assessProductivity, poli
 function withinDecline(baseline, candidate, limit) {
   const b = BigInt(baseline.observed), c = BigInt(candidate.observed);
   const difference = BigInt(baseline.successful) * c - BigInt(candidate.successful) * b;
-  return Number.isSafeInteger(limit)
-    ? difference * 100n <= BigInt(limit) * b * c
-    : Number(difference * 100n) / Number(b * c) <= limit;
+  if (Number.isSafeInteger(limit)) return difference * 100n <= BigInt(limit) * b * c;
+  // Reviewer targets are in hundredths of a point. Compare at the same
+  // scale so an exact boundary remains inclusive even for 12-digit counts.
+  if (Number(limit.toFixed(2)) === limit && Number.isSafeInteger(Math.round(limit * 100)))
+    return difference * 10000n <= BigInt(Math.round(limit * 100)) * b * c;
+  return Number(difference * 100n) / Number(b * c) <= limit;
 }
 
 function measurementChecks(metrics, comparable, assessProductivity, policy, quality, work) {

@@ -1,4 +1,8 @@
-import { pilotDraftSchema, type pilotContext } from "../domain/pilot-analysis";
+import {
+  mappedDraftSchema,
+  pilotDraftSchema,
+  type pilotContext,
+} from "../domain/pilot-analysis";
 import { answerDraftSchema } from "../domain/visitor-question";
 import reviewSchema from "../../../contracts/review.schema.json" with { type: "json" };
 import { computeEconomics } from "../domain";
@@ -102,6 +106,13 @@ export type CountedProvider = (
 const qualityInstructions = `Explain the most consequential quality comparison in a user's pilot, in plain English. Use only the supplied quality rows, totals, case-mix declaration and application quality gates. Baseline is the existing process, candidate is the pilot. In analysis, compare the overall result with routine and complex groups in up to three short sentences. Prioritize subgroup regressions or missing evidence. Distinguish successful/observed quality from observed/eligible coverage. For no observations, quality is unknown. Use percentage points for differences. If coverage is incomplete or comparability is unknown or false, name that limitation. Do not assume what success means. No causal, statistical, staff time, financial, decision or approval claims. In next_check give one concrete verification the reviewer can do. Cite each of the four metric_id values once in citations, without inline IDs.`;
 
 function reviewTask(input: CountableInput) {
+  if (input.pilotContext && "reviewer_targets_percent" in input.pilotContext)
+    return {
+      name: "mapped_quality",
+      schema: mappedDraftSchema,
+      context: input.pilotContext,
+      instructions: `Explain an AI pilot's observed quality in up to three sentences. Use only the supplied computed rows, totals, reviewer targets and case mix. Compare baseline to candidate. Refer to numbered groups (G1, G2 etc) exactly. Prioritize any subgroup reversal, incomplete comparison, failure or unknown. Quality is successes per observed, coverage is observed per eligible. No observations means unknown quality. Report differences in percentage points. Targets are the reviewer's percentages and maximum decline in points, not evidence or an official policy. Do not assume comparability or what success means. Do not imply cause, savings, statistical significance, approval or an investment decision. In next_check name one concrete source check. Cite every supplied metric_id once in citations, including each side of the overall comparison. Do not create IDs for missing arms or totals.`,
+    };
   if (input.pilotContext)
     return {
       name: "pilot_quality",

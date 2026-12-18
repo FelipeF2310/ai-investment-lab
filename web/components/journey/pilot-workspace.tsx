@@ -11,8 +11,9 @@ import {
   pilotAssessment,
   scenarioError,
   scenarioIssue,
-  type LocalReview,
 } from "@/lib/domain/pilot-review";
+import { assessment, count, type Study } from "@/lib/domain/adaptive-review";
+import { AdaptiveEvidence } from "./adaptive-evidence";
 import { money, num, pct } from "../review/review-format";
 import { JourneyNav } from "./presentation";
 import { PilotIntake } from "./pilot-intake";
@@ -29,7 +30,7 @@ function PilotScenario({
 }: {
   fields: ScenarioFields;
   update: (next: ScenarioFields) => void;
-  review: LocalReview;
+  review: Study;
 }) {
   const error = scenarioIssue(fields);
   const results = computeEconomics(parseScenario(fields));
@@ -44,6 +45,12 @@ function PilotScenario({
       </p>
       <div className={styles.columns}>
         <div>
+          {"data" in review && review.initiative.comparable !== true && (
+            <p className={styles.hold}>
+              The case mix is different or unconfirmed. Check like-for-like time
+              before assuming savings.
+            </p>
+          )}
           <h3>Monthly assumptions</h3>
           {(Object.keys(scenarioLabels) as (keyof ScenarioFields)[]).map(
             (key) => (
@@ -176,7 +183,7 @@ function PilotSession({
   onDirtyChange,
   onClear,
 }: Props & { onClear: () => void }) {
-  const [study, setStudy] = useState<LocalReview>();
+  const [study, setStudy] = useState<Study>();
   const [analysis, setAnalysis] = useState<PilotResult | null>(null);
   const [stage, setStage] = useState(-1);
   const [editing, setEditing] = useState(false);
@@ -203,7 +210,7 @@ function PilotSession({
   function navigate(next: number) {
     if (reviewing || next === -1) setStage(next);
   }
-  function acceptReview(next: LocalReview) {
+  function acceptReview(next: Study) {
     if (study && next.input_sha256 !== study.input_sha256) {
       if (
         !window.confirm(
@@ -327,7 +334,11 @@ function PilotSession({
                     }
                   >
                     <strong>Current assessment · Rules-based</strong>
-                    <p>{pilotAssessment(study)}</p>
+                    <p>
+                      {"data" in study
+                        ? assessment(study)
+                        : pilotAssessment(study)}
+                    </p>
                   </div>
                 </header>
                 {stage === -1 && (
@@ -337,8 +348,22 @@ function PilotSession({
                       <strong>Success means</strong> {study.initiative.success}
                     </p>
                     <p>
-                      Four aggregate CSV rows cover the baseline and candidate
-                      for routine and complex cases. You marked the case mix as{" "}
+                      {"data" in study ? (
+                        <>
+                          {count(study.data.rows.length)} rows ·{" "}
+                          {study.mapping.baseline} compared with{" "}
+                          {study.mapping.candidate} ·{" "}
+                          {study.data.columns[study.mapping.group]?.name ??
+                            "Overall only"}
+                          . Your targets are at least {study.criteria.floor}%
+                          success, at least {study.criteria.coverage}% coverage
+                          and a decline of at most {study.criteria.decline}{" "}
+                          points.
+                        </>
+                      ) : (
+                        "Four aggregate CSV rows cover the baseline and candidate for routine and complex cases."
+                      )}{" "}
+                      You marked the case mix as{" "}
                       {study.initiative.comparable === null
                         ? "unknown"
                         : study.initiative.comparable
@@ -365,7 +390,11 @@ function PilotSession({
                       exhausted={exhausted}
                       onExhausted={() => setExhausted(true)}
                     />
-                    <PilotEvidence study={study} />
+                    {"data" in study ? (
+                      <AdaptiveEvidence study={study} />
+                    ) : (
+                      <PilotEvidence study={study} />
+                    )}
                   </div>
                 )}
                 {stage === 1 && (

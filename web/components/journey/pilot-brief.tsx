@@ -15,11 +15,8 @@ import {
   type ScenarioFields,
   type RationaleAffirmation,
 } from "@/lib/domain/decision";
-import {
-  pilotRecord,
-  scenarioError,
-  type LocalReview,
-} from "@/lib/domain/pilot-review";
+import { pilotRecord, scenarioError } from "@/lib/domain/pilot-review";
+import { adaptiveRecord, type Study } from "@/lib/domain/adaptive-review";
 import { money } from "../review/review-format";
 import styles from "./pilot.module.css";
 
@@ -41,7 +38,7 @@ export function PilotBrief({
 }: {
   active: boolean;
   analysis: PilotResult | null;
-  study: LocalReview;
+  study: Study;
   fields: ScenarioFields;
   onScenario: () => void;
 }) {
@@ -108,13 +105,10 @@ export function PilotBrief({
     setRequested(false);
     setError("");
     try {
-      const record = pilotRecord(
-        study,
-        fields,
-        decision,
-        affirmation,
-        analysis,
-      );
+      const record =
+        "data" in study
+          ? adaptiveRecord(study, fields, decision, affirmation, analysis)
+          : pilotRecord(study, fields, decision, affirmation, analysis);
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(record, null, 2)], {
           type: "application/json",
@@ -339,8 +333,10 @@ export function PilotBrief({
       </div>
       <div className="action-bar">
         <p className="fine" id="pilot-disclosure">
-          Download a JSON file with your decision, original CSV rows, checks and
-          assumptions. {analysis && "The AI analysis is included separately. "}
+          {"data" in study
+            ? "Download your decision, assumptions, written inputs, column names, mapping values, targets and group and date summaries. Original records stay out of the export."
+            : "Download a JSON file with your decision, original CSV rows, checks and assumptions."}{" "}
+          {analysis && "The AI analysis is included separately. "}
           Open it in a text editor to read it. The app can’t reopen it as a
           draft.
         </p>

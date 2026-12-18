@@ -17,15 +17,33 @@ The hosted demo shares one AI request per minute across visitors, with a lifetim
 
 ## Evaluate your own initiative
 
-Open the [hosted demo](https://ai-investment-lab-felipe.vercel.app/) or the [local application](#run-locally) and choose **Use your own CSV**. Download the template, fill in counts for the four baseline and candidate groups, and enter any known staff minutes. Use non-sensitive aggregate results only. A blank staff-time cell means unknown. Enter zero only if you measured zero. You can review incomplete results, but expansion requires a comparable case mix and all four time columns for every group.
+Choose **Use your own CSV** in the [local application](#run-locally). The adaptive journey is on this branch. The [hosted demo](https://ai-investment-lab-felipe.vercel.app/) still uses the original four-row template.
 
-Define the requested decision and what counts as success. Inspect the original rows, test your assumptions and export your decision as JSON. The export includes all imported rows and your written responses. Check your downloads for `pilot-decision.json` before clearing or reloading. CSV work lives only in this tab. Use **Back to examples** or browser Back to return to the original example, then **Resume local review** to continue. **Clear my data** removes the tab copy. **Overview → Edit inputs** lets you correct the setup or replace the file. Confirming a changed input starts a new review and clears earlier assumptions, decisions and any AI analysis. Cancel to keep your work. The exported JSON is a readable record and cannot be reopened as a draft.
+1. Choose a non-sensitive UTF-8 file. Each row can represent one case or a group total. Include a process column with two distinct values. Use either a categorical outcome or three counts for eligible, observed and successful cases. Commas, tabs and semicolons are supported. Keep the file under 32 MiB, 250,000 data rows, 100 columns and 5 million cells.
+2. Check the suggested columns and sample values. Confirm which process is the baseline and which is the pilot. Assign every outcome to success, failure or unresolved. Blanks stay unresolved. Use one row per case or non-overlapping totals. The lab cannot tell whether you double-counted a case.
+3. Select the primary grouping and adjust minimum success, maximum decline in percentage points and minimum coverage. You can also map a YYYY-MM-DD date and inclusive staff minutes or all four components. With no time columns the review checks quality and case mix only. Partial work remains unknown and limits expansion. Case mix must be comparable for expansion.
+4. In **Evidence**, switch **Explore by** to another grouping or trend. Select **View rows** to inspect original values. **Ask about this data** supports local questions about success, missing outcomes, dates and work. These calculations use supported question patterns. They cannot establish revenue or causality. Exploratory views leave the primary checks unchanged.
+
+For a small example, save this as `routing.csv`. Compare manual with assisted routing, classify a correct route as success and try department as the primary group.
+
+```csv
+process,department,outcome,date,staff_minutes
+manual,Orders,correct,2026-11-01,6
+manual,Returns,correct,2026-11-01,10
+assisted,Orders,correct,2026-11-02,5
+assisted,Returns,incorrect,2026-11-02,13
+assisted,Returns,,2026-11-03,8
+```
+
+The original template still runs with its illustrative checks and requires a comparable case mix and complete staff time. Choose **Customize groups and criteria** after selecting that file to use the adaptive path.
+
+Define the requested decision and what counts as success. Inspect the original rows, test your assumptions and export your decision as JSON. The mapped export includes a file fingerprint, column names, selected labels and criteria, summaries, assumptions and written responses. The original template export includes the four original rows. Keep either download private. Check your downloads for `pilot-decision.json` before clearing or reloading. CSV work lives only in this tab. Use **Back to examples** or browser Back to return to the original example, then **Resume local review** to continue. **Clear my data** removes the tab copy. **Overview → Edit inputs** lets you correct the setup or replace the file. Confirming a changed input starts a new review and clears earlier assumptions, decisions and any AI analysis. Cancel to keep your work. The exported JSON is a readable record and cannot be reopened as a draft.
 
 The rules-based assessment, staff-time calculation and decision work without AI. You can complete all four stages without sharing your counts.
 
 ### Optional AI analysis of your counts
 
-On the [public site](https://ai-investment-lab-felipe.vercel.app/), open **Evidence → Optional AI analysis**. Review the four groups, check the consent box and select **Send for AI analysis**. Skip this step if small groups could identify people or if the data is sensitive. The server sends eligible, observed and successful counts by group, the case-mix answer and derived quality checks to OpenAI for token counting and analysis. The original file, staff time, written inputs, scenario and decision stay in your tab. Cancelling cannot recall submitted data.
+In a visitor build, open **Evidence → Optional AI analysis**. Mapped reviews use numbered aliases in place of group labels and also share your three numeric targets. The ordinary local build offers a preview only. Review the groups, check the consent box and select **Send for AI analysis**. Skip this step if small groups could identify people or if the data is sensitive. The server sends eligible, observed and successful counts by group, the case-mix answer and derived quality checks to OpenAI for token counting and analysis. The original file, staff time, written inputs, scenario and decision stay in your tab. Cancelling cannot recall submitted data.
 
 Read the comparison and suggested next check, then open **Inspect cited CSV rows** to verify the claims. The model has no access to your definition of success or the business context. It cannot approve the proposal or change the assessment. A completed analysis appears separately in the exported JSON. Retrying requires fresh consent and uses the same shared visitor allowance. [How the server checks requests and results](docs/03_system_design.md#optional-visitor-reviewer).
 

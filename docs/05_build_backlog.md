@@ -10,6 +10,10 @@ The three-case authored application is implemented in `web/`, including shared c
 4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
+### Adaptive pilot review
+
+[Adaptive uploads](../tasks/THURSDAY_DELIVERY_2026_12_03.md#adaptive-pilot-review) extend the local review beyond the template. Verify the raw 200,000-record challenge and alternate breakdowns, preserve three synthetic journeys, then assess an unfamiliar real-world format with a first-time reviewer. Hosted rollout and model-quality evaluation are separate from branch verification.
+
 ### Visitor journey audit
 
 The [December 17 audit](../tasks/THURSDAY_DELIVERY_2026_12_03.md#visitor-journey-audit) covers example navigation, local data entry, optional AI consent, failure recovery and export. The [published update](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-journey-audit) at `afdea8e` passed the three example journeys and mobile synthetic CSV checks. The existing visitor budget and historical evaluation campaign remain separate. Next, observe whether a first-time reviewer can tell what leaves the device, recover from unavailable AI and keep a copy of a decision without prompting. Agent inspection and automated journeys do not answer that question.

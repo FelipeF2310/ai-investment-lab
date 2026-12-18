@@ -3,9 +3,9 @@ import {
   pilotContext,
   pilotDigest,
   pilotDraftSchema,
+  mappedDraftSchema,
   pilotRequestSchema,
   pilotResultSchema,
-  pilotVersion,
   validPilotDraft,
   validPilotEvidence,
   type PilotDraft,
@@ -20,6 +20,7 @@ import { visitorModel } from "./visitor-config";
 const ajv = new Ajv2020({ strict: true, ownProperties: true });
 const checkRequest = ajv.compile<PilotRequest>(pilotRequestSchema);
 const checkDraft = ajv.compile<PilotDraft>(pilotDraftSchema);
+const checkMapped = ajv.compile<PilotDraft>(mappedDraftSchema);
 const checkResult = ajv.compile<PilotResult>(pilotResultSchema);
 const respond = (body: unknown, status = 200) =>
   Response.json(body, {
@@ -64,12 +65,13 @@ export async function analyzePilot(
     } catch {
       return respond({ error: "invalid_answer" }, 422);
     }
-    if (!checkDraft(draft) || !validPilotDraft(draft, evidence))
+    const validateDraft = evidence.targets ? checkMapped : checkDraft;
+    if (!validateDraft(draft) || !validPilotDraft(draft, evidence))
       return respond({ error: "invalid_answer" }, 422);
     const result: unknown = {
       ...draft,
       request_id,
-      version: pilotVersion,
+      version: value.version,
       evidence_sha256,
       model: output.model,
       elapsed_ms: Date.now() - start,

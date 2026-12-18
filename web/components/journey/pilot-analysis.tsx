@@ -7,7 +7,7 @@ import {
   type PilotEvidence,
   type PilotResult,
 } from "@/lib/domain/pilot-analysis";
-import type { LocalReview } from "@/lib/domain/pilot-review";
+import type { Study } from "@/lib/domain/adaptive-review";
 import { num } from "../review/review-format";
 import styles from "./pilot-analysis.module.css";
 
@@ -26,9 +26,32 @@ const failures: Record<string, string> = {
     "The request took too long. It may already have used the shared allowance.",
 };
 
-function Preview({ evidence }: { evidence: PilotEvidence }) {
+function Preview({
+  evidence,
+  study,
+}: {
+  evidence: PilotEvidence;
+  study: Study;
+}) {
   return (
     <>
+      {evidence.targets && (
+        <p>
+          Only numbered groups and their counts, case mix and your targets go to
+          the service. Targets · {evidence.targets.floor}% minimum success,{" "}
+          {evidence.targets.coverage}% minimum coverage,{" "}
+          {evidence.targets.decline} points maximum decline. Column names, group
+          labels and dates stay here.
+        </p>
+      )}
+      {"data" in study && (
+        <p className={styles.note}>
+          <strong>Local group key</strong> ·{" "}
+          {study.primary.groups
+            .map((g, i) => "G" + (i + 1) + " = " + g.label)
+            .join(" · ")}
+        </p>
+      )}
       <table className={styles.counts}>
         <caption className="sr-only">
           Outcome counts to share with OpenAI
@@ -77,7 +100,7 @@ function Preview({ evidence }: { evidence: PilotEvidence }) {
 }
 
 type Props = {
-  study: LocalReview;
+  study: Study;
   active: boolean;
   enabled: boolean;
   exhausted: boolean;
@@ -110,7 +133,7 @@ export function PilotAnalysis({
           This local build can only preview what would be shared. Sending is
           unavailable here.
         </p>
-        <Preview evidence={pilotEvidence(study)} />
+        <Preview study={study} evidence={pilotEvidence(study)} />
         <p className={styles.note}>
           With your permission, an enabled version would send these counts and
           case mix to OpenAI to analyze quality and missing outcomes. The file
@@ -142,6 +165,13 @@ export function PilotAnalysis({
         {(result.elapsed_ms / 1000).toFixed(1)} seconds
       </p>
       <p>{result.analysis}</p>
+      {"data" in study && (
+        <p className={styles.note}>
+          {study.primary.groups
+            .map((g, i) => "G" + (i + 1) + " = " + g.label)
+            .join(" · ")}
+        </p>
+      )}
       <h3>What to check next</h3>
       <p>{result.next_check}</p>
       <p className={styles.note}>
@@ -154,32 +184,52 @@ export function PilotAnalysis({
         <summary>Inspect cited CSV rows</summary>
         <p>
           OpenAI received the counts and case mix below, along with the lab’s
-          calculations and quality checks. The original lines stay in this tab.
+          quality calculations. The original lines stay in this tab.
         </p>
-        <Preview evidence={pilotEvidence(study)} />
-        <dl className={styles.lines}>
-          <div>
-            <dt>Column names</dt>
-            <dd>
-              <code>{study.csv.header}</code>
-            </dd>
-          </div>
-          {result.citations.map((id) => {
-            const row = study.csv.rows.find(({ metric }) => metric.id === id);
-            return (
-              row && (
-                <div key={id}>
-                  <dt>
-                    Line {row.line} · {row.metric.variant} · {row.metric.slice}
-                  </dt>
-                  <dd>
-                    <code>{row.raw}</code>
-                  </dd>
-                </div>
-              )
-            );
-          })}
-        </dl>
+        <Preview study={study} evidence={pilotEvidence(study)} />
+        {"data" in study ? (
+          <>
+            <p>
+              Use Inspect source rows in the primary breakdown to trace the
+              cited groups.
+            </p>
+            <ul>
+              {study.primary.groups.map((g, i) => (
+                <li key={g.id}>
+                  G{i + 1} · {g.label} ·{" "}
+                  {result.citations
+                    .filter((c) => c.split("-")[1] === "G" + (i + 1))
+                    .join(", ")}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <dl className={styles.lines}>
+            <div>
+              <dt>Column names</dt>
+              <dd>
+                <code>{study.csv.header}</code>
+              </dd>
+            </div>
+            {result.citations.map((id) => {
+              const row = study.csv.rows.find(({ metric }) => metric.id === id);
+              return (
+                row && (
+                  <div key={id}>
+                    <dt>
+                      Line {row.line} · {row.metric.variant} ·{" "}
+                      {row.metric.slice}
+                    </dt>
+                    <dd>
+                      <code>{row.raw}</code>
+                    </dd>
+                  </div>
+                )
+              );
+            })}
+          </dl>
+        )}
       </details>
     </section>
   );
@@ -303,12 +353,13 @@ function RequestAnalysis({
         Ask AI to explain quality changes, flag missing outcomes and suggest
         what to check next. You can continue without sharing anything.
       </p>
-      <Preview evidence={evidence} />
+      <Preview study={study} evidence={evidence} />
       <p id={notice}>
-        The lab’s server sends these counts, case mix and derived checks to
-        OpenAI for token counting and analysis. Your file, staff time, written
-        inputs and scenario stay here. Skip this step if small groups could
-        identify people or the data is sensitive.
+        The lab’s server sends these counts, case mix
+        {evidence.targets ? ", your numeric targets" : ""} and derived quality
+        measures to OpenAI for token counting and analysis. Your file, staff
+        time, written inputs and scenario stay here. Skip this step if small
+        groups could identify people or the data is sensitive.
       </p>
       <p className={styles.note}>
         All visitors share a limited allowance and one request per minute. Each
@@ -334,7 +385,8 @@ function RequestAnalysis({
           aria-describedby={notice}
           onChange={(event) => setConsent(event.currentTarget.checked)}
         />
-        I agree to share these counts and case mix with OpenAI.
+        I agree to share these counts and case mix
+        {evidence.targets ? " and my numeric targets" : ""} with OpenAI.
       </label>
       <div className={styles.actions}>
         <button
