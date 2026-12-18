@@ -1,0 +1,131 @@
+.search {
+  margin-block: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.search h2 {
+  margin-bottom: var(--space-1);
+}
+
+.help,
+.status,
+.error {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  max-width: 80ch;
+  margin: 0 0 var(--space-3);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  max-width: 44rem;
+}
+
+.controls input {
+  min-width: 0;
+}
+
+.controls input,
+.search button {
+  scroll-margin-top: 4px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  max-width: 44rem;
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress progress {
+  flex: 1 1 10rem;
+  accent-color: var(--color-action);
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress progress:indeterminate {
+    appearance: none;
+    height: var(--space-2);
+    border: none;
+    border-radius: var(--radius-control);
+    background: var(--color-border);
+  }
+
+  .progress progress:indeterminate::-webkit-progress-bar {
+    background: transparent;
+  }
+}
+
+.examples,
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
+
+.examples button,
+.search .previous {
+  text-align: left;
+}
+
+.status:empty {
+  margin: 0;
+}
+
+.status:not(:empty),
+.error {
+  margin-block: var(--space-2);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.matches {
+  padding-inline-start: var(--space-6);
+  margin: var(--space-3) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.matches li {
+  border-top: 1px solid var(--color-border);
+  margin: 0;
+  padding-block: var(--space-1) var(--space-3);
+}
+
+.matches li::marker {
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+}
+
+.source {
+  justify-content: space-between;
+  font-size: var(--text-label);
+}
+
+.matches blockquote {
+  margin: 0;
+  max-width: 80ch;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 480px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .source {
+    padding-top: var(--space-2);
+  }
+}

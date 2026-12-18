@@ -1,143 +1,92 @@
 # AI Investment Lab
 
-**Would you expand an AI pilot if overall quality improved but complex cases got worse?**
+**Would you roll out an AI pilot if overall quality rose from 95.6% to 96.2%, while quality on complex cases fell from 92% to 80%?**
 
-[**Try the live demo ↗**](https://ai-investment-lab-felipe.vercel.app/) · [Explore the application code](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio) · [See what we observed](#what-we-observed)
+AI Investment Lab helps product, operations and finance teams decide where to invest in AI. Trace a result to its source, test what the pilot is worth under different assumptions, and write a decision brief someone else can review.
 
-Investigate an AI assistant that drafts member-service case summaries. Check the sources, challenge the economics and write your own decision brief. All three cases use synthetic data. You can start without an account, API key or installation.
+**[Try the live demo](https://ai-investment-lab-felipe.vercel.app/)** · [Run locally](#run-locally) · [Try a sample CSV](#bring-your-own-data)
 
-| Open a case | What to look for |
+![The workspace shows the proposal to expand AI-assisted summaries alongside an assessment recommending revisions before expansion.](design/review-overview.png)
+
+## Explore a pilot
+
+The live demo opens directly in your browser with three synthetic cases. Pick a question to investigate.
+
+| Case | What would you look for? |
 | --- | --- |
-| [Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression) | Overall quality rises from 95.6% to 96.2%. Complex-case quality falls from 92% to 80%. Which result should drive the decision? |
-| [Supported pilot](https://ai-investment-lab-felipe.vercel.app/?packet=supported-pilot) | The evidence supports another supervised pilot in the same team. How far does that conclusion extend? |
-| [Missing evidence](https://ai-investment-lab-felipe.vercel.app/?packet=missing-evidence) | Forty outcomes are unresolved and some human work went unrecorded. What would you need before expanding? |
+| [Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression) | Which cases got worse as the average improved? |
+| [Supported pilot](https://ai-investment-lab-felipe.vercel.app/?packet=supported-pilot) | How far does the evidence support expanding the pilot? |
+| [Missing evidence](https://ai-investment-lab-felipe.vercel.app/?packet=missing-evidence) | With 40 outcomes still open, what would you want to measure next? |
 
-[![Evidence view comparing baseline and candidate quality overall, on routine cases and on complex cases. The complex-case drop is 12 percentage points.](https://raw.githubusercontent.com/FelipeF2310/ai-investment-lab/ae94a0f9771f5e0f6f100667728c5ef91453b91f/design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression)
+Start with **Quality regression** and follow the decision through four views.
 
-## Try a decision from start to finish
+1. **Overview** — Compare the team’s request with the initial assessment.
+2. **Evidence** — Inspect the complex cases. Try asking “Why shouldn’t we expand if overall quality improved?” in **Ask the evidence**, then open the cited passages.
+3. **Value scenario** — Change useful realization from 40% to 25%. Modeled capacity value after monthly costs moves from **+$6,000 to −$750**. How much of the time saved could the team put to use?
+4. **Decision brief** — Choose your next step, explain your reasoning and record what would change your mind. Save the example draft in your browser, then export the decision as JSON.
 
-1. **Overview.** Open [Quality regression](https://ai-investment-lab-felipe.vercel.app/?packet=quality-regression). Compare the requested expansion with the authored assessment. For a fresh assessment, choose **Live AI review → Request live review**. Expand **How this AI review was produced** to inspect model, time, tokens, estimated cost, checks and corrections.
-2. **Evidence.** Try “Why shouldn’t we expand if overall quality improved?” Select **Ask the evidence**, open **What the AI used** and check the cited rows. Then try “How much revenue did this generate?” The case has no measured revenue outcome.
-3. **Value scenario.** Change useful realization from **40% to 25%**. Modeled capacity value after recurring cost moves from **+$6,000 to −$750 per month**. The quality finding still applies. Cash savings remain unproven.
-4. **Decision brief.** Make your own call or explicitly adopt the recommendation. Write a rationale, save the draft in your browser and export the JSON record to compare the original review with your revised assumptions.
+<details>
+<summary>See the subgroup comparisons</summary>
 
-The hosted demo shares a limited AI allowance across visitors. One question or review can start per minute. Submitted questions and selected case evidence go to OpenAI. Use public, non-personal questions only. If AI is busy or unavailable, continue with **Authored example**, local search, scenario editing and export.
+![Complex-case quality fell 12 percentage points, routine quality rose 2 points and overall quality rose 0.6 points. All 1,000 pilot outcomes were observed.](design/review-evidence.png)
 
-## How the system works
+</details>
 
-The application uses TypeScript, React and Next.js. Visitors can ask a narrow question or request a review of the whole proposal.
+## Bring your own data
 
-- **Retrieval and grounded answers.** [Browser search](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/web/lib/domain/public-search.ts) combines embeddings with keyword ranking and falls back to keywords if the model cannot load. For an AI answer, [the server](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/web/lib/server/visitor-answer.ts) looks up the selected passages, includes related rows and checks citation IDs. A valid citation still needs a reader to verify that the passage supports the claim.
-- **Review and human control.** The [live reviewer](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/web/lib/server/live-execution.ts) uses the complete original case. Code calculates the metrics, checks proposed actions against policy and allows at most one targeted correction. Editing a scenario leaves the original review intact. Evidence questions stay separate from the decision record.
+Use the four-row template or bring individual records or group totals with your own column names, success criteria and thresholds. You can try either approach [in the demo](https://ai-investment-lab-felipe.vercel.app/) or [locally](#run-locally).
 
-## What we observed
+Try the [five-row routing CSV](docs/examples/routing.csv). Download the raw file, choose **Use your own CSV** and select it.
 
-| Check | Observed result |
-| --- | --- |
-| [Live review](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) | In one Quality regression run, GPT-6.2 Sol recommended revision. It took 18.2 seconds and 5,930 tokens, an estimated $0.023 at standard rates. No correction ran. |
-| [Two evidence questions](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-evidence-questions-december-17-2026) | One answer cited the quality comparison. The model reported insufficient evidence for revenue. |
-| [Failure and recovery](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-answer-recovery-december-17-2026) | A compressed usage record caused a 502 error before the model call. Requesting the original record fixed the failure while preserving protection against concurrent writes. |
+1. Name the initiative “Ticket routing” and ask whether to expand assisted routing. Define success as a correctly routed ticket. Check that `manual` is the baseline, `assisted` is the pilot and `department` is the primary group. Confirm the mapping and select **Review my evidence**.
+2. Open **Evidence**. One of the two observed pilot routes was correct. The blank outcome stays unresolved. Select **View rows** to see how quality and coverage use different totals.
+3. In **Chat**, choose “Which group lost the most quality?” for a local calculation. Select **Inspect Returns evidence** to check the answer against the original rows. The conversation stays with the review as you switch views.
 
-These [development checks](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/tasks/THURSDAY_DELIVERY_2026_12_03.md#making-ai-decisions-inspectable-december-17-2026) used familiar synthetic cases. Broader model accuracy and human usability remain open questions.
+You can reuse an analysis recipe for the next reporting period, compare reported outcomes with your forecast, and print an executive report or save it as a PDF. [Explore the CSV walkthrough](docs/06_demo_and_interview.md#review-your-own-csv).
 
-## Explore the code
+**Data handling.** CSV parsing and calculations run in your tab. Use non-sensitive data and download your records before reloading. For optional AI column suggestions, analysis or follow-up questions in the hosted demo, review the exact inputs and confirm each send. The server shares those inputs with OpenAI for token counting and analysis. Keep exports private.
 
-The live demo uses the **[portfolio branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio)** in [draft PR #12](https://github.com/FelipeF2310/ai-investment-lab/pull/12). The default `main` branch contains the earlier authored-only application. To run the three cases locally with Node.js 24 and live calls disabled, use the following commands.
+## How the AI works
+
+- **Search and citations.** The hosted demo combines keyword and semantic search in your browser. **What the AI used** shows the passages and related records behind an answer. Open them to judge how well they support the claim.
+- **Review details.** Examples start with a labeled, prewritten assessment. Request a live review of the original case and expand **How this AI review was produced** to see the model, token use, estimated cost, validation checks and corrections. The hosted demo uses a shared, owner-funded budget with a site-wide limit of one AI request per minute.
+- **Your decision.** Code calculates the metrics and checks them against the criteria. You decide whether to adopt a recommendation. If a scenario changes after you write your rationale, the app keeps your text and asks you to update or reaffirm it.
+
+## Run locally
+
+Use Node.js 22 or newer. The project uses Node.js 24 in CI. Run these commands in a fresh directory.
 
 ```bash
-git clone --single-branch --branch codex/evidence-portfolio https://github.com/FelipeF2310/ai-investment-lab.git
+git clone https://github.com/FelipeF2310/ai-investment-lab.git
 cd ai-investment-lab
 npm ci --prefix web
 REVIEW_LIVE_ENABLED=false npm run dev --prefix web
 ```
 
-Open [the local app](http://127.0.0.1:3000) and stop it with Ctrl+C. See the [full setup and browser search build](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio#run-locally), [system design](https://github.com/FelipeF2310/ai-investment-lab/blob/ae94a0f9771f5e0f6f100667728c5ef91453b91f/docs/03_system_design.md#public-static-entry) and [automated checks](https://github.com/FelipeF2310/ai-investment-lab/actions/runs/50165064900).
-
-Felipe Furtado built this independent portfolio project with AI-assisted research, documentation and development. It has no affiliation with or endorsement from Humana. [Product brief](docs/01_product_brief.md) · [Source notes](docs/08_sources.md)
+Open **[127.0.0.1:3000/demo](http://127.0.0.1:3000/demo)** for the examples, CSV tools, local chat and AI input previews. Local calculations and examples run without an API key. Press Ctrl+C to stop the server.
 
 <details>
-<summary>Original main-branch application · setup, tests and implementation notes</summary>
+<summary>Run the software checks</summary>
 
-The notes below describe the [December 1 foundation](https://github.com/FelipeF2310/ai-investment-lab/tree/0200effbc80f335684ccdc31a223e7c735e908d0) and its [original wireframe](design/wireframe.html). The roadmap here reflects that point in development.
-
-## GitHub repository
-
-Source: [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-investment-lab) (public). The default branch is `main`. [GitHub Actions](https://github.com/FelipeF2310/ai-investment-lab/actions) runs foundation checks and the web build/browser suite on pushes and pull requests. Repository creation does not deploy the app.
-
-## Run locally
-
-Use **Node 22+** (Node 24 recommended). From the repository root:
+From the repository root, use Python 3.12 and the web dependencies installed above.
 
 ```bash
-npm test
-npm run check
-npm ci --prefix web
-npm run dev --prefix web
+python3 -m venv .artifacts/corpus-venv
+.artifacts/corpus-venv/bin/pip install -r scripts/corpus/requirements.txt
+export CORPUS_PYTHON="$PWD/.artifacts/corpus-venv/bin/python"
+(cd web && npx playwright install chromium)
+npm run doctor
+npm run verify -- --scope full
 ```
 
-Open `http://127.0.0.1:3000` for the React application. It implements the **quality-regression** path in explicit authored-example mode. Stop with Ctrl+C. No model key is needed.
-
-Production and browser checks:
-
-```bash
-npm run typecheck --prefix web
-npm run build --prefix web
-npm run start --prefix web
-# In web/, install the test browser once, then run the suite:
-cd web
-npx playwright install chromium
-npm test
-```
-
-Browser tests start their own production server on `127.0.0.1:3105`; build first and keep that port free. The suite covers the regression review, source focus, economics, draft/export failure states, narrow layouts, unapproved/version-mismatched routes, schema boundaries and concurrent browser saves. `web/package-lock.json` pins the actual dependencies.
-
-The original three-example wireframe remains available with `npm run preview` from the root at `http://127.0.0.1:4173`. It needs no installation. The Next.js app currently loads only quality-regression; supported and missing-evidence application paths follow in B08.
-
-For the guided build sequence, start with [START_HERE.md](START_HERE.md).
-
-## Current capabilities
-
-- Three canonical evidence packets and authored reviews with exact source-span references.
-- Packet and review schemas, cross-record validation, and explicit missing-data states.
-- Reusable quality, coverage, human-work, and scenario-economics calculations.
-- Versioned demonstration gates and checks for recommendations that conflict with them.
-- An interactive evidence view, source drawer, scenario inputs, and local decision drafts with JSON export.
-- Scoped review and targeted-correction prompts for a future model adapter.
-- Eighteen development cases, twelve candidate acceptance cases, separate evaluator expectations, and result-capture templates.
-
-The current package does **not** call a model, connect to enterprise systems, or execute an investment decision. The [verification record](docs/09_verification.md) distinguishes application/browser checks from outstanding live-model and human usability evaluation.
-
-The [design reference](DESIGN.md) links semantic tokens and reusable controls to the existing experience specification. Draft saves preserve prior records and reject cross-tab overwrite conflicts; storage failures retain work and permit export.
-
-## Architecture and evaluation
-
-The design separates interpretation from checkable operations. AI will inspect claims and evidence; deterministic code calculates values and applies fixed demonstration rules; the reviewer chooses the action. The approved packet and policy already load on the server. Model credentials and trusted live-run metadata will join that boundary in the next slice.
-
-The dependency-free modules in `core/` return explicit available, partial, unavailable, or invalid states. Missing values do not become zero. A resolved citation establishes that a source span exists; semantic support still requires evaluation. Passing a demonstration gate does not establish causal benefit or production readiness.
-
-`npm test` exercises numerical behavior, missingness, references, constraints, and function-level wireframe behavior. `npm run check` validates the demo assets and all thirty evaluation inputs, including two deliberately malformed cases. These are code checks, not model-performance results. Acceptance cases must be kept out of prompt tuning; repository access does not make them a sealed benchmark.
-
-## Repository map
-
-| Location | Purpose |
-| --- | --- |
-| `docs/` | Product, experience, architecture, evaluation, backlog, demo, and verification specifications |
-| `contracts/` | Field agreement and JSON schemas |
-| `core/` and `config/` | Deterministic implementation and fixed demonstration policy |
-| `data/` | Synthetic inputs and clearly labeled example reviews |
-| `design/` | Standalone structural wireframe |
-| `evaluation/` | Development/acceptance cases, evaluator labels, and results templates |
-| `prompts/` and `AGENTS.md` | Implementation handoff and coding-assistant instructions |
-| `tests/` and `scripts/` | Repeatable checks and local preview |
-| `web/` | Next.js App Router application, typed core adapter, source drawer, local decision record and browser tests |
-| `.github/` and `CONTRIBUTING.md` | CI configuration, pull-request template, and development workflow |
-
-## Next build and extension points
-
-B01–B03 are implemented for the authored regression path, with economics and local decision/export brought forward from B06/B07. The next slice is B04/B05: a real server-side reviewer, trusted live provenance, explicit errors and at most one checked correction. Other scenarios, model evaluation and user testing remain. No additional ideas were supplied beyond the placeholder; see feature intake.
-
-Use the [Codex and GitHub workflow](docs/10_codex_and_github.md) to implement and review changes. Capture additional ideas through [feature intake](docs/11_feature_intake.md): identify the user decision, expected behavior, required evidence, and an acceptance case before expanding the interface. New workflows, evidence formats, review methods, and integrations should preserve the existing contracts or introduce an explicit version change.
-
-This foundation was created with **AI-assisted research, documentation, and implementation**. The portfolio should make product choices and verification evidence visible, distinguish generated examples from observed results, and describe subsequent contributions accurately. It does not imply that every line was manually authored or that the proposed business benefits have been demonstrated.
+See the [verification map](docs/13_verification_map.md) for test coverage, [build instructions](docs/13_verification_map.md#local-and-visitor-builds) for local and visitor previews, and [GitHub Actions](https://github.com/FelipeF2310/ai-investment-lab/actions) for run logs.
 
 </details>
+
+## Explore the code
+
+The [Next.js and TypeScript app](web/) uses [shared calculations](core/) and [versioned contracts](contracts/) across the review workflow. The [system design](docs/03_system_design.md) explains retrieval, provider controls and how a decision stays tied to the evidence you reviewed.
+
+[Product brief](docs/01_product_brief.md) · [Experience](docs/02_experience_spec.md) · [Design](DESIGN.md) · [Evaluation plan](docs/04_evaluation_plan.md) · [Verification record](docs/09_verification.md) · [Contributing](CONTRIBUTING.md)
+
+Built by [Felipe Furtado](https://github.com/FelipeF2310) with AI-assisted research, design and development.

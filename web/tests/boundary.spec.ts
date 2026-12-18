@@ -11,6 +11,7 @@ import {
   validateReview,
 } from "../lib/domain";
 import {
+  affirmRationale,
   createRecord,
   initialScenario,
   restoreDraft,
@@ -23,7 +24,10 @@ import {
 import type { ReviewWorkspace } from "../lib/server/reviews";
 const data: ReviewWorkspace = {
   packet,
-  review,
+  review: {
+    ...review,
+    provenance: { ...review.provenance, mode: "scripted_example" },
+  },
   contentDigest: "approved-content",
   validation: {
     schema: "valid",
@@ -51,6 +55,11 @@ const record = () =>
     },
     initialScenario(packet.economics),
     data,
+    affirmRationale(
+      "Investigate complex cases",
+      initialScenario(packet.economics),
+      "rationale_updated",
+    ),
   );
 test("JSON Schema 2020-12 boundary rejects malformed dates and extra fields without coercion or mutation", () => {
   expect(validateSchemaBoundary(packet, review).valid).toBe(true);

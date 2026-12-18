@@ -1,0 +1,34 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/task-hook.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/task-hook.mjs\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionStart": [{
+      "matcher": "^(startup|resume|compact)$",
+      "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/scripts/task-hook.mjs\"", "timeout": 10 }]
+    }],
+    "PostToolUse": [{
+      "matcher": "^(Bash|apply_patch|Edit|Write)$",
+      "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/scripts/task-hook.mjs\"", "timeout": 10 }]
+    }]
+  }
+}

@@ -1,0 +1,68 @@
+.recipe {
+  margin: 16px 0;
+  border-block: 1px solid var(--color-border);
+  min-width: 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.recipe summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: var(--color-action);
+  font-weight: 600;
+}
+.recipe label {
+  display: block;
+  font-weight: 600;
+}
+.recipe input[type="file"] {
+  display: block;
+  max-width: 100%;
+  margin: 6px 0 12px;
+  min-width: 0;
+  box-sizing: border-box;
+  font-weight: 400;
+}
+.recipe[open] {
+  padding-bottom: 16px;
+}
+.recipe [role="alert"] {
+  color: var(--color-danger);
+  font-weight: 550;
+}
+.preview,
+.changes {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--color-surface-subtle);
+  margin: 16px 0;
+}
+.preview h3 {
+  margin-top: 0;
+}
+.changes {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+  padding-left: 32px;
+  border-radius: var(--radius-control);
+}
+.preview dl {
+  display: grid;
+  gap: 10px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+.preview dt {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.preview dd {
+  margin: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

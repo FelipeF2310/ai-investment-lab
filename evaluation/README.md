@@ -1,6 +1,6 @@
 # Evaluation assets
 
-These are authored synthetic starter cases. They are not actual Humana data or a validated benchmark.
+These synthetic cases exercise review behavior across different evidence conditions. The [evaluation plan](../docs/04_evaluation_plan.md) describes how to use them.
 
 - `development.json`: 18 cases available for prompt/tool iteration.
 - `acceptance.json`: 12 candidate final-assessment cases. A person must keep them separate from prompt tuning.
@@ -9,6 +9,6 @@ These are authored synthetic starter cases. They are not actual Humana data or a
 
 The local preview server excludes this whole directory. File access by a coding assistant is not a secrecy guarantee. If acceptance cases influence implementation or prompt tuning, disclose that exposure and treat them as regression cases, or replace them before final assessment.
 
-Read `docs/04_evaluation_plan.md` before running reviews. Two cases intentionally contain structurally invalid inputs and should be rejected before semantic assessment. Do not count them as ordinary model-review successes.
+Two cases use deliberately malformed inputs to exercise validation. Track those rejections separately from model reviews.
 
-`npm run check` verifies asset consistency. It does not establish AI performance. No live model results are included in the foundation.
+`npm run check` verifies asset consistency. See the [verification record](../docs/09_verification.md) for separate software checks and observed model results.

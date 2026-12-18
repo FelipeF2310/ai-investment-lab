@@ -31,7 +31,7 @@ Humana CEO Jim Rechtin discussed Agent Assist's operational benefits in the Nove
 ### First working release
 
 - Three preloaded synthetic evidence packets: quality regression, supported scoped pilot, and missing evidence.
-- Three stages: Review evidence → Test assumptions → Record decision.
+- Overview introduces the product and pending request, followed by three working views: Evidence → Value scenario → Decision brief.
 - A real evidence-review model call that produces structured, source-linked findings from an approved packet.
 - Deterministic quality, coverage, human-work, and scenario-economics calculations.
 - Explicit, fixed demonstration gates that remain visible independently of model advice.
@@ -69,6 +69,10 @@ All requirements below are proposed for this prototype. IDs are stable and map t
 The fixed policy requires routine and complex slices, complete outcome coverage, candidate observed quality of at least 95% in each slice, no decline greater than 2 percentage points per slice, comparable case mix, and recorded human-work components when supporting productivity. These are deliberately chosen **demonstration criteria**. They are not Humana policy, a clinical safety threshold, a statistical test, or proof of causal improvement.
 
 ## User Journey and Failure States
+
+### Overview
+
+Explain the product purpose and audience, candidate workflow, requested scope and current assessment before numerical analysis. Keep Decision requested, Current assessment and Your decision distinct. Reviewers can directly select any working view; returning to Overview preserves their case-specific work. The current connected design is specified in [02_experience_spec.md](02_experience_spec.md).
 
 ### 1. Review evidence
 

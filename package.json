@@ -4,10 +4,23 @@
   "private": true,
   "description": "Synthetic evidence-review prototype foundation; no live model or enterprise integration",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/validate-fixtures.mjs",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "build:demo": "node scripts/public-model.mjs && AIL_VISITOR_BUILD=0 npm --prefix web run build -- showcase",
+    "build:visitor": "node scripts/public-model.mjs && npm run build:visitor:app",
+    "build:visitor:app": "node scripts/build-visitor.mjs && AIL_VISITOR_BUILD=1 AIL_PROMPTS_DIR=$PWD/prompts npm --prefix web run build -- showcase",
+    "check:visitor": "node scripts/check-visitor-function.mjs && npm --prefix web test -- --config visitor-tests/playwright.config.ts",
+    "check:demo": "node scripts/check-public-demo.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "verify": "node scripts/verify.mjs",
+    "prepare:evaluation": "npm run prepare:evaluation --prefix web",
+    "evaluate:live": "node scripts/evaluate-live.mjs",
+    "milestone": "node scripts/milestone-cli.mjs",
+    "deadline": "node scripts/deadline-cli.mjs"
   }
 }

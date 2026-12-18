@@ -1,0 +1,314 @@
+.section,
+.initiative {
+  margin-top: 28px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 24px;
+  min-width: 0;
+}
+.upload,
+.grid,
+.initiative fieldset,
+.explore {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+  align-items: start;
+}
+.upload {
+  gap: 24px 40px;
+}
+.upload > div:last-child h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.upload p,
+.section p,
+.details p,
+.explore p,
+.initiative p {
+  font-size: 0.9375rem;
+}
+.section h3 {
+  margin: 24px 0 12px;
+}
+.grid :global(.field),
+.initiative :global(.field),
+.explore :global(.field) {
+  margin: 0;
+  min-width: 0;
+}
+.grid :is(select, input),
+.initiative :is(select, input, textarea),
+.explore select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.initiative fieldset > p {
+  grid-column: 1/-1;
+  margin: 0 0 4px;
+}
+.initiative :global(.field):has(input) {
+  grid-column: 1/-1;
+}
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-subtle);
+  font-weight: 550;
+  cursor: pointer;
+  margin-top: 18px;
+  font-size: 1rem;
+}
+.confirm:hover,
+.confirm:focus-within {
+  background: var(--color-action-subtle);
+}
+.grid .confirm {
+  margin: 0;
+  align-self: end;
+}
+.confirm input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--color-action);
+  cursor: pointer;
+}
+.details {
+  border-block: 1px solid var(--color-border);
+  margin: 16px 0 24px;
+  scroll-margin-top: 100px;
+  min-width: 0;
+}
+.details[open] {
+  padding-bottom: 18px;
+}
+.details summary {
+  font-size: 0.9375rem;
+  color: var(--color-action);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.scroll {
+  overflow: auto;
+  isolation: isolate;
+  max-height: 410px;
+  max-width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior-inline: contain;
+}
+.scroll table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.875rem;
+}
+.scroll th,
+.scroll td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  min-width: 86px;
+  max-width: 26rem;
+}
+.scroll th {
+  font-weight: 600;
+  background: var(--color-surface-subtle);
+}
+.scroll tbody tr:hover > * {
+  background: var(--color-action-subtle);
+}
+.scroll td {
+  white-space: normal;
+}
+.scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-action-subtle);
+  color: var(--color-text);
+  white-space: normal;
+}
+/* Keep the original CSV line visible when the reviewer scrolls across fields. */
+.scroll[role="region"] th:first-child {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--color-border);
+}
+.scroll[role="region"] thead th:first-child {
+  z-index: 2;
+}
+.cell {
+  display: block;
+  white-space: pre-wrap;
+  min-width: max(90px, 6em);
+  width: max-content;
+  max-width: 240px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+.controls span {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+.evidence {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.explore {
+  align-items: center;
+  margin: 24px 0 16px;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 1fr);
+}
+.explore p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.heading,
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.25fr 0.9fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.heading,
+.row small,
+.mobile {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+.heading {
+  padding-block: 10px;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+}
+.row:hover,
+.row:focus-within {
+  background: var(--color-surface-subtle);
+}
+.row [role="cell"] strong {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.row small,
+.row strong {
+  display: block;
+}
+.row small {
+  margin-top: 3px;
+  line-height: 1.5;
+}
+.row button.link {
+  display: block;
+  padding: 6px 0;
+  min-height: 44px;
+  font-size: 0.875rem;
+  background: none;
+  border: 0;
+  color: var(--color-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.row button.link:hover {
+  text-decoration-thickness: 2px;
+}
+.row .error,
+.error {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+.note {
+  padding: 16px 20px;
+  background: var(--color-surface-subtle);
+  border-radius: 12px;
+  margin: 16px 0;
+}
+p.note {
+  background: var(--color-warning-subtle);
+}
+p.note strong {
+  color: var(--color-warning);
+}
+.note p:last-child,
+.note h3 {
+  margin: 0;
+}
+.mobile {
+  display: none;
+}
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-inline: 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
+  }
+  .row:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .row > div:first-child,
+  .row > div:last-child {
+    grid-column: 1/-1;
+  }
+  .row > div:first-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .row > div:first-child button {
+    margin-left: auto;
+  }
+  .row > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+  }
+  .mobile {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+  }
+}
+@media (max-width: 740px) {
+  .upload,
+  .grid,
+  .initiative fieldset,
+  .explore {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .details {
+    scroll-margin-top: 30px;
+  }
+}

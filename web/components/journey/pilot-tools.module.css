@@ -1,0 +1,100 @@
+.tool {
+  border-block-start: 1px solid var(--color-border);
+  margin: 16px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tool summary {
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-action);
+}
+.tool fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 16px 0;
+}
+.tool legend {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 12px;
+}
+.tool label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tool input {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-weight: 400;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.inputs label:last-child {
+  grid-column: 1/-1;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.entry {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--color-surface-subtle);
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.entry span {
+  margin-left: 12px;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+.tool .entry p {
+  margin: 8px 0;
+  font-size: 0.9375rem;
+}
+.entry button {
+  margin: 8px 8px 0 0;
+}
+.entry button:last-child {
+  color: var(--color-danger);
+  border-color: transparent;
+  background: transparent;
+}
+.entry button:last-child:enabled:hover {
+  background: var(--color-danger-subtle);
+}
+.warning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+.tool [role="alert"] {
+  color: var(--color-danger);
+  background: var(--color-danger-subtle);
+  font-weight: 550;
+}
+@media (max-width: 650px) {
+  .inputs {
+    grid-template-columns: 1fr;
+  }
+  .entry span {
+    display: block;
+    margin-left: 0;
+  }
+}

@@ -47,3 +47,22 @@ When changing a decision, record the reason, affected requirement IDs, schema/po
 ## December 1, 2026 — first application path
 
 The implementation request contained an unfilled additional-ideas placeholder. Proceed with the existing product scope and record no invented features. Use a separate Next.js/React/TypeScript package under `web/` and reuse root core/contracts. Deliver B01–B03 plus the authored regression subset of B06/B07 so the three stages lead to a local decision. Keep B04/B05 live review and repair next; do not interpret the authored path as model evaluation. Restrict the initial loader to quality-regression; additional packets and per-packet switch behavior follow in B08. No publication or deployment is included.
+
+
+## December 1, 2026 — B04/B05 boundary and delegation
+
+Use two bounded implementation workers after a lead-owned contract and read-only code mapping: server/provider/endpoint versus interface/request/record flow. Keep contracts, packages, task state and integration with the lead; reuse a slot for read-only integrated review. This is development parallelism, not a change to the product's single-reviewer architecture.
+
+Choose one opt-in OpenAI Responses adapter with native fetch and existing Ajv/core checks. A provider abstraction here is a single injectable function for deterministic fault tests, not a multi-provider framework. Bound each request to two calls, a shared 30-second server deadline and 4,000 output tokens per call. Those budgets are prototype choices, not measured optimal settings or a dollar authorization. No actual provider execution is included in the current spending authorization.
+
+Preserve authored record v1, its original content digest and the same packet storage key. Extend live v1 records with an explicitly identified accepted run and retain mixed local history. A reloaded historical run is insufficient to restore a current live decision; without durable server run persistence it stays historical. This avoids trusting local model/provenance edits at the cost of requiring a current matching live run to restore its input fields. An exported snapshot remains useful historical evidence, not an immutable audit record.
+
+### Local aggregate review · December 17
+
+The synthetic packet contract cannot truthfully describe a visitor's measurements. Keep the original server allowlist and provider contracts unchanged. Accept a limited, validated measurement set in the browser and reuse the domain aggregations and demonstration gates. Staff work is part of every custom comparison. The large supported counts exposed two threshold tolerances that could permit expansion just below a required floor or just beyond a decline limit. Use the unrounded quality rate and compare whole percentage-point limits by cross-multiplying integer counts. The cited historical observations and their revision bindings are unchanged.
+
+Use in-memory state and deliberate JSON export. The cost is loss of custom work on reload. This avoids placing a visitor's files in a shared service or silently storing them on the device. Any later external inference requires a separate data-handling decision.
+
+### Optional pilot analysis
+
+Use the existing visitor function and spending journal for a single opt-in quality comparison. A projection limited to counts and case mix makes consent concrete and keeps the private study out of the model context. It also prevents interpretation of the business objective, staff work or realized return. Keep these with the human reviewer. The approved example allowlist remains unchanged. The server rebuilds its own quality metrics and checks the four citations. Inspect claim support separately.

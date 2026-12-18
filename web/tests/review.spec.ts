@@ -26,19 +26,24 @@ async function decision(page: Page) {
 }
 test("regression evidence, exact totals, source focus and keyboard stages", async ({
   page,
-}) => {
+}, testInfo) => {
   const failures: string[] = [];
   page.on("pageerror", (error) => failures.push(error.message));
-  await page.goto("/");
+  await page.goto("/review");
   await expect(
     page.getByText("Authored example · synthetic data", { exact: true }),
   ).toBeVisible();
   const complex = page.getByRole("row").filter({
     has: page.getByRole("rowheader", { name: "complex Criteria unmet" }),
   });
+  const desktopPath = testInfo.outputPath("review-desktop.png");
   await page.screenshot({
-    path: "test-results/review-desktop.png",
+    path: desktopPath,
     fullPage: true,
+  });
+  await testInfo.attach("Desktop review", {
+    path: desktopPath,
+    contentType: "image/png",
   });
   await expect(complex).toContainText("92.0%");
   await expect(complex).toContainText("80.0%");
@@ -63,7 +68,12 @@ test("regression evidence, exact totals, source focus and keyboard stages", asyn
   await expect(dialog.getByRole("heading", { level: 2 })).toBeFocused();
   await expect(dialog.locator(".cited")).toContainText("successful=80");
   await expect(dialog.locator(".cited")).toBeInViewport();
-  await page.screenshot({ path: "test-results/source-drawer.png" });
+  const sourcePath = testInfo.outputPath("source-drawer.png");
+  await page.screenshot({ path: sourcePath });
+  await testInfo.attach("Source drawer", {
+    path: sourcePath,
+    contentType: "image/png",
+  });
   await page.keyboard.press("Tab");
   await expect(
     dialog.getByRole("button", { name: "Close source" }),
@@ -92,7 +102,7 @@ test("regression evidence, exact totals, source focus and keyboard stages", asyn
 test("scenario sensitivity, missing/invalid inputs, overflow and retained edits", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await stage(page, "Test assumptions");
   await expect(page.locator("output")).toHaveText("$6,000");
   await page.getByRole("button", { name: "Use 25% realization" }).click();
@@ -123,7 +133,7 @@ test("scenario sensitivity, missing/invalid inputs, overflow and retained edits"
 test("human decision saves, exports full provenance, restores and invalidates after edits", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await stage(page, "Test assumptions");
   await page.getByRole("button", { name: "Use 25% realization" }).click();
   await decision(page);
@@ -175,7 +185,7 @@ test("human decision saves, exports full provenance, restores and invalidates af
 test("malformed, stale and blocked-action drafts cannot replace current work", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await decision(page);
   await page.getByRole("button", { name: "Save local draft" }).click();
   await expect(page.getByRole("status")).toContainText("Saved locally");
@@ -212,7 +222,7 @@ test("storage failure preserves work and permits honest export", async ({
       throw new Error("Storage disabled");
     };
   });
-  await page.goto("/");
+  await page.goto("/review");
   await decision(page);
   await page.getByRole("button", { name: "Save local draft" }).click();
   await expect(page.getByRole("status")).toContainText(
@@ -226,7 +236,7 @@ test("storage failure preserves work and permits honest export", async ({
 test("required decision fields and invalid assumptions prevent a misleading record; unknown stays null", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await stage(page, "Record decision");
   await page.getByRole("button", { name: "Save local draft" }).click();
   await expect(
@@ -238,14 +248,50 @@ test("required decision fields and invalid assumptions prevent a misleading reco
   await decision(page);
   await stage(page, "Test assumptions");
   await page.getByLabel("Useful realization (%)", { exact: true }).fill("101");
-  await stage(page, "Record decision");
-  await page.getByRole("button", { name: "Save local draft" }).click();
   await expect(
-    page.getByRole("alert", { name: "Decision validation errors" }),
-  ).toContainText("Correct invalid assumptions");
+    page.getByLabel("Useful realization (%)", { exact: true }),
+  ).toHaveAttribute("aria-invalid", "true");
+  await stage(page, "Record decision");
+  const rationaleReview = page.getByRole("region", {
+    name: "Review rationale after scenario changes",
+    exact: true,
+  });
+  const keepRationale = page.getByRole("button", {
+    name: "Keep rationale for this scenario",
+    exact: true,
+  });
+  await expect(rationaleReview).toBeVisible();
+  await expect(rationaleReview).toContainText(
+    "Correct invalid scenario inputs before affirming this rationale.",
+  );
+  await expect(keepRationale).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Save local draft" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Export JSON record" }),
+  ).toBeDisabled();
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("ai-investment-lab:v1:quality-regression"),
+    ),
+  ).toBeNull();
+  await expect(page.getByLabel("Rationale", { exact: true })).toHaveValue(
+    "Complex quality fell from 92% to 80%; investigate before expansion.",
+  );
   await stage(page, "Test assumptions");
   await page.getByLabel("Useful realization (%)", { exact: true }).fill("");
   await stage(page, "Record decision");
+  await expect(rationaleReview).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Save local draft" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Export JSON record" }),
+  ).toBeDisabled();
+  await expect(keepRationale).toBeEnabled();
+  await keepRationale.click();
+  await expect(rationaleReview).toHaveCount(0);
   await page.getByRole("button", { name: "Save local draft" }).click();
   await expect(page.getByRole("status")).toContainText("Saved locally");
   const record = await page.evaluate(() =>
@@ -255,21 +301,33 @@ test("required decision fields and invalid assumptions prevent a misleading reco
   );
   expect(record.assumptions.realization_rate).toBeNull();
   expect(record.economics.status).toBe("unavailable");
+  expect(record.rationale_affirmation.method).toBe("explicit_reaffirmation");
+  expect(record.rationale_affirmation.scenario_fields.realization_rate).toBe(
+    "",
+  );
+  await expect(page.getByRole("radio", { name: /^Expand/ })).toBeDisabled();
 });
 test("narrow layout confines overflow and all stages remain usable", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/review");
   for (const name of [
     "Review evidence",
     "Test assumptions",
     "Record decision",
   ]) {
     await stage(page, name);
+    const screenshotPath = testInfo.outputPath(
+      `mobile-${name.replaceAll(" ", "-")}.png`,
+    );
     await page.screenshot({
-      path: `test-results/mobile-${name.replaceAll(" ", "-")}.png`,
+      path: screenshotPath,
       fullPage: true,
+    });
+    await testInfo.attach(`Mobile: ${name}`, {
+      path: screenshotPath,
+      contentType: "image/png",
     });
     expect(
       await page.evaluate(
@@ -286,11 +344,11 @@ test("unapproved packets and private fixture paths are not served", async ({
   page,
   request,
 }) => {
-  await page.goto("/?packet=missing-evidence");
+  await page.goto("/review?packet=unapproved-case");
   await expect(
     page.getByRole("heading", { name: "Review unavailable" }),
   ).toBeVisible();
-  await page.goto("/?packet=quality-regression&packet_version=outdated");
+  await page.goto("/review?packet=quality-regression&packet_version=outdated");
   await expect(
     page.getByRole("heading", { name: "Review unavailable" }),
   ).toBeVisible();
@@ -307,7 +365,7 @@ test("unapproved packets and private fixture paths are not served", async ({
 test("errors identify their fields and restoration is reversible", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await stage(page, "Record decision");
   await page.getByRole("button", { name: "Save local draft" }).click();
   await page
@@ -342,8 +400,8 @@ test("competing tabs cannot overwrite a newer draft; explicit reconciliation ret
   context,
 }) => {
   const second = await context.newPage();
-  await page.goto("/");
-  await second.goto("/");
+  await page.goto("/review");
+  await second.goto("/review");
   await decision(page);
   await decision(second);
   await second
@@ -380,7 +438,7 @@ test("competing tabs cannot overwrite a newer draft; explicit reconciliation ret
 test("edits while a save waits for its lock cannot produce a stale saved state", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await decision(page);
   await page.evaluate(async () => {
     await new Promise<void>((ready) => {
@@ -420,7 +478,7 @@ test("edits while a save waits for its lock cannot produce a stale saved state",
 test("explicit check scopes do not conflate structural validity with semantics or human judgment", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await page.getByText("What these checks establish", { exact: true }).click();
   await expect(
     page.getByText(
@@ -442,7 +500,7 @@ test("browsers without locks preserve work and offer export instead of unsafe st
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "locks", { get: () => undefined }),
   );
-  await page.goto("/");
+  await page.goto("/review");
   await decision(page);
   await page.getByRole("button", { name: "Save local draft" }).click();
   await expect(page.getByRole("status")).toContainText(
@@ -456,7 +514,7 @@ test("browsers without locks preserve work and offer export instead of unsafe st
 test("a blocked lock wait terminates and exposes recovery without discarding work", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/review");
   await decision(page);
   await page.evaluate(async () => {
     await new Promise<void>((ready) => {

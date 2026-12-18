@@ -14,12 +14,14 @@ body {
 }
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
 button,
 a,
 input,
+select,
 textarea,
 summary {
   outline-offset: 4px;
@@ -327,6 +329,7 @@ td .source-links {
   font-size: var(--text-label);
 }
 .gates .pill {
+  flex-shrink: 0;
   min-width: 47px;
   text-align: center;
 }
@@ -403,6 +406,40 @@ aside ul {
   color: var(--color-warning);
   font-size: var(--text-label);
   margin: 20px 0;
+}
+.rationale-review {
+  max-width: 900px;
+}
+.rationale-comparison {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  margin-block: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.rationale-comparison caption {
+  text-align: left;
+  font-weight: 650;
+  padding-bottom: 8px;
+}
+.rationale-comparison th,
+.rationale-comparison td {
+  padding: 10px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rationale-comparison th:first-child {
+  width: 42%;
+}
+.rationale-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rationale-review-actions button {
+  white-space: normal;
+  text-align: left;
 }
 .action-bar {
   display: flex;
@@ -732,6 +769,43 @@ thead th {
 .validation-scope dl {
   max-width: 70ch;
 }
+.review-mode-controls {
+  margin-block: var(--space-4);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.review-mode-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: 0;
+  border: 0;
+}
+.review-mode-options legend {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+.review-mode-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.review-mode-options input {
+  width: auto;
+}
+.review-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.execution-history pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 22rem;
+  overflow: auto;
+}
 .source-drawer {
   overscroll-behavior: contain;
 }
@@ -748,4 +822,36 @@ thead th {
   * {
     scroll-behavior: auto !important;
   }
+}
+
+.case-navigation {
+  display: flex;
+  align-items: end;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+}
+.case-navigation > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.case-navigation label {
+  font-size: var(--text-label);
+  font-weight: 650;
+}
+.case-navigation select {
+  max-width: 100%;
+  padding: 10px 36px 10px 12px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+}
+.case-navigation .fine {
+  flex: 1 1 260px;
+  max-width: 68ch;
+  margin: 0;
 }

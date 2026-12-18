@@ -1,0 +1,6 @@
+process,department,outcome,date,staff_minutes
+manual,Orders,correct,2026-11-01,6
+manual,Returns,correct,2026-11-01,10
+assisted,Orders,correct,2026-11-02,5
+assisted,Returns,incorrect,2026-11-02,13
+assisted,Returns,,2026-11-03,8

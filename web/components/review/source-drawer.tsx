@@ -62,7 +62,8 @@ export function SourceDrawer({
             Version {target.source.version} · {target.source.date} ·{" "}
             {target.source.authority.replaceAll("_", " ")}
             <span className="detail">
-              Cited span first; other source spans follow for context.
+              The selected passage appears first. Other passages provide
+              context.
             </span>
           </p>
           {[
@@ -75,7 +76,7 @@ export function SourceDrawer({
             >
               <h3>
                 {span.id}
-                {span.id === reference?.span_id ? " · cited span" : ""}
+                {span.id === reference?.span_id ? " · selected passage" : ""}
               </h3>
               <p>{span.text}</p>
             </section>

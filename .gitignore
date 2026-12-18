@@ -12,3 +12,17 @@ evaluation/runs/
 web/test-results/
 web/playwright-report/
 web/tsconfig.tsbuildinfo
+
+# Local development-harness evidence; CI retains it as run artifacts.
+.artifacts/
+
+# Local-only document bundle: repository is public; never publish source/evaluator assets.
+/fixtures/document-corpus/
+
+# Reproducible public portfolio export, including locally prepared model files
+web/showcase/public/models/
+web/showcase/out/
+web/showcase/.visitor/
+web/showcase/next-env.d.ts
+web/showcase/tsconfig.tsbuildinfo
+.vercel/

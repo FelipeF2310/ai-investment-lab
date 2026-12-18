@@ -1,0 +1,92 @@
+.question,
+.trace {
+  margin-block: 16px;
+  padding: 16px 20px;
+  border-inline-start: 3px solid var(--color-action);
+  background: var(--color-surface-subtle);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.question h3,
+.question p,
+.trace p {
+  margin: 0 0 8px;
+}
+.question p:last-child,
+.trace p:last-child {
+  margin-bottom: 0;
+}
+.question summary,
+.trace summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.question summary {
+  font-size: 0.9375rem;
+}
+.trace[open] summary,
+.question details[open] summary {
+  margin-bottom: 12px;
+}
+.trace dl {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) 2fr;
+  gap: 6px 20px;
+  font-size: 0.9375rem;
+}
+.trace dt {
+  margin: 0;
+  font-size: inherit;
+}
+.trace dt,
+.note,
+.empty {
+  color: var(--color-text-muted);
+}
+.trace dd {
+  margin: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.references {
+  display: flex;
+  align-items: center;
+  gap: 0 16px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.question .references button {
+  text-align: left;
+}
+.question details {
+  border-top: 1px solid var(--color-border);
+}
+.question details[open] {
+  padding-bottom: 8px;
+}
+.references strong {
+  flex-basis: 100%;
+}
+.note,
+.empty {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.question span:not(:empty) {
+  display: block;
+  margin-block-start: 8px;
+}
+@media (max-width: 560px) {
+  .trace dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .trace dd {
+    margin-bottom: 10px;
+  }
+  .question,
+  .trace {
+    padding: 12px;
+  }
+}

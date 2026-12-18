@@ -1,0 +1,42 @@
+.insights {
+  margin: 16px 0;
+  border-block: 1px solid var(--color-border);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.insights summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  font-weight: 600;
+  color: var(--color-action);
+}
+.insights dl {
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.insights dl > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 4fr);
+  gap: 0.25rem 1.25rem;
+  padding-block: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.insights dl dt,
+.insights dl dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.insights dl dt {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.insights dl dd {
+  max-width: 72ch;
+}
+@media (max-width: 680px) {
+  .insights dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

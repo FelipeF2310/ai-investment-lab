@@ -1,15 +1,20 @@
 ## Problem and intended behavior
 
-What user problem does this change address? Which backlog item or feature-intake entry does it implement?
+Link the selected task/backlog item. Explain the user or development problem and the acceptance condition this change addresses.
 
 ## Changes
 
-Describe the resulting behavior and the product or technical tradeoff that matters for review.
+Describe the resulting behavior and consequential tradeoff. Note any contract, trust-boundary or scope change and where its specification was updated.
 
-## Verification
+## Verification evidence
 
-Record the checks actually run and their results. Include a screenshot or short demo when it helps assess a visible change. Distinguish function tests from browser tests and authored examples from live model results.
+- Tested revision and, for local uncommitted work, the harness working-tree identity:
+- Harness scope, commands and actual results:
+- Summary/log or CI artifact link, plus relevant browser evidence:
+- Acceptance demonstrated and anything failed, blocked or not run:
 
-## Remaining limits
+A narrow passing scope is not full verification. Distinguish software checks, authored examples, live model executions and model/user evaluation results. Refresh affected evidence after relevant edits or integration.
 
-Record any unresolved issue, new assumption, or follow-up needed. Update the relevant specification or decision record when the change alters the agreed behavior.
+## Remaining limits and handoff
+
+Record unresolved issues, assumptions and follow-up. Identify any independent helper findings still unresolved and what the lead checked before integration. Keep the task status and current entry-point documentation accurate.
