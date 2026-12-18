@@ -15,21 +15,23 @@ The hosted demo shares one AI request per minute across visitors, with a lifetim
 
 [![The three labeled comparisons show complex quality falling from 92% to 80% while overall quality improves.](design/public-evidence.png)](https://ai-investment-lab-felipe.vercel.app/)
 
-## Evaluate your own initiative locally
+## Evaluate your own initiative
 
-On this development branch, run the [local application](#run-locally) and choose **Use your own CSV**. Download the template, fill in counts for the four baseline and candidate groups, and enter any known staff minutes. Use non-sensitive aggregate results only. A blank staff-time cell means unknown. Enter zero only if you measured zero.
+Open the [hosted demo](https://ai-investment-lab-felipe.vercel.app/) or the [local application](#run-locally) and choose **Use your own CSV**. Download the template, fill in counts for the four baseline and candidate groups, and enter any known staff minutes. Use non-sensitive aggregate results only. A blank staff-time cell means unknown. Enter zero only if you measured zero.
 
 Define the requested decision and what counts as success. Inspect the original rows, test your assumptions and export your decision as JSON. The export includes all imported rows and your written responses. Clear your work with **Clear my data** or reload the page. Switching to an example preserves your work in memory. Choose **Resume local review** to return. **Overview → Edit inputs** lets you correct the setup or replace the file. Confirming a changed input starts a new review and clears earlier assumptions and decisions. Cancel to keep your work. The exported JSON is a readable record and cannot be reopened as a draft.
 
-The rules-based assessment, staff-time calculation and decision work without AI. The [hosted demo](https://ai-investment-lab-felipe.vercel.app/) still serves the earlier three-example release.
+The rules-based assessment, staff-time calculation and decision work without AI. You can complete all four stages without sharing your counts.
 
 ### Optional AI analysis of your counts
 
-On this branch, open **Evidence → Preview AI inputs** in the local or static build to inspect the exact group counts and case-mix answer. These builds cannot send them.
-
-In an enabled visitor release, open **Evidence → Optional AI analysis**. Review the four groups, check the consent box and select **Send for AI analysis**. Skip this step if small groups could identify people or if the data is sensitive. The server sends eligible, observed and successful counts by group, the case-mix answer and derived quality checks to OpenAI for token counting and analysis. The original file, staff time, written inputs, scenario and decision stay in your tab. Cancelling cannot recall submitted data.
+On the [public site](https://ai-investment-lab-felipe.vercel.app/), open **Evidence → Optional AI analysis**. Review the four groups, check the consent box and select **Send for AI analysis**. Skip this step if small groups could identify people or if the data is sensitive. The server sends eligible, observed and successful counts by group, the case-mix answer and derived quality checks to OpenAI for token counting and analysis. The original file, staff time, written inputs, scenario and decision stay in your tab. Cancelling cannot recall submitted data.
 
 Read the comparison and suggested next check, then open **Inspect cited CSV rows** to verify the claims. The model has no access to your definition of success or the business context. It cannot approve the proposal or change the assessment. A completed analysis appears separately in the exported JSON. Retrying requires fresh consent and uses the same shared visitor allowance. [How the server checks requests and results](docs/03_system_design.md#optional-visitor-reviewer).
+
+The [hosted CSV check](tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-pilot-analysis) used a separate synthetic triage pilot. The model flagged a 16-point drop in complex-case quality despite a 0.2-point overall increase. All four rows were inspected. This single example does not establish general accuracy.
+
+Local and static builds offer **Evidence → Preview AI inputs** to inspect the counts and case-mix answer without sending them.
 
 ## What the AI does
 
@@ -38,11 +40,11 @@ Read the comparison and suggested next check, then open **Inspect cited CSV rows
 - **Assess the proposal.** The demo opens with an authored example. On request, GPT-6.2 Sol reviews the original synthetic case. Inspect its citations and check whether they support the conclusions. The [hosted review check](tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) covers one case. The [separate document evaluation](docs/06_demo_and_interview.md#inspect-the-underlying-documents) found a timeout and ambiguous citation roles.
 - **Keep the decision with the reviewer.** Code checks calculations, missing evidence and permitted actions. Your draft stays in this browser. An exported record distinguishes your decision from the assessment and preserves the inputs you reviewed.
 
-Felipe Furtado built this independent portfolio project around administrative member-service case summaries. It uses synthetic data and has no affiliation with or endorsement from Humana. See the [product brief](docs/01_product_brief.md), [system design](docs/03_system_design.md#public-static-entry) and [sources](docs/08_sources.md).
+Felipe Furtado built this independent portfolio project around administrative member-service case summaries. The built-in examples use synthetic data. The project has no affiliation with or endorsement from Humana. See the [product brief](docs/01_product_brief.md), [system design](docs/03_system_design.md#public-static-entry) and [sources](docs/08_sources.md).
 
 ## Project and cases
 
-The [portfolio branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio) in [draft PR #12](https://github.com/FelipeF2310/ai-investment-lab/pull/12) builds on [visitor reviews in #11](https://github.com/FelipeF2310/ai-investment-lab/pull/11) and the [static demo in #10](https://github.com/FelipeF2310/ai-investment-lab/pull/10). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
+The [visitor release branch](https://github.com/FelipeF2310/ai-investment-lab/tree/codex/opt-in-pilot-analysis) in [draft PR #14](https://github.com/FelipeF2310/ai-investment-lab/pull/14) adds optional pilot analysis to [CSV review in #13](https://github.com/FelipeF2310/ai-investment-lab/pull/13). The [portfolio in #12](https://github.com/FelipeF2310/ai-investment-lab/pull/12) builds on [visitor reviews in #11](https://github.com/FelipeF2310/ai-investment-lab/pull/11) and the [static demo in #10](https://github.com/FelipeF2310/ai-investment-lab/pull/10). The [local document preview](#thursday-document-work-local-development) requires a separate development index.
 
 The React application follows **Overview → Evidence → Value scenario → Decision brief** across three public synthetic examples. It preserves source inspection, scenario work, explicit recommendation adoption and case-bound drafts/exports. The [original wireframe](design/wireframe.html) remains a historical reference. Authored examples are labeled and make no model requests.
 
@@ -60,7 +62,7 @@ Source: [FelipeF2310/ai-investment-lab](https://github.com/FelipeF2310/ai-invest
 
 ## Run locally
 
-Use **Node 22+** (Node 24 recommended) and **Python 3.12** for the extraction checks. From the repository root:
+For the deployed application source, check out [`15a3bd8`](https://github.com/FelipeF2310/ai-investment-lab/commit/15a3bd80e69883f629b621318f1a406547162b0c) or the visitor release branch above. Use **Node 22+** (Node 24 recommended) and **Python 3.12** for the extraction checks. From the repository root:
 
 ```bash
 python3 -m venv .artifacts/corpus-venv
