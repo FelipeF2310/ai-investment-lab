@@ -4,9 +4,9 @@
 
 AI Investment Lab helps product, operations and finance teams decide where to invest in AI. Trace a result to its source, test what the pilot is worth under different assumptions, and write a decision brief someone else can review.
 
-**[Try the live demo](https://ai-investment-lab-felipe.vercel.app/)** · [Run the refreshed workspace locally](#run-locally) · [Try a sample CSV](#bring-your-own-data)
+**[Try the live demo](https://ai-investment-lab-felipe.vercel.app/)** · [Run locally](#run-locally) · [Try a sample CSV](#bring-your-own-data)
 
-![The refreshed local workspace shows the proposal to expand AI-assisted summaries alongside an assessment recommending revisions before expansion.](design/review-overview.png)
+![The workspace shows the proposal to expand AI-assisted summaries alongside an assessment recommending revisions before expansion.](design/review-overview.png)
 
 ## Explore a pilot
 
@@ -26,7 +26,7 @@ Start with **Quality regression** and follow the decision through four views.
 4. **Decision brief** — Choose your next step, explain your reasoning and record what would change your mind. Save the example draft in your browser, then export the decision as JSON.
 
 <details>
-<summary>See the subgroup comparisons in the refreshed workspace</summary>
+<summary>See the subgroup comparisons</summary>
 
 ![Complex-case quality fell 12 percentage points, routine quality rose 2 points and overall quality rose 0.6 points. All 1,000 pilot outcomes were observed.](design/review-evidence.png)
 
@@ -34,17 +34,17 @@ Start with **Quality regression** and follow the decision through four views.
 
 ## Bring your own data
 
-The hosted demo includes a four-row CSV template. The [local workspace](#run-locally) also accepts individual records and group totals with your own column names, success criteria and thresholds.
+Use the four-row template or bring individual records or group totals with your own column names, success criteria and thresholds. You can try either approach [in the demo](https://ai-investment-lab-felipe.vercel.app/) or [locally](#run-locally).
 
 Try the [five-row routing CSV](docs/examples/routing.csv). Download the raw file, choose **Use your own CSV** and select it.
 
 1. Name the initiative “Ticket routing” and ask whether to expand assisted routing. Define success as a correctly routed ticket. Check that `manual` is the baseline, `assisted` is the pilot and `department` is the primary group. Confirm the mapping and select **Review my evidence**.
 2. Open **Evidence**. One of the two observed pilot routes was correct. The blank outcome stays unresolved. Select **View rows** to see how quality and coverage use different totals.
-3. In **Chat**, ask “Which group lost the most quality?” Select **Inspect Returns evidence** to check the answer against the original rows. The conversation stays with the review as you switch views.
+3. In **Chat**, choose “Which group lost the most quality?” for a local calculation. Select **Inspect Returns evidence** to check the answer against the original rows. The conversation stays with the review as you switch views.
 
 You can reuse an analysis recipe for the next reporting period, compare reported outcomes with your forecast, and print an executive report or save it as a PDF. [Explore the CSV walkthrough](docs/06_demo_and_interview.md#review-your-own-csv).
 
-**Data handling.** CSV parsing and calculations run in your tab. Use non-sensitive data and download your records before reloading. Where optional AI features are enabled, review the exact inputs and confirm each send. The server shares those inputs with OpenAI for token counting and analysis. Keep exports private.
+**Data handling.** CSV parsing and calculations run in your tab. Use non-sensitive data and download your records before reloading. For optional AI column suggestions, analysis or follow-up questions in the hosted demo, review the exact inputs and confirm each send. The server shares those inputs with OpenAI for token counting and analysis. Keep exports private.
 
 ## How the AI works
 
@@ -54,10 +54,10 @@ You can reuse an analysis recipe for the next reporting period, compare reported
 
 ## Run locally
 
-Use Node.js 22 or newer. The project uses Node.js 24 in CI. To try the version pictured above, run these commands in a fresh directory.
+Use Node.js 22 or newer. The project uses Node.js 24 in CI. Run these commands in a fresh directory.
 
 ```bash
-git clone --branch codex/visual-refresh https://github.com/FelipeF2310/ai-investment-lab.git
+git clone https://github.com/FelipeF2310/ai-investment-lab.git
 cd ai-investment-lab
 npm ci --prefix web
 REVIEW_LIVE_ENABLED=false npm run dev --prefix web

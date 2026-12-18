@@ -82,7 +82,7 @@ Do not describe an authored example as a model-generated result, a unit-test pas
 
 ## Review your own CSV
 
-Start the [local workspace](../README.md#run-locally) and choose **Use your own CSV**. For a quick example, download [routing.csv](examples/routing.csv). Compare manual with assisted routing, classify a correct route as success and select department as the primary group.
+Open the [hosted demo](https://ai-investment-lab-felipe.vercel.app/) or [local workspace](../README.md#run-locally) and choose **Use your own CSV**. For a quick example, download [routing.csv](examples/routing.csv). Compare manual with assisted routing, classify a correct route as success and select department as the primary group.
 
 1. Choose a non-sensitive UTF-8 file. Each row can represent one case or a group total. Include a process column with two distinct values. Use either a categorical outcome or three counts for eligible, observed and successful cases. Commas, tabs and semicolons are supported. Keep the file under 32 MiB, 250,000 data rows, 100 columns and 5 million cells.
 2. Check the suggested columns and sample values. Confirm which process is the baseline and which is the pilot. Assign every outcome to success, failure or unresolved. Blanks stay unresolved. Use one row per case or non-overlapping totals. A warning for repeated or blank IDs in a recognized identifier column helps you check potential double counting. All rows still count.
@@ -127,4 +127,4 @@ Local and static builds offer **Evidence → Preview AI inputs** to inspect the 
 - **Assess the proposal.** The demo opens with an authored example. On request, GPT-6.2 Sol reviews the original synthetic case. Inspect its citations and check whether they support the conclusions. The [hosted review check](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-check-december-17-2026) covers one case. The [separate document evaluation](06_demo_and_interview.md#inspect-the-underlying-documents) found a timeout and ambiguous citation roles.
 - **Keep the decision with the reviewer.** Code checks calculations, missing evidence and permitted actions. Your draft stays in this browser. An exported record distinguishes your decision from the assessment and preserves the inputs you reviewed.
 
-The [hosted release](https://github.com/FelipeF2310/ai-investment-lab/commit/afdea8e3abf74c10e99e722916827d8320ffc49d) uses the original four-row template. See the [visitor walkthrough checks](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-journey-audit) and [build instructions](13_verification_map.md#local-and-visitor-builds).
+The [earlier visitor release](https://github.com/FelipeF2310/ai-investment-lab/commit/afdea8e3abf74c10e99e722916827d8320ffc49d) introduced the audited flow for the original four-row template. See the [visitor walkthrough checks](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-journey-audit) and [build instructions](13_verification_map.md#local-and-visitor-builds).

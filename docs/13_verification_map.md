@@ -87,7 +87,7 @@ The production browser test server sets `REVIEW_LIVE_ENABLED=false`; the real un
 
 ## Local and visitor builds
 
-Use the [local setup](../README.md#run-locally) first. Run these commands from the repository root. The [hosted release source](https://github.com/FelipeF2310/ai-investment-lab/commit/afdea8e3abf74c10e99e722916827d8320ffc49d) provides a separate reference for the public deployment.
+Use the [local setup](../README.md#run-locally) first. Run these commands from the repository root. Stage from the exact release revision. Staging requires the pinned search assets, the fingerprinted Inter font and its matching license. Run the hosting CLI from the isolated output directory.
 
 ### Run the free static version locally
 
