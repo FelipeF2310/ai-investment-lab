@@ -1,6 +1,6 @@
 # AI Investment Lab web application
 
-React + TypeScript + Next.js App Router. The case selector serves approved synthetic `quality-regression`, `supported-pilot` and `missing-evidence` packets with explicitly authored reviews. Optional live review uses the server-side OpenAI Responses adapter. Actual execution and its remaining acceptance conditions are recorded in the [current task](../tasks/THURSDAY_DELIVERY_2026_12_03.md); ordinary browser runs keep `REVIEW_LIVE_ENABLED=false`. See the [root README](../README.md#optional-live-review) for explicit configuration and call limits.
+React + TypeScript + Next.js App Router. The case selector serves approved synthetic `quality-regression`, `supported-pilot` and `missing-evidence` packets with explicitly authored reviews. Optional live review uses the server-side OpenAI Responses adapter. Actual execution and its remaining acceptance conditions are recorded in the [current task](../tasks/THURSDAY_DELIVERY_2026_12_03.md); ordinary browser runs keep `REVIEW_LIVE_ENABLED=false`. See the [verification map](../docs/13_verification_map.md#optional-live-review) for explicit configuration and call limits.
 
 From this directory, using Node 22+ (24 recommended):
 
