@@ -53,6 +53,7 @@ export function answerQuestion(
   study: AdaptiveReview,
   groups: Pair[],
   raw: string,
+  focus?: Pair,
 ): { text: string; source?: Pair } {
   const q = raw.trim().toLowerCase();
   const unknown = {
@@ -70,11 +71,16 @@ export function answerQuestion(
       " " + p.label.toLowerCase() + " ",
     ),
   );
-  const named = labelMatches.length === 1 ? labelMatches[0] : undefined;
+  const named =
+    focus ?? (labelMatches.length === 1 ? labelMatches[0] : undefined);
   if (
     /\b(when|dates?|weeks?|months?|days?)\b/.test(q) &&
     /miss|unknown|unresolved|gap/.test(q)
   ) {
+    if (named && named !== study.overall)
+      return {
+        text: "Date totals cover the whole dataset. Ask when outcomes were missing overall, or check this group’s rows for dates.",
+      };
     if (!study.timeline.length)
       return { text: "Map a date column to locate missing outcomes in time." };
     const periods = study.timeline.filter(
@@ -137,7 +143,11 @@ export function answerQuestion(
     };
   }
   if (/miss|unresolved|coverage|unknown|gap/.test(q)) {
-    if (/\b(all|best|floor|recover|change)\b/.test(q)) {
+    if (
+      /(miss|unresolved|unknown)/.test(q) &&
+      /\b(all|best|floor|recover|change)\b/.test(q) &&
+      !q.includes("coverage")
+    ) {
       const rows = (named ? [named] : groups)
         .filter((g) => g.candidate?.unresolved)
         .sort((a, b) => bestCase(a.candidate!) - bestCase(b.candidate!));
@@ -169,6 +179,7 @@ export function answerQuestion(
     }
     if (
       named ||
+      q.includes("coverage") ||
       /\b(overall|total|how many|candidate|pilot|baseline)\b/.test(q)
     ) {
       const source = named ?? study.overall;
@@ -188,6 +199,16 @@ export function answerQuestion(
           describe(source.candidate) +
           ". Baseline · " +
           describe(source.baseline) +
+          (q.includes("coverage") &&
+          source.baseline?.coverage_rate != null &&
+          source.candidate?.coverage_rate != null
+            ? ". Coverage change · " +
+              points(
+                100 *
+                  (source.candidate.coverage_rate -
+                    source.baseline.coverage_rate),
+              )
+            : "") +
           ".",
         source,
       };

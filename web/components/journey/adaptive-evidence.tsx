@@ -8,12 +8,9 @@ import {
   reasons,
   bestCase,
 } from "@/lib/domain/adaptive-review";
-import {
-  answerQuestion,
-  suggestedQuestions,
-  timeText,
-  sensitivity,
-} from "@/lib/domain/adaptive-questions";
+import { timeText, sensitivity } from "@/lib/domain/adaptive-questions";
+import { PilotDiscovery } from "./pilot-discovery";
+import { FollowUp, type ChatProps } from "./pilot-guide";
 import s from "./adaptive.module.css";
 
 function Rates({ row }: { row: Measure | null }) {
@@ -143,11 +140,12 @@ function Rows({ study, pair }: { study: AdaptiveReview; pair: Pair }) {
     </>
   );
 }
-export function AdaptiveEvidence({ study }: { study: AdaptiveReview }) {
+export function AdaptiveEvidence({
+  study,
+  ...chat
+}: { study: AdaptiveReview } & ChatProps) {
   const { overall, primary, alternatives, timeline, data, criteria } = study;
-  const [view, setView] = useState(0);
-  const [q, ask] = useState("");
-  const [query, send] = useState("");
+  const view = chat.thread.view;
   const [source, open] = useState(overall);
   const panel = useRef<HTMLDetailsElement>(null);
   function show(row: Pair) {
@@ -166,7 +164,6 @@ export function AdaptiveEvidence({ study }: { study: AdaptiveReview }) {
       : []),
   ];
   const groups = options[view].groups;
-  const answer = query ? answerQuestion(study, groups, query) : null;
   const mix = sensitivity(study);
   return (
     <div className={s.evidence}>
@@ -179,6 +176,13 @@ export function AdaptiveEvidence({ study }: { study: AdaptiveReview }) {
         {study.mapping.baseline} · Pilot is {study.mapping.candidate}. Quality
         uses observed outcomes. Coverage uses all eligible cases.
       </p>
+      <button
+        type="button"
+        onClick={() => document.getElementById("pilot-follow-up")?.focus()}
+      >
+        Ask a follow-up
+      </button>
+      <PilotDiscovery study={study} inspect={show} />
       <div className={s.explore}>
         <div className="field">
           <label htmlFor="grouping">Explore by</label>
@@ -186,11 +190,9 @@ export function AdaptiveEvidence({ study }: { study: AdaptiveReview }) {
             id="grouping"
             value={view}
             onChange={(e) => {
-              setView(Number(e.target.value));
+              chat.update({ ...chat.thread, view: Number(e.target.value) });
               open(overall);
               if (panel.current) panel.current.open = false;
-              send("");
-              ask("");
             }}
           >
             {options.map(({ column }, i) => (
@@ -290,64 +292,13 @@ export function AdaptiveEvidence({ study }: { study: AdaptiveReview }) {
           </p>
         </section>
       )}
-      <section className={s.section}>
-        <h2>Ask about this data</h2>
-        <p>
-          Local calculations use the selected breakdown. Try one of these
-          questions or ask about changes in quality, missing outcomes, dates or
-          total staff time. No message leaves this tab.
-        </p>
-        <div className={s.controls}>
-          {suggestedQuestions.map((text, i) =>
-            i === 2 && !timeline.length ? null : (
-              <button
-                key={text}
-                type="button"
-                onClick={() => {
-                  ask(text);
-                  send(text);
-                }}
-              >
-                {text}
-              </button>
-            ),
-          )}
-        </div>
-        <form
-          className={s.ask}
-          onSubmit={(e) => {
-            e.preventDefault();
-            send(q.trim());
-          }}
-          autoComplete="off"
-        >
-          <input
-            aria-label="Question about these measures"
-            placeholder="Where are outcomes missing?"
-            value={q}
-            maxLength={250}
-            onChange={(e) => {
-              ask(e.target.value);
-              send("");
-            }}
-          />
-          <button type="submit" disabled={!q.trim()}>
-            Ask
-          </button>
-        </form>
-        <div role="status">
-          {answer && (
-            <div className={s.note}>
-              <p>{answer.text}</p>
-              {answer.source && (
-                <button type="button" onClick={() => show(answer.source!)}>
-                  Inspect {answer.source.label} evidence
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+      <FollowUp
+        key={view}
+        study={study}
+        groups={groups}
+        inspect={show}
+        chat={chat}
+      />
       <section className={s.section}>
         <h2>Reported staff time</h2>
         <p>

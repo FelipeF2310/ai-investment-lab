@@ -26,7 +26,7 @@ const model = "gpt-6.2-sol";
 const ledger = {
   version: 1,
   model,
-  allocation: { micros: 420000, requests: 6 },
+  allocation: { micros: 700000, requests: 10 },
   entries: [],
 };
 let revision = 1;
@@ -34,6 +34,7 @@ let events = [];
 let counted;
 let questionMode = false;
 let pilotMode = false;
+let guideMode;
 const pilotDraft = {
   analysis: "Controlled comparison of the four groups.",
   next_check: "Inspect complex outcomes.",
@@ -117,13 +118,19 @@ globalThis.fetch = async (target, options) => {
     assert.equal(payload.store, false);
     assert.equal(
       payload.text.format.name,
-      pilotMode
-        ? "pilot_quality"
-        : questionMode
-          ? "case_answer"
-          : "evidence_review_draft",
+      guideMode ??
+        (pilotMode
+          ? "pilot_quality"
+          : questionMode
+            ? "case_answer"
+            : "evidence_review_draft"),
     );
-    if (pilotMode) {
+    if (guideMode) {
+      const context = JSON.parse(payload.input[0].content[0].text);
+      if (guideMode === "pilot_columns")
+        assert.equal(context.columns[0].name, "TestColumn");
+      else assert.equal(context.facts[0].candidate.coverage, 0.8);
+    } else if (pilotMode) {
       const context = JSON.parse(payload.input[0].content[0].text);
       assert.deepEqual(Object.keys(context).sort(), [
         "comparable",
@@ -164,15 +171,23 @@ globalThis.fetch = async (target, options) => {
             {
               type: "output_text",
               text: JSON.stringify(
-                pilotMode
-                  ? pilotDraft
-                  : questionMode
-                    ? {
-                        status: "answered",
-                        answer: "Controlled comparison.",
-                        citations: ["pilot-data/m2", "pilot-data/m4"],
-                      }
-                    : draft,
+                guideMode
+                  ? {
+                      status: "answered",
+                      answer: "Controlled guide response.",
+                      citations:
+                        guideMode === "pilot_columns" ? ["c0"] : ["overall"],
+                      suggestions: [],
+                    }
+                  : pilotMode
+                    ? pilotDraft
+                    : questionMode
+                      ? {
+                          status: "answered",
+                          answer: "Controlled comparison.",
+                          citations: ["pilot-data/m2", "pilot-data/m4"],
+                        }
+                      : draft,
               ),
             },
           ],
@@ -218,8 +233,8 @@ Object.assign(process.env, {
   AIL_VISITOR_REVIEW_KEY: "controlled-fake",
   AIL_VISITOR_LIVE_ENABLED: "true",
   AIL_VISITOR_BLOB_TOKEN: "vercel_blob_rw_test_controlled",
-  AIL_VISITOR_REQUEST_LIMIT: "6",
-  AIL_VISITOR_BUDGET_MICROUSD: "420000",
+  AIL_VISITOR_REQUEST_LIMIT: "10",
+  AIL_VISITOR_BUDGET_MICROUSD: "700000",
 });
 assert.equal((await send("https://example.invalid")).status, 403);
 const resp = await send();
@@ -313,6 +328,61 @@ assert.doesNotMatch(
   JSON.stringify(ledger),
   /successful|eligible|Controlled comparison|private text/,
 );
+// Both guide modes use the existing controlled ledger and exact-count path.
+const { guideRequest } = require("../web/showcase/.visitor/guide.cjs");
+const baseCounts = { eligible: 10, observed: 10, successful: 8, minutes: null };
+const setup = await guideRequest({
+  kind: "setup",
+  records: 10,
+  columns: ["TestColumn", "Result"].map((name, i) => ({
+    name,
+    id: "c" + i,
+    kind: "text",
+    truncated: false,
+    distinct: 2,
+    missing: 0,
+  })),
+});
+const followup = await guideRequest({
+  kind: "followup",
+  comparable: null,
+  question: "What is coverage?",
+  purpose: "",
+  previous: "",
+  omittedPeriods: 0,
+  targets: { floor: 95, decline: 2, coverage: 98 },
+  facts: [
+    {
+      id: "overall",
+      label: "",
+      baseline: baseCounts,
+      candidate: { ...baseCounts, observed: 8 },
+    },
+  ],
+});
+for (const [mode, body] of [
+  ["pilot_columns", setup],
+  ["pilot_followup", followup],
+]) {
+  guideMode = mode;
+  const before = events.length;
+  assert.equal((await pilot({ ...body, consent: false })).status, 400);
+  assert.equal(
+    (await pilot({ ...body, evidence_sha256: "d".repeat(64) })).status,
+    409,
+  );
+  assert.equal(events.length, before);
+  assert.deepEqual(await (await pilot(body)).json(), { error: "cooldown" });
+  ledger.entries.at(-1).at -= 61_000;
+  const res = await pilot(body);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).evidence_sha256, body.evidence_sha256);
+  assert.doesNotMatch(
+    JSON.stringify(ledger),
+    /TestColumn|What is coverage|Controlled guide/,
+  );
+}
+assert.deepEqual(await (await pilot(followup)).json(), { error: "exhausted" });
 assert.deepEqual(await (await pilot()).json(), { error: "exhausted" });
 const second = await send();
 const failure = await second.json();
@@ -339,6 +409,18 @@ assert.deepEqual(events, [
   "write:generation_reserved",
   "controlled-generation",
   "write:observed",
+  ...Array(2)
+    .fill([
+      "read",
+      "read",
+      "write:count_reserved",
+      "controlled-count",
+      "write:generation_reserved",
+      "controlled-generation",
+      "write:observed",
+    ])
+    .flat(),
+  "read",
   "read",
   "read",
 ]);

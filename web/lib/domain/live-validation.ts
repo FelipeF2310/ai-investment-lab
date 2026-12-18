@@ -18,3 +18,9 @@ export function validatePilot(value: unknown, schema: object) {
   pilot ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
   return pilot(value);
 }
+
+let guide: ValidateFunction | undefined;
+export function validateGuide(value: unknown, schema: object) {
+  guide ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
+  return guide(value);
+}

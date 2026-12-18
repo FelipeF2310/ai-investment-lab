@@ -13,6 +13,9 @@ import {
   scenarioIssue,
 } from "@/lib/domain/pilot-review";
 import { assessment, count, type Study } from "@/lib/domain/adaptive-review";
+import { BusinessValue } from "./business-value";
+import { blankValue, valueIssue } from "@/lib/domain/business-value";
+import type { GuideThread } from "@/lib/domain/guide-evidence";
 import { AdaptiveEvidence } from "./adaptive-evidence";
 import { money, num, pct } from "../review/review-format";
 import { JourneyNav } from "./presentation";
@@ -200,6 +203,14 @@ function PilotSession({
     return () => window.removeEventListener("beforeunload", warn);
   }, [hasWork]);
   const [fields, setFields] = useState(blankScenario);
+  const [valueDraft, setValueDraft] = useState(blankValue);
+  const [thread, setThread] = useState<GuideThread>({
+    turns: [],
+    text: "",
+    view: 0,
+  });
+  const scenarioInvalid =
+    valueDraft.kind === "time" ? scenarioError(fields) : valueIssue(valueDraft);
   const heading = useRef<HTMLElement>(null);
   useEffect(() => {
     if (active) {
@@ -214,12 +225,14 @@ function PilotSession({
     if (study && next.input_sha256 !== study.input_sha256) {
       if (
         !window.confirm(
-          "Start a new review with these inputs? This clears the previous assumptions and decision" +
+          "Start a new review with these inputs? This clears the previous questions, assumptions and decision" +
             (analysis ? " and the AI analysis in this tab" : "") +
             ". Cancel to keep editing or return to the existing review.",
         )
       )
         return;
+      setThread({ turns: [], text: "", view: 0 });
+      setValueDraft(blankValue);
       setFields(blankScenario);
       setAnalysis(null);
     }
@@ -311,6 +324,8 @@ function PilotSession({
               <PilotIntake
                 active={active}
                 analysisEnabled={analysisEnabled}
+                exhausted={exhausted}
+                onExhausted={() => setExhausted(true)}
                 initialReview={study}
                 onReview={acceptReview}
                 onDirtyChange={setIntakeDirty}
@@ -391,19 +406,36 @@ function PilotSession({
                       onExhausted={() => setExhausted(true)}
                     />
                     {"data" in study ? (
-                      <AdaptiveEvidence study={study} />
+                      <AdaptiveEvidence
+                        study={study}
+                        analysisEnabled={analysisEnabled}
+                        exhausted={exhausted}
+                        onExhausted={() => setExhausted(true)}
+                        thread={thread}
+                        update={setThread}
+                        analysis={analysis}
+                      />
                     ) : (
                       <PilotEvidence study={study} />
                     )}
                   </div>
                 )}
-                {stage === 1 && (
-                  <PilotScenario
-                    fields={fields}
-                    update={setFields}
-                    review={study}
-                  />
-                )}
+                {stage === 1 &&
+                  ("data" in study ? (
+                    <BusinessValue draft={valueDraft} update={setValueDraft}>
+                      <PilotScenario
+                        fields={fields}
+                        update={setFields}
+                        review={study}
+                      />
+                    </BusinessValue>
+                  ) : (
+                    <PilotScenario
+                      fields={fields}
+                      update={setFields}
+                      review={study}
+                    />
+                  ))}
               </>
             )}
             {study && (
@@ -413,6 +445,7 @@ function PilotSession({
                 study={study}
                 analysis={analysis}
                 fields={fields}
+                valueDraft={"data" in study ? valueDraft : undefined}
                 onScenario={() => navigate(1)}
               />
             )}
@@ -438,7 +471,7 @@ function PilotSession({
               <button
                 className="primary"
                 onClick={() => navigate(stage + 1)}
-                disabled={stage === 1 && !!scenarioError(fields)}
+                disabled={stage === 1 && !!scenarioInvalid}
               >
                 Continue to {names[stage + 2].toLowerCase()}
               </button>

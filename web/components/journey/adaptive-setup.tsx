@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { checkIdentifiers } from "@/lib/domain/guide-evidence";
 import type { Dataset, Mapping, Criteria } from "@/lib/domain/adaptive";
 import { suggestArms, suggestOutcomes } from "@/lib/domain/adaptive-import";
 import { count } from "@/lib/domain/adaptive-review";
@@ -13,6 +15,10 @@ const outcomeKeys = ["successes", "failures", "unresolved"] as const;
 const minutes = ["handling", "review", "correction", "fallback"] as const;
 export function AdaptiveSetup({ data, map, set, targets, onTargets }: Props) {
   const { columns, rows } = data;
+  const idCheck = useMemo(
+    () => (map.mode === "records" ? checkIdentifiers(data) : null),
+    [data, map.mode],
+  );
   const patch = (next: Partial<Mapping>) => set({ ...map, ...next });
   function field(key: keyof Mapping, label: string, optional = false) {
     return (
@@ -52,10 +58,22 @@ export function AdaptiveSetup({ data, map, set, targets, onTargets }: Props) {
       <section className={s.section}>
         <h2>Check the suggested columns</h2>
         <p>
-          These suggestions come from column names and values in this tab.
-          Correct them before comparing. Every row must belong to one of the two
-          processes.
+          Check the process, outcome and group before comparing. Every row must
+          belong to one of the two processes.
         </p>
+        {idCheck && (
+          <p className={s.note}>
+            <strong>Check {idCheck.name} before counting cases.</strong>{" "}
+            {count(idCheck.repeated)} repeated{" "}
+            {idCheck.repeated === 1 ? "entry" : "entries"}
+            {idCheck.example
+              ? " (for example, " + idCheck.example + ")"
+              : ""}{" "}
+            and {count(idCheck.missing)}{" "}
+            {idCheck.missing === 1 ? "blank" : "blanks"}. Repeats may be
+            intentional. Each row still counts as a separate case.
+          </p>
+        )}
         <details className={s.details}>
           <summary>Inspect {columns.length} columns and sample values</summary>
           <div className={s.scroll} tabIndex={0}>

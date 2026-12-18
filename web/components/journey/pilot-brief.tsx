@@ -15,37 +15,105 @@ import {
   type ScenarioFields,
   type RationaleAffirmation,
 } from "@/lib/domain/decision";
-import { pilotRecord, scenarioError } from "@/lib/domain/pilot-review";
-import { adaptiveRecord, type Study } from "@/lib/domain/adaptive-review";
+import {
+  activeFields,
+  affirmBusiness,
+  businessAffirmed,
+  blankValue,
+  models,
+  priorDraft,
+  sameValue,
+  valueIssue,
+  valueKeys,
+  valueRecord,
+  type ValueDraft,
+  type BusinessAffirmation,
+} from "@/lib/domain/business-value";
+import {
+  blankScenario,
+  pilotRecord,
+  scenarioError,
+} from "@/lib/domain/pilot-review";
+import {
+  adaptiveRecord,
+  investmentContext,
+  type Study,
+} from "@/lib/domain/adaptive-review";
 import { money } from "../review/review-format";
 import styles from "./pilot.module.css";
 
 const keys = Object.keys(scenarioLabels) as (keyof ScenarioFields)[];
-const monthly = (fields: ScenarioFields) =>
-  scenarioError(fields)
-    ? "Check inputs"
-    : money(
-        computeEconomics(parseScenario(fields)).value_less_incremental_cost,
-        "Unknown",
-      );
+function preview(fields: ScenarioFields, value: ValueDraft) {
+  const record = valueRecord(value);
+  const invalid = record
+    ? record.status === "invalid"
+    : !!scenarioError(fields);
+  const net = invalid
+    ? null
+    : (record ?? { results: computeEconomics(parseScenario(fields)) }).results
+        .value_less_incremental_cost;
+  const inputs = activeFields(value);
+  return {
+    model: record ? models[record.model].label : "Staff time and capacity",
+    amount: invalid ? "Check inputs" : money(net, "Unknown"),
+    net,
+    entries: record
+      ? valueKeys.map((key) => [record.labels[key], inputs[key]])
+      : keys.map((key) => [scenarioLabels[key], fields[key]]),
+  };
+}
+function difference(
+  before: ReturnType<typeof preview>,
+  current: ReturnType<typeof preview>,
+) {
+  if (before.model !== current.model) {
+    return (
+      <p>
+        Previously · {before.model}, {before.amount} per month.
+        <br />
+        Now · {current.model}, {current.amount} per month.
+      </p>
+    );
+  }
+  return (
+    <>
+      <p>
+        Your previous scenario modeled {before.amount} per month. The current
+        scenario models {current.amount} per month.
+      </p>
+      <ul>
+        {current.entries.map(([label, value], index) => {
+          const old = before.entries[index][1];
+          return sameValue(old, value) ? null : (
+            <li key={label}>
+              {label} · {old.trim() || "Unknown"} → {value.trim() || "Unknown"}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
 
 export function PilotBrief({
   active,
   analysis,
   study,
   fields,
+  valueDraft = blankValue,
   onScenario,
 }: {
   active: boolean;
   analysis: PilotResult | null;
   study: Study;
   fields: ScenarioFields;
+  valueDraft?: ValueDraft;
   onScenario: () => void;
 }) {
   const [decision, setDecision] = useState<Decision>(emptyDecision);
-  const [affirmation, setAffirmation] = useState<RationaleAffirmation | null>(
-    null,
-  );
+  const [affirmation, setAffirmation] = useState<
+    RationaleAffirmation | BusinessAffirmation | null
+  >(null);
   const [error, setError] = useState("");
   const [requested, setRequested] = useState(false);
   const [issue, setIssue] = useState<DecisionIssue>();
@@ -55,7 +123,7 @@ export function PilotBrief({
     setRequested(false);
     setError("");
     setIssue(undefined);
-  }, [active, fields]);
+  }, [active, fields, valueDraft]);
   useEffect(() => {
     if (requested || error)
       feedback.current?.scrollIntoView({ block: "nearest" });
@@ -67,18 +135,39 @@ export function PilotBrief({
         ?.focus();
   }, [issue]);
   if (!active) return null;
-  const invalid = scenarioError(fields);
+  const value = "data" in study ? valueDraft : blankValue;
+  const business = value.kind !== "time";
+  const current = preview(fields, value);
+  const previous =
+    affirmation?.version === "2.0"
+      ? preview(blankScenario, priorDraft(affirmation))
+      : affirmation
+        ? preview(affirmation.scenario_fields, blankValue)
+        : null;
+  const timeAffirmation = affirmation?.version === "1.0" ? affirmation : null;
+  const invalid = business ? valueIssue(value) : scenarioError(fields);
   const pending =
     !!decision.rationale.trim() &&
-    !rationaleAffirmed(decision.rationale, fields, affirmation);
+    !(business
+      ? businessAffirmed(value, decision.rationale, affirmation)
+      : rationaleAffirmed(decision.rationale, fields, timeAffirmation));
+  function affirm(text: string, method: BusinessAffirmation["method"]) {
+    setAffirmation(
+      business
+        ? affirmBusiness(value, text, method)
+        : affirmRationale(text, fields, method),
+    );
+  }
   const blocked = study.checks.blocked_actions;
+  const context =
+    "data" in study && !invalid ? investmentContext(study, current.net) : null;
   function edit<K extends keyof Decision>(key: K, value: Decision[K]) {
     if (
       key === "rationale" &&
       value.trim() !== decision.rationale.trim() &&
       !invalid
     )
-      setAffirmation(affirmRationale(value, fields, "rationale_updated"));
+      affirm(value, "rationale_updated");
     setError("");
     setRequested(false);
     if (issue?.field === key) setIssue(undefined);
@@ -107,8 +196,15 @@ export function PilotBrief({
     try {
       const record =
         "data" in study
-          ? adaptiveRecord(study, fields, decision, affirmation, analysis)
-          : pilotRecord(study, fields, decision, affirmation, analysis);
+          ? adaptiveRecord(
+              study,
+              fields,
+              decision,
+              affirmation,
+              analysis,
+              value,
+            )
+          : pilotRecord(study, fields, decision, timeAffirmation, analysis);
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(record, null, 2)], {
           type: "application/json",
@@ -126,7 +222,12 @@ export function PilotBrief({
     } catch (e) {
       // Native required validation permits whitespace alone. Bring the
       // reviewer's attention back to the field flagged by the domain check.
-      const [first] = decisionIssues(decision, fields, study, affirmation);
+      const [first] = decisionIssues(
+        decision,
+        business ? blankScenario : fields,
+        study,
+        business ? undefined : timeAffirmation,
+      );
       if (first && first.field !== "economics") {
         setIssue(first);
         return;
@@ -171,31 +272,12 @@ export function PilotBrief({
       {pending && !invalid && (
         <div role="alert" className={styles.hold}>
           <strong>Review your rationale again</strong>
-          {affirmation ? (
-            <>
-              <p>
-                Your previous scenario modeled{" "}
-                {monthly(affirmation.scenario_fields)} per month. The current
-                scenario models {monthly(fields)} per month.
-              </p>
-              <ul>
-                {keys
-                  .filter(
-                    (key) => affirmation.scenario_fields[key] !== fields[key],
-                  )
-                  .map((key) => (
-                    <li key={key}>
-                      {scenarioLabels[key]} ·{" "}
-                      {affirmation.scenario_fields[key] || "Unknown"} →{" "}
-                      {fields[key] || "Unknown"}
-                    </li>
-                  ))}
-              </ul>
-            </>
+          {previous ? (
+            difference(previous, current)
           ) : (
             <p>
               Your earlier inputs were invalid. The current scenario models{" "}
-              {monthly(fields)} per month.
+              {current.amount} per month.
             </p>
           )}
           <p>
@@ -204,15 +286,7 @@ export function PilotBrief({
           </p>
           <button
             type="button"
-            onClick={() =>
-              setAffirmation(
-                affirmRationale(
-                  decision.rationale,
-                  fields,
-                  "explicit_reaffirmation",
-                ),
-              )
-            }
+            onClick={() => affirm(decision.rationale, "explicit_reaffirmation")}
           >
             Keep rationale for this scenario
           </button>
@@ -324,8 +398,15 @@ export function PilotBrief({
               {decision.reviewDate || "No date"}
             </dd>
             <dt>Modeled monthly value after cost</dt>
-            <dd>{monthly(fields)} · Estimate only</dd>
+            <dd>{current.amount} · Estimate only</dd>
+            {business && (
+              <>
+                <dt>Value model</dt>
+                <dd>{current.model}</dd>
+              </>
+            )}
           </dl>
+          {context && <p className="fine">{context}</p>}
           <button type="button" onClick={onScenario}>
             Review assumptions
           </button>

@@ -1,0 +1,141 @@
+.advice,
+.chat {
+  margin-block: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chat {
+  border-top: 1px solid var(--color-border);
+  padding-top: 24px;
+  scroll-margin-top: 90px;
+}
+.chat h2 {
+  margin-top: 0;
+}
+.chat p,
+.preview p {
+  font-size: 0.95rem;
+  max-width: 75ch;
+}
+.chat small,
+.preview small {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+.exchange,
+.preview {
+  margin-top: 14px;
+  padding: 16px 20px;
+  background: var(--color-surface-subtle);
+  border-left: 3px solid var(--color-border);
+  min-width: 0;
+}
+.preview .preview {
+  padding: 16px 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--color-border);
+}
+.preview label,
+.compose,
+.actions,
+.hints {
+  display: flex;
+  gap: 8px 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.preview label {
+  margin: 10px 0;
+  flex-wrap: nowrap;
+}
+.preview input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+}
+.preview pre {
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  max-height: 260px;
+  overflow: auto;
+  word-break: break-word;
+  line-height: 1.45;
+}
+.preview button + button {
+  margin-left: 8px;
+}
+.preview summary,
+.chat summary {
+  cursor: pointer;
+  font-weight: 550;
+  padding: 6px 0;
+}
+.exchange .question {
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.exchange p {
+  margin-block: 8px;
+  white-space: pre-wrap;
+}
+.exchange small:last-child {
+  margin-top: 10px;
+}
+.chat form {
+  margin-top: 14px;
+}
+.compose {
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.compose input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  scroll-margin: 100px;
+}
+.chat button.link,
+.advice button.link {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 4px 0;
+  min-height: 34px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--color-action);
+  font-size: 0.94rem;
+  white-space: normal;
+}
+.chat button.link:hover,
+.advice button.link:hover {
+  text-decoration-thickness: 2px;
+}
+.chat button.link:disabled {
+  opacity: 0.65;
+}
+.exchange details button.link {
+  display: block;
+}
+.hints {
+  margin-top: 8px;
+  gap: 4px 20px;
+}
+@media (max-width: 560px) {
+  .preview,
+  .exchange {
+    padding: 12px;
+  }
+  .preview button + button {
+    margin: 8px 0 0;
+  }
+  .actions {
+    gap: 4px 12px;
+  }
+}

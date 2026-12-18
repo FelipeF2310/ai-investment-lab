@@ -12,6 +12,8 @@ import type { Dataset, Mapping, Criteria } from "@/lib/domain/adaptive";
 import { importDataset, suggestMapping } from "@/lib/domain/adaptive-import";
 import { type Study, prepareStudy, count } from "@/lib/domain/adaptive-review";
 import { AdaptiveSetup } from "./adaptive-setup";
+import { ColumnAdvice } from "./pilot-guide";
+import { applyColumns } from "@/lib/domain/guide-evidence";
 import a from "./adaptive.module.css";
 
 type Ready = {
@@ -35,6 +37,8 @@ type Import =
 export function PilotIntake({
   active,
   analysisEnabled,
+  exhausted,
+  onExhausted,
   onReview,
   initialReview,
   onCancel,
@@ -42,6 +46,8 @@ export function PilotIntake({
 }: {
   active: boolean;
   analysisEnabled: boolean;
+  exhausted: boolean;
+  onExhausted: () => void;
   onReview: (study: Study) => void;
   initialReview?: Study;
   onCancel?: () => void;
@@ -233,9 +239,9 @@ export function PilotIntake({
         {analysisEnabled ? (
           <>
             <strong>Your file stays in this tab.</strong> Use only non-sensitive
-            data. In Evidence, you can choose to share outcome counts and case
-            mix, plus any custom thresholds, with OpenAI after previewing them.
-            Nothing is sent or saved automatically.
+            data. Optional AI help can share column profiles, counts and
+            criteria, or a question and selected context with OpenAI. Preview
+            and agree to each request. Nothing is sent or saved automatically.
           </>
         ) : (
           <>
@@ -370,21 +376,39 @@ export function PilotIntake({
         )}
         <fieldset className={styles.section} disabled={processing}>
           {file.kind === "ready" && file.mapping && file.data && (
-            <AdaptiveSetup
-              data={file.data}
-              map={file.mapping}
-              targets={targets}
-              set={(mapping) => {
-                setFile({ ...file, mapping });
-                confirm(false);
-                setError("");
-              }}
-              onTargets={(c) => {
-                setTargets(c);
-                confirm(false);
-                setError("");
-              }}
-            />
+            <>
+              {!processing && (
+                <ColumnAdvice
+                  key={file.data.sha256}
+                  data={file.data}
+                  access={{ analysisEnabled, exhausted, onExhausted }}
+                  apply={(patch) => {
+                    if (!file.data || !file.mapping) return;
+                    setFile({
+                      ...file,
+                      mapping: applyColumns(file.data, file.mapping, patch),
+                    });
+                    confirm(false);
+                    setError("");
+                  }}
+                />
+              )}
+              <AdaptiveSetup
+                data={file.data}
+                map={file.mapping}
+                targets={targets}
+                set={(mapping) => {
+                  setFile({ ...file, mapping });
+                  confirm(false);
+                  setError("");
+                }}
+                onTargets={(c) => {
+                  setTargets(c);
+                  confirm(false);
+                  setError("");
+                }}
+              />
+            </>
           )}
           <div className={a.initiative} onChange={() => confirm(false)}>
             <fieldset className={styles.section} disabled={processing}>
@@ -485,7 +509,7 @@ export function PilotIntake({
         {initialReview && (
           <p className={styles.notice}>
             <strong>Changing inputs starts a new assessment.</strong> You will
-            be asked before clearing your assumptions, decision and any AI
+            be asked before clearing your assumptions, decision, chat and any AI
             analysis. Cancel edits to keep your existing review.
           </p>
         )}

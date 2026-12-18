@@ -21,7 +21,12 @@ import {
   type Decision,
   type RationaleAffirmation,
 } from "./decision";
-import { scenarioError } from "./pilot-review";
+import {
+  businessExport,
+  type ValueDraft,
+  type BusinessAffirmation,
+} from "./business-value";
+import { blankScenario, scenarioError } from "./pilot-review";
 
 export type Study = LocalReview | (AdaptiveReview & { quality_sha256: string });
 export function mappedInput(
@@ -143,7 +148,7 @@ export function assessment(study: AdaptiveReview) {
       failed.length === 1
         ? "Check " + issues.join(", ") + " for “" + flagged.label + "”."
         : failed.length +
-            " groups missed a target or lack evidence. Review the flagged rows below.",
+            " groups missed a target or lack evidence. Review the flagged groups in Evidence.",
     );
   }
   const a = overall.baseline!,
@@ -165,22 +170,54 @@ export function assessment(study: AdaptiveReview) {
     story.push("Complete the missing staff time.");
   return story.join(" ");
 }
+// Keep reviewer assumptions and observed outcomes distinct, even when
+// the selected model projects an attractive return for a failed pilot.
+export function investmentContext(
+  study: AdaptiveReview,
+  net: number | null | undefined,
+) {
+  const eligible = !study.checks.blocked_actions.includes("expand");
+  if (net == null)
+    return eligible
+      ? "The evidence checks allow expansion. A monthly value estimate is still missing."
+      : "Resolve the flagged evidence and missing assumptions before relying on an investment estimate.";
+  if (net < 0)
+    return "The selected scenario falls short of its monthly cost. Identify what would have to change to cover it.";
+  if (net === 0)
+    return "This scenario just covers its monthly cost. Check how a small change in assumptions affects the decision.";
+  return eligible
+    ? "The scenario projects a surplus. Verify its assumptions and the proposed scope before committing."
+    : "The scenario projects a surplus, but the evidence still blocks expansion. Explain how you would resolve the flagged checks.";
+}
 export function adaptiveRecord(
   study: AdaptiveReview & { quality_sha256: string },
   fields: ScenarioFields,
   decision: Decision,
-  affirmation: RationaleAffirmation | null,
+  affirmation: RationaleAffirmation | BusinessAffirmation | null,
   analysis: PilotResult | null,
+  valueDraft?: ValueDraft,
 ) {
+  const override = businessExport(valueDraft, decision.rationale, affirmation);
+  const usedFields = override ? blankScenario : fields;
   const error =
-    scenarioError(fields) ||
-    decisionIssues(decision, fields, study, affirmation)[0]?.message;
+    scenarioError(usedFields) ||
+    decisionIssues(
+      decision,
+      usedFields,
+      study,
+      override ? undefined : (affirmation as RationaleAffirmation | null),
+    )[0]?.message;
   if (error) throw Error(error);
-  const assumptions = parseScenario(fields);
+  const assumptions = parseScenario(usedFields);
+  const scenario = override ?? {
+    currency: "USD",
+    assumptions,
+    results: computeEconomics(assumptions),
+  };
   const shared = analysis && pilotEvidence(study);
   const { primary, overall, checks, standardized, work, timeline } = study;
   return {
-    schema: "mapped-pilot-decision/1",
+    schema: override ? "mapped-pilot-decision/2" : "mapped-pilot-decision/1",
     exported_at: new Date().toISOString(),
     provenance: {
       mode: "browser_rules",
@@ -192,6 +229,10 @@ export function adaptiveRecord(
     input: mappedInput(study.data, study),
     assessment: {
       summary: assessment(study),
+      scenario_context: investmentContext(
+        study,
+        scenario.results.value_less_incremental_cost,
+      ),
       primary,
       overall,
       checks,
@@ -216,11 +257,7 @@ export function adaptiveRecord(
           },
         }
       : {}),
-    scenario: {
-      currency: "USD",
-      assumptions,
-      results: computeEconomics(assumptions),
-    },
+    scenario,
     decision,
     rationale_affirmation: affirmation,
   };

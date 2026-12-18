@@ -10,6 +10,10 @@ The three-case authored application is implemented in `web/`, including shared c
 4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
+### Guided pilot review
+
+[Mapped follow-ups and business value](../tasks/THURSDAY_DELIVERY_2026_12_03.md#guided-pilot-review) build on draft #16. The development challenge now covers raw tickets, alternate summaries, source inspection, an unfamiliar invoice format and exports. Provider behavior on these new paths remains unmeasured. Next, after authorized rollout and a journal check, evaluate column advice, a supported follow-up and a missing-evidence question on untouched synthetic formats. Observe a first-time reviewer separately. Preserve the evaluation pause.
+
 ### Adaptive pilot review
 
 [Adaptive uploads](../tasks/THURSDAY_DELIVERY_2026_12_03.md#adaptive-pilot-review) extend the local review beyond the template. Verify the raw 200,000-record challenge and alternate breakdowns, preserve three synthetic journeys, then assess an unfamiliar real-world format with a first-time reviewer. Hosted rollout and model-quality evaluation are separate from branch verification.
