@@ -104,6 +104,9 @@ test("public review stays local from template to an independent, scenario-bound 
   await page.getByLabel("Next review owner role").fill("Operations");
   await page.getByLabel("Next review date").fill("2027-02-12");
   const first = await download(page);
+  await expect(
+    page.getByText(/Look for/).filter({ hasText: "pilot-decision.json" }),
+  ).toBeVisible();
   expect(first.input.initiative.title).toBe(marker);
   expect(first.input_sha256).toBe(
     createHash("sha256").update(JSON.stringify(first.input)).digest("hex"),
@@ -179,7 +182,8 @@ test("narrow review preserves unknown work, source and both drafts until deliber
   await expect(page.getByLabel("Rationale", { exact: true })).toHaveValue(
     "Example text only",
   );
-  await enter(page);
+  await expect(page.getByText(marker)).toHaveCount(0);
+  await button(page, "Resume local review").click();
   await expect(page.getByLabel("Rationale", { exact: true })).toHaveValue(
     "Collect outcome data.",
   );
@@ -208,6 +212,8 @@ test("invalid and superseded reads cannot reuse an earlier CSV or override the r
   );
   await expect(button(page, "Review my evidence")).toBeDisabled();
   await expect(page.getByLabel("Initiative name")).toHaveValue(marker);
+  await button(page, "Use previous CSV").click();
+  await expect(button(page, "Review my evidence")).toBeEnabled();
   await page.evaluate(() => {
     const read = File.prototype.arrayBuffer;
     File.prototype.arrayBuffer = function () {
@@ -234,6 +240,10 @@ test("invalid and superseded reads cannot reuse an earlier CSV or override the r
   ).toBeEnabled();
   await button(page, "Value scenario").click();
   await page.getByLabel("Useful realization (%)").fill("101");
+  await expect(page.getByLabel("Useful realization (%)")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
   await expect(
     page.getByText(/Enter useful realization between 0 and 100%/),
   ).toBeVisible();
@@ -267,4 +277,78 @@ test("local skip and overview links cannot switch back to synthetic data", async
   await expect(
     page.getByRole("heading", { name: "Review inputs" }),
   ).toBeVisible({ timeout: 2200 });
+});
+
+test("mobile entry makes the next step, template, and largest quality problem visible before scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo");
+  await expect(button(page, "Review this proposal")).toBeInViewport({
+    ratio: 1,
+  });
+  await button(page, "Review this proposal").click();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Review views" })
+      .getByRole("button", { name: "Evidence" }),
+  ).toHaveAttribute("aria-current", "page");
+  await enter(page);
+  await expect(
+    page.getByRole("link", { name: "Download CSV template" }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.getByLabel("Initiative name").fill(marker);
+  await button(page, "Back to examples").click();
+  await button(page, "Resume local review").click();
+  await expect(page.getByLabel("Initiative name")).toHaveValue(marker);
+  await openReview(page, regression);
+  const finding = page.getByText(/complex cases fell by 16 percentage points/);
+  await expect(finding).toContainText("No outcomes are unresolved");
+  await expect(finding).toBeInViewport({ ratio: 1 });
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const back = await button(page, "Back to overview").boundingBox();
+    const next = await button(page, "Continue to value scenario").boundingBox();
+    expect(back?.y).toBe(next?.y);
+    await fits(page);
+  }
+  await fits(page);
+});
+
+test("edits preserve a decision on cancel or unchanged inputs and isolate a confirmed new review", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await enter(page);
+  await openReview(page, regression);
+  await button(page, "Value scenario").click();
+  await page.getByLabel("Monthly cases").fill("245");
+  await button(page, "Decision brief").click();
+  const reason = page.getByLabel("Rationale", { exact: true });
+  await reason.fill("The original data needs work.");
+  await button(page, "Overview").click();
+  await button(page, "Edit inputs").click();
+  await expect(page.getByLabel("Initiative name")).toHaveValue(marker);
+  await expect(button(page, "Evidence")).toBeDisabled();
+  await file(page, clean);
+  page.once("dialog", (d) => d.dismiss());
+  await button(page, "Review my evidence").click();
+  await button(page, "Cancel edits").click();
+  await button(page, "Edit inputs").click();
+  await button(page, "Review my evidence").click();
+  await expect(page.getByText(/Hold expansion/)).toBeVisible();
+  await button(page, "Decision brief").click();
+  await expect(reason).toHaveValue("The original data needs work.");
+  await button(page, "Value scenario").click();
+  await expect(page.getByLabel("Monthly cases")).toHaveValue("245");
+  await button(page, "Overview").click();
+  await button(page, "Edit inputs").click();
+  await file(page, clean);
+  page.once("dialog", (d) => d.accept());
+  await button(page, "Review my evidence").click();
+  await expect(page.getByText(/meet the illustrative criteria/)).toBeVisible();
+  await button(page, "Decision brief").click();
+  await expect(reason).toHaveValue("");
+  await button(page, "Value scenario").click();
+  await expect(page.getByLabel("Monthly cases")).toHaveValue("");
 });

@@ -10,6 +10,7 @@ import {
   blankScenario,
   pilotAssessment,
   scenarioError,
+  scenarioIssue,
   type LocalReview,
 } from "@/lib/domain/pilot-review";
 import { money, num, pct } from "../review/review-format";
@@ -28,15 +29,16 @@ function PilotScenario({
   update: (next: ScenarioFields) => void;
   review: LocalReview;
 }) {
-  const error = scenarioError(fields);
+  const error = scenarioIssue(fields);
   const results = computeEconomics(parseScenario(fields));
   const delta = review.work.difference_minutes_per_case;
   return (
     <>
       <h2>What would the released time be worth?</h2>
       <p>
-        Model capacity in US dollars. Use your own assumptions and leave
-        unknowns blank. These estimates do not establish cash savings.
+        Estimate the value of time your team could put to other work. Enter all
+        five assumptions for a monthly estimate, or leave unknowns blank and
+        continue to your brief. These estimates do not establish cash savings.
       </p>
       <div className={styles.columns}>
         <div>
@@ -52,14 +54,30 @@ function PilotScenario({
                   value={fields[key]}
                   maxLength={24}
                   onChange={(e) => update({ ...fields, [key]: e.target.value })}
+                  aria-invalid={error?.field === key}
                   aria-describedby={
-                    key === "realization_rate"
-                      ? "realization-guide"
-                      : key === "minutes_saved_per_case"
-                        ? "work-guide"
-                        : undefined
+                    error?.field === key
+                      ? "scenario-error"
+                      : key === "realization_rate"
+                        ? "realization-guide"
+                        : key === "minutes_saved_per_case"
+                          ? "work-guide"
+                          : undefined
                   }
                 />
+                {error?.field === key && (
+                  <p id="scenario-error" role="alert" className={styles.error}>
+                    {error.message}
+                  </p>
+                )}
+                {key === "hourly_value" && (
+                  <p className="fine">What is one hour of staff time worth?</p>
+                )}
+                {key === "monthly_incremental_cost" && (
+                  <p className="fine">
+                    Include extra software, model usage and support costs.
+                  </p>
+                )}
                 {key === "realization_rate" && (
                   <p className="fine" id="realization-guide">
                     Enter 0 to 100 for the share of released time put to useful
@@ -86,13 +104,14 @@ function PilotScenario({
               : money(results.value_less_incremental_cost, "Unknown")}
           </strong>
           {error ? (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
+            <p>Correct the highlighted assumption to update the estimate.</p>
           ) : results.status !== "available" ? (
             <p>
-              Complete all five assumptions for an estimate. Unknowns can stay
-              in the brief.
+              Still needed for an estimate ·{" "}
+              {results.missing_fields
+                .map((k) => scenarioLabels[k as keyof ScenarioFields])
+                .join(", ")}
+              .
             </p>
           ) : (
             <>
@@ -129,7 +148,11 @@ function PilotScenario({
   );
 }
 
-type Props = { active: boolean; onBack: () => void };
+type Props = {
+  active: boolean;
+  onBack: () => void;
+  onDirtyChange: (dirty: boolean) => void;
+};
 const names = ["Overview", "Evidence", "Value scenario", "Decision brief"];
 
 export function PilotWorkspace(props: Props) {
@@ -146,10 +169,13 @@ export function PilotWorkspace(props: Props) {
 function PilotSession({
   active,
   onBack,
+  onDirtyChange,
   onClear,
 }: Props & { onClear: () => void }) {
   const [study, setStudy] = useState<LocalReview>();
   const [stage, setStage] = useState(-1);
+  const [editing, setEditing] = useState(false);
+  const reviewing = study && !editing;
   const [fields, setFields] = useState(blankScenario);
   const heading = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -157,9 +183,24 @@ function PilotSession({
       heading.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [stage, active]);
+  }, [stage, active, editing]);
   function navigate(next: number) {
-    if (study || next === -1) setStage(next);
+    if (reviewing || next === -1) setStage(next);
+  }
+  function acceptReview(next: LocalReview) {
+    if (study && next.input_sha256 !== study.input_sha256) {
+      if (
+        !window.confirm(
+          "Start a new review with these inputs? This clears the previous assumptions and decision. Cancel to keep editing or return to the existing review.",
+        )
+      )
+        return;
+      setFields(blankScenario);
+    }
+    setStudy(next);
+    setEditing(false);
+    onDirtyChange(true);
+    setStage(0);
   }
   function clear() {
     if (
@@ -208,11 +249,11 @@ function PilotSession({
             </div>
             <JourneyNav
               stage={stage}
-              overviewOnly={!study}
+              overviewOnly={!reviewing}
               onNavigate={navigate}
             />
             <p className="journey-rail-note">
-              Local review · cleared on reload
+              Switching keeps local work in this tab. Reloading clears it.
             </p>
           </aside>
         </>
@@ -221,7 +262,7 @@ function PilotSession({
         {active && (
           <header className="journey-topbar">
             <strong>{names[stage + 1]}</strong>
-            <span>Browser only · No AI requests</span>
+            <span>Local review · No AI requests</span>
           </header>
         )}
         <main className={`shell ${styles.content}`}>
@@ -231,16 +272,16 @@ function PilotSession({
             ref={heading}
             aria-label={names[stage + 1]}
           >
-            {!study && (
+            {!reviewing && (
               <PilotIntake
                 active={active}
-                onReview={(review) => {
-                  setStudy(review);
-                  setStage(0);
-                }}
+                initialReview={study}
+                onReview={acceptReview}
+                onDirtyChange={onDirtyChange}
+                onCancel={editing ? () => setEditing(false) : undefined}
               />
             )}
-            {active && study && (
+            {active && reviewing && (
               <>
                 <header>
                   <p className="eyebrow">Your initiative</p>
@@ -277,9 +318,9 @@ function PilotSession({
                       .
                     </p>
                     <p>
-                      These inputs stay fixed for this review. To use a
-                      different file, export any decision you want to keep and
-                      select <strong>Clear my data</strong>.
+                      To correct a detail or replace the file, edit the inputs.
+                      You can cancel and keep your current review. Export your
+                      decision first if you want a copy.
                     </p>
                   </>
                 )}
@@ -299,22 +340,30 @@ function PilotSession({
             )}
             {study && (
               <PilotBrief
-                active={active && stage === 2}
+                key={study.input_sha256}
+                active={active && !editing && stage === 2}
                 study={study}
                 fields={fields}
                 onScenario={() => navigate(1)}
               />
             )}
           </section>
-          {active && study && stage < 2 && (
+          {active && reviewing && stage < 2 && (
             <div className="action-bar">
               {stage === -1 ? (
-                <span className="fine">
-                  Your inputs are fixed for this review.
-                </span>
+                <button type="button" onClick={() => setEditing(true)}>
+                  Edit inputs
+                </button>
               ) : (
-                <button onClick={() => navigate(stage - 1)}>
-                  Back to {names[stage].toLowerCase()}
+                <button
+                  aria-label={"Back to " + names[stage].toLowerCase()}
+                  onClick={() => navigate(stage - 1)}
+                >
+                  Back
+                  <span className={styles.backTarget}>
+                    {" "}
+                    to {names[stage].toLowerCase()}
+                  </span>
                 </button>
               )}
               <button

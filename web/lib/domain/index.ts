@@ -67,6 +67,7 @@ export type WorkRow = {
 };
 export type Gate = {
   id: string;
+  observed_decline_pp?: number | null;
   status: string;
   message: string;
   source_refs: SourceRef[];

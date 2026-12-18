@@ -19,7 +19,7 @@ The hosted demo shares one AI request per minute across visitors, with a lifetim
 
 On this development branch, run the [local application](#run-locally) and choose **Use your own CSV**. Download the template, fill in counts for the four baseline and candidate groups, and enter any known staff minutes. Use non-sensitive aggregate results only. A blank staff-time cell means unknown. Enter zero only if you measured zero.
 
-Define the requested decision and what counts as success. Inspect the original rows, test your assumptions and export your decision as JSON. The export includes all imported rows and your written responses. Clear your work with **Clear my data** or reload the page. Switching to an example preserves your work in memory.
+Define the requested decision and what counts as success. Inspect the original rows, test your assumptions and export your decision as JSON. The export includes all imported rows and your written responses. Clear your work with **Clear my data** or reload the page. Switching to an example preserves your work in memory. Choose **Resume local review** to return. **Overview → Edit inputs** lets you correct the setup or replace the file. Confirming a changed input starts a new review and clears earlier assumptions and decisions. Cancel to keep your work. The exported JSON is a readable record and cannot be reopened as a draft.
 
 Custom review uses fixed illustrative criteria in the browser. It has no model access, external file transfer or automatic saving. The hosted demo link above still points to the earlier three-example release.
 

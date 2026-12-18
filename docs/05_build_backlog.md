@@ -12,7 +12,7 @@ The three-case authored application is implemented in `web/`, including shared c
 
 ### Local CSV review
 
-[Current additive slice](../tasks/THURSDAY_DELIVERY_2026_12_03.md#local-initiative-review--december-17) on the portfolio branch. Accept aggregate pilot results, validate before use, compare quality and staff effort, test economic assumptions and export a human decision without transmitting or storing imported data. Scope, ownership and acceptance are in the task. Keep the hosted cases and evaluation stops separate. Subsequent document ingestion and optional live assessment need explicit data-handling, consent and spending controls before any external processing.
+[Implemented locally for review](../tasks/THURSDAY_DELIVERY_2026_12_03.md#local-initiative-review--december-17) on the portfolio branch. Accept aggregate pilot results, validate before use, compare quality and staff effort, test economic assumptions and export a human decision without transmitting or storing imported data. Scope, ownership and acceptance are in the task. Pre-audit software verification passed at `a8ce13a`. The usability follow-up adds input correction, recovery, resume, clearer result hierarchy and export feedback. Verify the integrated candidate in the draft PR and observe first-time use separately. Keep the hosted cases and evaluation stops separate. Subsequent document ingestion and optional live assessment need explicit data-handling, consent and spending controls before any external processing.
 
 ### Public portfolio
 

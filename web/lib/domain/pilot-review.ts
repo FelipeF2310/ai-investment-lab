@@ -39,45 +39,70 @@ export async function reviewPilot(initiative: Initiative, csv: PilotCsv) {
 }
 export type LocalReview = Awaited<ReturnType<typeof reviewPilot>>;
 
-export function pilotAssessment({ checks }: PilotStudy) {
+export function pilotAssessment({ checks, quality }: PilotStudy) {
   if (checks.status === "pass")
-    return "The reported groups meet the illustrative criteria. Check the proposed scope and costs before deciding. A pass does not establish causality or approval.";
+    return "Both groups meet the illustrative criteria with no unresolved outcomes. Check the proposed scope and costs before deciding. A pass does not establish causality or approval.";
   const open = checks.gates.filter((g) => g.status !== "pass");
-  const quality = open.filter(
-    (g) =>
-      g.status === "fail" &&
-      (g.id.startsWith("quality:") || g.id.startsWith("decline:")),
-  );
-  const groups = [...new Set(quality.map((g) => g.id.split(":")[1]))].join(
-    " and ",
-  );
-  return [
-    "Hold expansion.",
-    groups && "Review the quality shortfall for " + groups + " cases.",
-    open.some((g) => g.id.startsWith("coverage:")) &&
-      "Resolve missing outcomes.",
-    open.some((g) => g.id === "human_work") &&
-      "Complete the staff time records.",
-    open.some((g) => g.id === "case_mix") && "Establish a comparable case mix.",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const findings: string[] = ["Hold expansion."];
+  for (const group of policy.required_slices) {
+    const decline = open.find(
+      (g) => g.id === "decline:" + group,
+    )?.observed_decline_pp;
+    const belowFloor = open.some(
+      (g) => g.id === "quality:" + group && g.status === "fail",
+    );
+    if (decline != null) {
+      const limit = policy.maximum_subgroup_decline_pp;
+      const points = Number(decline.toFixed(1));
+      const change = points <= limit ? "more than " + limit : String(points);
+      findings.push(
+        `Observed quality for ${group} cases fell by ${change} percentage points. The limit is ${limit}.`,
+      );
+    } else if (belowFloor) {
+      findings.push(
+        `The pilot fell below the ${policy.minimum_candidate_quality_rate * 100}% quality requirement for ${group} cases.`,
+      );
+    }
+  }
+  const { baseline, candidate } = quality.totals;
+  if (baseline && candidate) {
+    findings.push(
+      baseline.unresolved || candidate.unresolved
+        ? `Check missing outcomes. The pilot has ${candidate.unresolved.toLocaleString("en-US")} unresolved and the baseline has ${baseline.unresolved.toLocaleString("en-US")}.`
+        : "No outcomes are unresolved.",
+    );
+  }
+  if (open.some((g) => g.id === "human_work"))
+    findings.push("Complete the staff time records.");
+  if (open.some((g) => g.id === "case_mix"))
+    findings.push("Establish a comparable case mix.");
+  return findings.join(" ");
 }
 
-export function scenarioError(fields: ScenarioFields) {
+export function scenarioIssue(fields: ScenarioFields) {
   for (const [key, label] of Object.entries(scenarioLabels)) {
     const raw = fields[key as keyof ScenarioFields].trim();
     if (raw && !/^\d{1,12}(?:\.\d{1,6})?$/.test(raw))
-      return (
-        label +
-        " needs a nonnegative number with up to 12 whole digits and 6 decimal places."
-      );
+      return {
+        field: key,
+        message:
+          label +
+          " needs a nonnegative number. Omit commas and symbols. Use up to 12 whole digits and 6 decimal places.",
+      };
   }
   const issue = computeEconomics(parseScenario(fields)).errors[0];
-  return issue?.code === "invalid_rate"
-    ? "Enter useful realization between 0 and 100%."
-    : (issue?.message as string | undefined);
+  if (!issue) return undefined;
+  return {
+    field: issue.field as string,
+    message:
+      issue.code === "invalid_rate"
+        ? "Enter useful realization between 0 and 100%."
+        : (issue.message as string),
+  };
 }
+
+export const scenarioError = (fields: ScenarioFields) =>
+  scenarioIssue(fields)?.message;
 
 export function pilotRecord(
   study: LocalReview,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { computeEconomics } from "@/lib/domain";
 import {
   actionLabels,
@@ -45,6 +45,11 @@ export function PilotBrief({
     null,
   );
   const [error, setError] = useState("");
+  const [requested, setRequested] = useState(false);
+  useEffect(() => {
+    setRequested(false);
+    setError("");
+  }, [active, fields]);
   if (!active) return null;
   const invalid = scenarioError(fields);
   const pending =
@@ -59,10 +64,12 @@ export function PilotBrief({
     )
       setAffirmation(affirmRationale(value, fields, "rationale_updated"));
     setError("");
+    setRequested(false);
     setDecision({ ...decision, [key]: value });
   }
   function download(event: React.FormEvent) {
     event.preventDefault();
+    setRequested(false);
     setError("");
     try {
       const record = pilotRecord(study, fields, decision, affirmation);
@@ -76,6 +83,7 @@ export function PilotBrief({
       link.download = "pilot-decision.json";
       try {
         link.click();
+        setRequested(true);
       } finally {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
@@ -92,8 +100,9 @@ export function PilotBrief({
     <form onSubmit={download} autoComplete="off" spellCheck={false}>
       <h2>Your decision</h2>
       <p>
-        Choose a next step and explain why. Your brief updates as you type.
-        Nothing is saved automatically.
+        Choose a next step, explain why and set a follow-up date. All five
+        fields are required. The preview updates as you type. Export to keep a
+        copy before closing this tab.
       </p>
       {invalid && (
         <p role="alert" className={styles.error}>
@@ -251,8 +260,9 @@ export function PilotBrief({
       </div>
       <div className="action-bar">
         <p className="fine" id="pilot-disclosure">
-          The JSON file includes your initiative, original CSV rows, checks,
-          assumptions and decision. Keep it somewhere private.
+          Download a JSON file with your decision, original CSV rows, checks and
+          assumptions. Open it in a text editor to read it. The app can’t reopen
+          it as a draft.
         </p>
         <button
           className="primary"
@@ -262,6 +272,14 @@ export function PilotBrief({
         >
           Export JSON record
         </button>
+      </div>
+      <div role="status">
+        {requested && (
+          <p className={styles.notice}>
+            Download requested. Look for <strong>pilot-decision.json</strong> in
+            your downloads. Keep this file private.
+          </p>
+        )}
       </div>
       {error && (
         <p role="alert" className={styles.error}>

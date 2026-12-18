@@ -134,43 +134,49 @@ export function JourneyOverview({
   return (
     <div className="journey-overview">
       <header className="journey-opening">
-        <p className="eyebrow">AI Investment Lab</p>
+        <p className="eyebrow">
+          Synthetic example · Staff-reviewed case summaries
+        </p>
         <h1>From AI pilot results to a decision you can defend.</h1>
         <p className="journey-lead">
-          Evaluate outcomes, test the assumptions behind their value, and choose
-          the next investment step for an AI workflow.
+          You’re deciding how far to roll out an AI assistant. Check the pilot
+          results, change a cost assumption and write your own decision brief.
         </p>
-        {visitorReviews ? (
-          <div className="journey-shortcuts">
-            <button
-              type="button"
-              className="source-link"
-              onClick={() => onNavigate(0, "#case-document-search")}
-            >
-              Ask the evidence
-            </button>
-            <button
-              type="button"
-              className="source-link"
-              onClick={() =>
-                onNavigate(
-                  0,
-                  data.liveRun ? "#ai-review-details" : "#review-mode-title",
-                )
-              }
-            >
-              {data.liveRun
-                ? "Inspect AI review details"
-                : "Explore live AI review"}
-            </button>
-          </div>
-        ) : (
-          <p className="journey-audience">
-            {publicDemo
-              ? "Try AI search in Evidence, change a cost assumption, then write your decision."
-              : "For AI product managers working with operations and finance."}
-          </p>
-        )}
+        <div className="journey-shortcuts">
+          <button
+            className="primary"
+            onClick={() =>
+              onNavigate(0, liveNotice ? "#review-mode-title" : undefined)
+            }
+          >
+            {current.entry}
+          </button>
+          {visitorReviews && (
+            <>
+              <button
+                type="button"
+                className="source-link"
+                onClick={() => onNavigate(0, "#case-document-search")}
+              >
+                Ask the evidence
+              </button>
+              <button
+                type="button"
+                className="source-link"
+                onClick={() =>
+                  onNavigate(
+                    0,
+                    data.liveRun ? "#ai-review-details" : "#review-mode-title",
+                  )
+                }
+              >
+                {data.liveRun
+                  ? "Inspect AI review details"
+                  : "Explore live AI review"}
+              </button>
+            </>
+          )}
+        </div>
         {publicDemo && <TestingNotes visitorReviews={visitorReviews} />}
       </header>
       <article className="journey-proposal" aria-labelledby="proposal-title">
@@ -180,9 +186,9 @@ export function JourneyOverview({
           </p>
           <h2 id="proposal-title">{current.question}</h2>
           <p>
-            One illustrative member-service team is considering its next step.
-            Compare the candidate with the current approved process; staff
-            review every summary. The current process may already use AI.
+            The baseline is the team’s current process, which may already use
+            AI. The candidate is the new workflow. Staff review every summary in
+            both.
           </p>
           <dl>
             <dt>Decision requested</dt>
@@ -196,9 +202,6 @@ export function JourneyOverview({
           <p className="eyebrow">Current assessment</p>
           <h3>{current.title}</h3>
           <p>{current.reason}</p>
-          <button className="primary" onClick={() => onNavigate(0)}>
-            {current.entry}
-          </button>
           <p className="journey-meta">
             {liveNotice
               ? "Live review mode"
@@ -221,7 +224,7 @@ export function JourneyOverview({
             [
               "Inspect the evidence",
               publicDemo
-                ? "Try AI search and inspect the original source passages."
+                ? "Search the example and compare the original source passages."
                 : "Check the claims, outcomes and original sources.",
             ],
             [
@@ -252,9 +255,8 @@ export function JourneyOverview({
         </details>
       )}
       <p className="journey-overview-note">
-        One synthetic administrative workflow · No real member or company
-        measurements. Your brief can be saved locally and exported as a
-        content-bound JSON record; it does not authorize funding or rollout.
+        Saving an example draft keeps it in this browser. You can also download
+        the saved record as JSON. Your decision does not authorize a rollout.
       </p>
     </div>
   );

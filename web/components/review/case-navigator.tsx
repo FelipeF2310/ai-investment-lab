@@ -22,6 +22,7 @@ export function CaseNavigator({
 }) {
   const [selected, setSelected] = useState(initialPacketId);
   const [local, setLocal] = useState(false);
+  const [hasLocalWork, setHasLocalWork] = useState(false);
   const selector = useRef<HTMLSelectElement>(null);
   const previousSelection = useRef(selected);
   const previousInitial = useRef(initialPacketId);
@@ -72,7 +73,10 @@ export function CaseNavigator({
 
   function returnToCases() {
     setLocal(false);
-    requestAnimationFrame(() => selector.current?.focus());
+    requestAnimationFrame(() => {
+      selector.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
   }
 
   const navigation = (
@@ -99,15 +103,16 @@ export function CaseNavigator({
           type="button"
           onClick={() => setLocal(true)}
         >
-          Use your own CSV
+          {hasLocalWork ? "Resume local review" : "Use your own CSV"}
         </button>
       )}
       {presentation || connected ? (
         <details className="design-draft-help">
           <summary>Drafts stay in this tab</summary>
           <p id="case-navigation-help">
-            Each case keeps its unsaved work in this tab. Save a local draft
-            before closing; unsaved work is not automatically stored.
+            Switching cases keeps your work in this tab. Save example drafts
+            manually. For your own CSV, export the decision before reloading or
+            closing the tab.
           </p>
         </details>
       ) : (
@@ -122,7 +127,13 @@ export function CaseNavigator({
 
   return (
     <>
-      {connected && <PilotWorkspace active={local} onBack={returnToCases} />}
+      {connected && (
+        <PilotWorkspace
+          active={local}
+          onBack={returnToCases}
+          onDirtyChange={setHasLocalWork}
+        />
+      )}
       {workspaces.map((data) => (
         <Workspace
           key={data.packet.packet_id}

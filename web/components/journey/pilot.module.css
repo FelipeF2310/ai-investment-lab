@@ -113,6 +113,15 @@
   font-weight: 550;
   font-size: 0.9375rem;
 }
+.guide code {
+  display: block;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .guide dt,
 .summary dt {
   margin-top: 12px;
@@ -212,5 +221,16 @@
   }
   .content :global(.action-bar) {
     gap: 8px;
+  }
+  .content > :global(.action-bar):has(.backTarget) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  .content > :global(.action-bar):has(.backTarget) > button {
+    padding-inline: 8px;
+  }
+  .backTarget {
+    display: none;
   }
 }

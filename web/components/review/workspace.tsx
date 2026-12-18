@@ -1304,7 +1304,7 @@ export function Workspace({
               {isLive
                 ? "Live review mode · human judgment remains required"
                 : publicDemo
-                  ? "Authored assessment · Drafts saved in this browser"
+                  ? "Prewritten assessment · Save drafts manually in this browser"
                   : connected
                     ? "Authored assessment · no live AI requests"
                     : presentation
