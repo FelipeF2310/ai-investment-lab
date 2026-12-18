@@ -494,3 +494,11 @@ The coordinator integrated the shared study projection and visitor validation, t
 Local browser captures and logs are under `.artifacts/decision-tools/`. Use the clean full harness result under `.artifacts/verification/` and the draft PR for final revision evidence. These are development observations. No provider dispatch, campaign change, deployment, new model assessment or human walkthrough. The next evaluation under Guided pilot review remains pending.
 
 **Narrow-screen correction.** The first full run on `9be0d0c` found the Chat control pushing part of the opening action below a 320 × 568 screen. The compact layout now puts Chat alongside the mode label. The unchanged navigation test and 11 related tests passed. Chromium and WebKit showed both controls fully at widths of 320, 375, 390, 768 and 1,360 pixels. Both engines completed the ticket challenge, three alternate summaries and a different invoice review including recipe reuse, without external requests. The Chromium report showed the reported net of −$1,400 and the −$650 difference from the projection. Browser automation is separate from human feedback.
+
+### Visual refresh of the connected application
+
+Felipe requested a presentation refresh with the existing journey intact. The candidate builds on #18 at `9b643b3`. Keep Overview → Evidence → Value scenario → Decision brief, the three synthetic cases, CSV setup, original source identities and independent human decisions. No review policy or provider changes.
+
+The coordinator updated the shared styles, typography, navigation, case presentation and review graphics. The pilot_polish helper worked only on the CSV CSS modules. The visual_review helper examined rendered screens independently. Corrections covered control and chart contrast, duplicated disclosure indicators, source drawer width, narrow navigation and emphasis for the action that clears CSV work. The initial 108 focused tests passed, followed by 22 intercepted visitor tests on the revised styling. Keep the final harness summary with the verified revision and browser captures under `.artifacts/verification/` and `.artifacts/refresh/`. The [visual guidance](../DESIGN.md) records the shared treatment.
+
+Human feedback on the refresh and the existing evaluation handoff remain open. No model dispatch, ledger change, merge or deployment.

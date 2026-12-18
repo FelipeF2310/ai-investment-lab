@@ -1,6 +1,6 @@
 .section,
 .initiative {
-  margin-top: 26px;
+  margin-top: 28px;
   border-top: 1px solid var(--color-border);
   padding-top: 24px;
   min-width: 0;
@@ -11,17 +11,11 @@
 .explore {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 32px;
+  gap: 18px 28px;
   align-items: start;
 }
 .upload {
-  align-items: start;
   gap: 24px 40px;
-}
-.upload > div:first-child > div {
-  border: 0;
-  margin: 0;
-  padding: 0;
 }
 .upload > div:last-child h2 {
   font-size: 1rem;
@@ -35,7 +29,7 @@
   font-size: 0.9375rem;
 }
 .section h3 {
-  margin: 22px 0 8px;
+  margin: 24px 0 12px;
 }
 .grid :global(.field),
 .initiative :global(.field),
@@ -61,32 +55,43 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
   background: var(--color-surface-subtle);
   font-weight: 550;
   cursor: pointer;
   margin-top: 18px;
   font-size: 1rem;
 }
+.confirm:hover,
+.confirm:focus-within {
+  background: var(--color-action-subtle);
+}
+.grid .confirm {
+  margin: 0;
+  align-self: end;
+}
 .confirm input[type="checkbox"] {
   width: 20px;
   height: 20px;
   min-height: 20px;
+  padding: 0;
+  margin: 0;
   flex-shrink: 0;
   accent-color: var(--color-action);
+  cursor: pointer;
 }
 .details {
   border-block: 1px solid var(--color-border);
-  margin: 14px 0 22px;
+  margin: 16px 0 24px;
   scroll-margin-top: 100px;
-  padding-bottom: 2px;
   min-width: 0;
 }
 .details[open] {
   padding-bottom: 18px;
 }
 .details summary {
-  font-size: 0.975rem;
+  font-size: 0.9375rem;
   color: var(--color-action);
   font-weight: 600;
   cursor: pointer;
@@ -94,17 +99,20 @@
 }
 .scroll {
   overflow: auto;
+  isolation: isolate;
   max-height: 410px;
   max-width: 100%;
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-variant-numeric: tabular-nums;
   overscroll-behavior-inline: contain;
 }
 .scroll table {
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
-  font-size: 0.925rem;
+  font-size: 0.875rem;
 }
 .scroll th,
 .scroll td {
@@ -119,10 +127,28 @@
   font-weight: 600;
   background: var(--color-surface-subtle);
 }
+.scroll tbody tr:hover > * {
+  background: var(--color-action-subtle);
+}
+.scroll td {
+  white-space: normal;
+}
 .scroll thead th {
   position: sticky;
   top: 0;
-  white-space: nowrap;
+  z-index: 1;
+  background: var(--color-action-subtle);
+  color: var(--color-text);
+  white-space: normal;
+}
+/* Keep the original CSV line visible when the reviewer scrolls across fields. */
+.scroll[role="region"] th:first-child {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--color-border);
+}
+.scroll[role="region"] thead th:first-child {
+  z-index: 2;
 }
 .cell {
   display: block;
@@ -131,23 +157,16 @@
   width: max-content;
   max-width: 240px;
 }
-.controls,
-.ask {
+.controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 12px;
   align-items: center;
-  margin: 14px 0;
+  margin-top: 12px;
 }
-.controls button {
-  font-size: 0.925rem;
-  font-weight: 500;
-  min-height: 42px;
-  text-align: left;
-}
-.ask input {
-  flex: 1;
-  min-width: 130px;
+.controls span {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
 }
 .evidence {
   min-width: 0;
@@ -156,9 +175,7 @@
 }
 .explore {
   align-items: center;
-  border-block: 1px solid var(--color-border);
-  padding: 16px 0;
-  margin: 18px 0 0;
+  margin: 24px 0 16px;
   grid-template-columns: minmax(200px, 1fr) minmax(0, 1fr);
 }
 .explore p {
@@ -169,9 +186,9 @@
 .row {
   display: grid;
   grid-template-columns: 1fr 1.25fr 1.25fr 0.9fr;
-  gap: 14px;
+  gap: 12px;
   align-items: baseline;
-  padding: 16px 4px;
+  padding: 16px 12px;
   border-bottom: 1px solid var(--color-border);
 }
 .heading,
@@ -181,7 +198,18 @@
   color: var(--color-text-muted);
 }
 .heading {
-  padding: 10px 4px;
+  padding-block: 10px;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+}
+.row:hover,
+.row:focus-within {
+  background: var(--color-surface-subtle);
+}
+.row [role="cell"] strong {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
 }
 .row small,
 .row strong {
@@ -194,7 +222,7 @@
 .row button.link {
   display: block;
   padding: 6px 0;
-  min-height: 36px;
+  min-height: 44px;
   font-size: 0.875rem;
   background: none;
   border: 0;
@@ -202,16 +230,25 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.row button.link:hover {
+  text-decoration-thickness: 2px;
+}
 .row .error,
 .error {
   color: var(--color-danger);
   font-weight: 600;
 }
 .note {
-  padding: 16px 18px;
+  padding: 16px 20px;
   background: var(--color-surface-subtle);
-  border-left: 3px solid var(--color-action);
+  border-radius: 12px;
   margin: 16px 0;
+}
+p.note {
+  background: var(--color-warning-subtle);
+}
+p.note strong {
+  color: var(--color-warning);
 }
 .note p:last-child,
 .note h3 {
@@ -221,9 +258,14 @@
   display: none;
 }
 @media (max-width: 900px) {
-  .row,
-  .heading {
+  .row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-inline: 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
+  }
+  .row:last-child {
+    border-bottom: 1px solid var(--color-border);
   }
   .row > div:first-child,
   .row > div:last-child {
@@ -246,6 +288,8 @@
   }
   .mobile {
     display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
   }
   .heading {
     position: absolute;
@@ -263,13 +307,6 @@
   .explore {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-  }
-  .grid .confirm {
-    margin: 0;
-  }
-  .controls button,
-  .controls span {
-    font-size: 0.875rem;
   }
   .details {
     scroll-margin-top: 30px;

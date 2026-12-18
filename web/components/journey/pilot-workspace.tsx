@@ -16,6 +16,7 @@ import { assessment, count, type Study } from "@/lib/domain/adaptive-review";
 import type { Pair } from "@/lib/domain/adaptive";
 import { OutcomeTracker } from "./pilot-outcomes";
 import { basisFor, matches, type Book } from "@/lib/domain/pilot-outcomes";
+import { LabWordmark } from "../journey/journey-graphics";
 import { ResultChat } from "./result-chat";
 import { RecipeDownload } from "./pilot-recipe";
 import type { RecipeScenario } from "@/lib/domain/pilot-recipe";
@@ -305,7 +306,7 @@ function PilotSession({
                 heading.current?.focus();
               }}
             >
-              AI Investment Lab<small>Evidence to decision</small>
+              <LabWordmark />
             </a>
             <div className={styles.switcher}>
               <button type="button" onClick={onBack}>

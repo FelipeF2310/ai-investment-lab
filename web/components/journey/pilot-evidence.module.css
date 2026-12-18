@@ -11,8 +11,7 @@
 }
 
 .source summary {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: 12px 0;
 }
 
 .source dl {
@@ -26,6 +25,7 @@
 
 .source dt {
   font-weight: 600;
+  color: var(--color-text-muted);
 }
 
 .source dd {

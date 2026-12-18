@@ -9,6 +9,41 @@
 .content select {
   width: 100%;
 }
+.content :global(.field) [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+.content label input[type="file"] {
+  padding: 4px 10px 4px 4px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+.content label input::file-selector-button {
+  margin-right: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 3px);
+  background: var(--color-action);
+  color: var(--color-surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.content label input[type="file"]:enabled:hover::file-selector-button {
+  background: var(--color-text);
+}
+.content label input:disabled::file-selector-button {
+  opacity: 0.6;
+  cursor: wait;
+}
+.content > section > details:has(+ details),
+.content :global(.journey-evidence) > details:has(+ details) {
+  margin-bottom: 0;
+}
+.content > section > details + details,
+.content :global(.journey-evidence) > details + details {
+  margin-top: 0;
+  border-top: 0;
+}
 .content h2,
 .section legend {
   font-size: 1.25rem;
@@ -32,17 +67,25 @@
 .notice,
 .hold {
   padding: 16px 20px;
-  border-left: 3px solid var(--color-action);
+  border-radius: 12px;
   background: var(--color-surface-subtle);
   font-size: 0.9375rem;
 }
 .content .notice,
 .content .hold {
-  margin: 20px 0 28px;
+  margin: 20px 0 24px;
+}
+.content header .notice {
+  background: var(--color-action-subtle);
+}
+.notice > strong {
+  color: var(--color-action);
 }
 .hold {
   background: var(--color-warning-subtle);
-  border-color: var(--color-warning-border);
+}
+.hold > strong {
+  color: var(--color-warning);
 }
 .hold p:last-child,
 .notice p:last-child {
@@ -74,24 +117,27 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.importer,
 .summary {
   padding: clamp(18px, 2vw, 28px);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--color-surface-subtle);
+  font-variant-numeric: tabular-nums;
 }
-.importer {
-  background: var(--color-surface);
+.summary[aria-live] {
+  background: var(--color-action-subtle);
 }
-.content .importer p,
-.content .importer dd,
+.summary h3 {
+  margin-top: 0;
+}
+.summary dl {
+  padding-top: 4px;
+  border-top: 1px solid var(--color-border);
+}
+.summary dd {
+  color: var(--color-text);
+}
 .content .guide dt {
   font-size: 0.9375rem;
-}
-.content .importer :global(.fine) {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
 }
 .download {
   display: inline-flex;
@@ -117,6 +163,7 @@
   display: block;
   padding: 10px;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-surface-subtle);
   font-size: 0.875rem;
   white-space: pre-wrap;
@@ -134,17 +181,11 @@
   margin: 2px 0 0;
   white-space: pre-wrap;
 }
-.picker {
-  position: relative;
-  border-top: 1px solid var(--color-border);
-  padding-top: 20px;
-  margin: 16px 0;
-}
 .picker label {
   display: block;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 .picker :global(input[type="file"]) {
   position: absolute;
@@ -159,15 +200,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-inline: 12px;
   font-weight: 600;
   font-size: 0.9375rem;
-  min-height: 46px;
-  border: 1px solid var(--color-border-control);
-  border-radius: 4px;
-  background: var(--color-surface-subtle);
+  min-height: 48px;
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-surface);
 }
-.file:hover {
-  background: var(--color-action-subtle);
+.file:hover:has(input:enabled) {
+  background: var(--color-text);
+}
+.file:has(input:disabled) {
+  opacity: 0.6;
+}
+.picker input[type="file"]:disabled {
+  cursor: wait;
 }
 .file:focus-within {
   outline: 2px solid var(--color-focus);
@@ -183,10 +231,10 @@
 }
 .value {
   display: block;
-  font-size: clamp(1.75rem, 3vw, 2.125rem);
-  font-weight: 600;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 .prose {
   white-space: pre-wrap;

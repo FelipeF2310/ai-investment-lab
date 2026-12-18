@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { APPROVED_CASES } from "@/lib/domain/cases";
 import type { ReviewWorkspace } from "@/lib/domain/workspace";
 import { Workspace } from "./workspace";
+import { JourneyIcon } from "../journey/journey-graphics";
 import { PilotWorkspace } from "../journey/pilot-workspace";
 
 export function CaseNavigator({
@@ -109,6 +110,7 @@ export function CaseNavigator({
       </div>
       {connected && (
         <button className="pilot-entry" type="button" onClick={openPilot}>
+          <JourneyIcon name={hasLocalWork ? "resume" : "upload"} />{" "}
           {hasLocalWork ? "Resume local review" : "Use your own CSV"}
         </button>
       )}

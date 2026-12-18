@@ -27,6 +27,7 @@ import { parseLiveResult } from "@/lib/domain/live-response";
 import { LiveControls } from "./live-controls";
 import { ExecutiveReport } from "../journey/executive-report";
 import { Readiness, Sensitivity } from "../journey/pilot-insights";
+import { LabWordmark } from "../journey/journey-graphics";
 import { ResultChat } from "../journey/result-chat";
 import type { GuideThread } from "@/lib/domain/guide-evidence";
 import { PublicEvidence } from "./public-evidence";
@@ -730,7 +731,7 @@ export function Workspace({
               window.scrollTo(0, 0);
             }}
           >
-            AI Investment Lab<small>Evidence to decision</small>
+            <LabWordmark />
           </a>
           {caseNavigation}
           <JourneyNav stage={stage} onNavigate={navigate} />

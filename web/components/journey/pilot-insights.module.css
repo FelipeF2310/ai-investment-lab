@@ -1,5 +1,5 @@
 .insights {
-  margin: 12px 0;
+  margin: 16px 0;
   border-block: 1px solid var(--color-border);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -12,13 +12,14 @@
   color: var(--color-action);
 }
 .insights dl {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
 }
 .insights dl > div {
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) minmax(0, 4fr);
   gap: 0.25rem 1.25rem;
-  padding-block: 10px;
+  padding-block: 12px;
   border-top: 1px solid var(--color-border);
 }
 .insights dl dt,
@@ -28,7 +29,11 @@
   line-height: 1.5;
 }
 .insights dl dt {
+  color: var(--color-text);
   font-weight: 600;
+}
+.insights dl dd {
+  max-width: 72ch;
 }
 @media (max-width: 680px) {
   .insights dl > div {

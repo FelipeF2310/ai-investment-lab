@@ -1,14 +1,13 @@
 .recipe {
   margin: 16px 0;
   border-block: 1px solid var(--color-border);
-  padding: 6px 0;
   min-width: 0;
   font-size: 0.9375rem;
   overflow-wrap: anywhere;
 }
 .recipe summary {
   cursor: pointer;
-  padding: 10px 0;
+  padding: 12px 0;
   color: var(--color-action);
   font-weight: 600;
 }
@@ -22,23 +21,30 @@
   margin: 6px 0 12px;
   min-width: 0;
   box-sizing: border-box;
+  font-weight: 400;
 }
-.recipe button,
-.controls {
-  margin-bottom: 8px;
+.recipe[open] {
+  padding-bottom: 16px;
 }
 .recipe [role="alert"] {
-  color: var(--color-danger, #a72b1c);
+  color: var(--color-danger);
+  font-weight: 550;
 }
 .preview,
 .changes {
-  padding: 14px 18px;
+  padding: 16px 20px;
+  border-radius: 12px;
   background: var(--color-surface-subtle);
-  margin: 12px 0;
+  margin: 16px 0;
+}
+.preview h3 {
+  margin-top: 0;
 }
 .changes {
   background: var(--color-warning-subtle);
+  color: var(--color-warning);
   padding-left: 32px;
+  border-radius: var(--radius-control);
 }
 .preview dl {
   display: grid;
@@ -52,6 +58,8 @@
 }
 .preview dd {
   margin: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 .controls {
   display: flex;

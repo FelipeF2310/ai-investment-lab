@@ -21,6 +21,7 @@ import {
   money as formatMoney,
 } from "../review/review-format";
 import { ScenarioImpact } from "./scenario-impact";
+import { JourneyIcon, ReviewSheets } from "./journey-graphics";
 import { TestingNotes } from "./testing-notes";
 
 const number = (value: number | null | undefined, digits = 0) =>
@@ -38,7 +39,7 @@ const money = (value: number | null | undefined) =>
 function assessment(data: ReviewWorkspace, liveNotice?: string) {
   if (liveNotice || data.liveRun)
     return {
-      tone: "live",
+      tone: "live" as const,
       title: liveNotice ?? actionLabels[data.review.proposed_action as Action],
       reason: liveNotice
         ? "You can keep editing. To save or export, finish the live review in Evidence or switch back to Authored example."
@@ -48,7 +49,7 @@ function assessment(data: ReviewWorkspace, liveNotice?: string) {
     };
   if (data.checks.status === "pass")
     return {
-      tone: "supported",
+      tone: "supported" as const,
       title: "A supervised next step is supported.",
       reason:
         "Both groups meet the demonstration criteria. Keep the pilot in the same team, with staff review and monitoring.",
@@ -60,7 +61,7 @@ function assessment(data: ReviewWorkspace, liveNotice?: string) {
     data.work.totals.candidate?.total_minutes == null
   )
     return {
-      tone: "incomplete",
+      tone: "incomplete" as const,
       title: "Complete the evidence before expansion.",
       reason:
         "Observed quality looks promising. Unresolved outcomes and missing staff-work measurements limit what it supports.",
@@ -68,7 +69,7 @@ function assessment(data: ReviewWorkspace, liveNotice?: string) {
       entry: "Inspect the missing evidence",
     };
   return {
-    tone: "regression",
+    tone: "regression" as const,
     title: "Revise before broad expansion.",
     reason:
       "Routine results are promising. Complex cases miss the demonstration quality conditions.",
@@ -134,9 +135,7 @@ export function JourneyOverview({
   return (
     <div className="journey-overview">
       <header className="journey-opening">
-        <p className="eyebrow">
-          Synthetic example · Staff-reviewed case summaries
-        </p>
+        <ReviewSheets />
         <h1>From AI pilot results to a decision you can defend.</h1>
         <p className="journey-lead">
           Check the pilot results, test costs and write your decision brief.
@@ -148,7 +147,7 @@ export function JourneyOverview({
               onNavigate(0, liveNotice ? "#review-mode-title" : undefined)
             }
           >
-            {current.entry}
+            {current.entry} <JourneyIcon name="next" />
           </button>
           {visitorReviews && (
             <>
@@ -184,9 +183,6 @@ export function JourneyOverview({
       </header>
       <article className="journey-proposal" aria-labelledby="proposal-title">
         <div className="journey-proposal-context">
-          <p className="eyebrow">
-            Staff-reviewed administrative case summaries
-          </p>
           <h2 id="proposal-title">{current.question}</h2>
           <p>
             The baseline is the team’s current process, which may already use
@@ -197,12 +193,19 @@ export function JourneyOverview({
             <dt>Decision requested</dt>
             <dd>{data.packet.decision.proposed_scope}</dd>
           </dl>
+          <p className="journey-subject">
+            <JourneyIcon name="file" /> Staff-reviewed administrative case
+            summaries
+          </p>
           <p className="journey-review-owner">
             <strong>Review owner</strong> {data.packet.decision.owner_role}
           </p>
         </div>
         <div className={`journey-proposal-assessment tone-${current.tone}`}>
-          <p className="eyebrow">Current assessment</p>
+          <p className="assessment-label">
+            <JourneyIcon name={current.tone} />
+            Current assessment
+          </p>
           <h3>{current.title}</h3>
           <p>{current.reason}</p>
           <p className="journey-meta">
@@ -240,7 +243,15 @@ export function JourneyOverview({
             ],
           ].map(([title, detail], index) => (
             <button key={title} onClick={() => onNavigate(index)}>
-              <strong>{title}</strong>
+              <strong>
+                <JourneyIcon
+                  name={
+                    index === 0 ? "search" : index === 1 ? "scenario" : "file"
+                  }
+                />
+                {title}
+                <JourneyIcon name="next" />
+              </strong>
               <span>{detail}</span>
             </button>
           ))}
@@ -286,7 +297,10 @@ export function JourneyAssessment({
         aria-label="Current assessment"
       >
         <div>
-          <p className="eyebrow">Current assessment</p>
+          <p className="assessment-label">
+            <JourneyIcon name={current.tone} />
+            Current assessment
+          </p>
           <h2>{current.title}</h2>
           <p>{current.reason}</p>
         </div>
