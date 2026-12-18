@@ -12,7 +12,7 @@ The three-case authored application is implemented in `web/`, including shared c
 
 ### Visitor journey audit
 
-The [December 17 audit](../tasks/THURSDAY_DELIVERY_2026_12_03.md#visitor-journey-audit) covers example navigation, local data entry, optional AI consent, failure recovery and export. Check the candidate separately from the hosted release below. Next, observe whether a first-time reviewer can tell what leaves the device, recover from unavailable AI and keep a copy of a decision without prompting. Agent inspection and automated journeys do not answer that question.
+The [December 17 audit](../tasks/THURSDAY_DELIVERY_2026_12_03.md#visitor-journey-audit) covers example navigation, local data entry, optional AI consent, failure recovery and export. The [published update](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-visitor-journey-audit) at `afdea8e` passed the three example journeys and mobile synthetic CSV checks. The existing visitor budget and historical evaluation campaign remain separate. Next, observe whether a first-time reviewer can tell what leaves the device, recover from unavailable AI and keep a copy of a decision without prompting. Agent inspection and automated journeys do not answer that question.
 
 ### Optional AI analysis of pilot quality
 
