@@ -1,4 +1,5 @@
-import type { AdaptiveReview, Pair, Measure } from "./adaptive";
+import type { GuideStudy } from "@/lib/domain/guide-study";
+import type { Pair, Measure } from "./adaptive";
 import { change, count, points, rate, bestCase } from "./adaptive-review";
 
 export const suggestedQuestions = [
@@ -19,7 +20,7 @@ export function timeText(m?: Measure | null) {
       ? "<0.01 min"
       : n.toFixed(2) + " min";
 }
-export function sensitivity(study: AdaptiveReview) {
+export function sensitivity(study: GuideStudy) {
   const a = study.overall.baseline!,
     b = study.overall.candidate!,
     s = study.standardized;
@@ -50,7 +51,7 @@ export function sensitivity(study: AdaptiveReview) {
   };
 }
 export function answerQuestion(
-  study: AdaptiveReview,
+  study: GuideStudy,
   groups: Pair[],
   raw: string,
   focus?: Pair,
@@ -252,6 +253,11 @@ export function answerQuestion(
       : ranked[0];
     return {
       text:
+        (change(ranked[0])! >= 0
+          ? "No group with both rates declined. "
+          : change(ranked.at(-1)!)! <= 0
+            ? "No group with both rates improved. "
+            : "") +
         "Among " +
         ranked.length +
         " groups with both rates, " +

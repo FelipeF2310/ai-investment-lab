@@ -41,6 +41,15 @@ await build({
   outfile: target + "/guide.cjs",
 });
 const { guideResultSchema } = require(target + "/guide.cjs");
+await build({
+  entryPoints: ["web/lib/domain/pilot-recipe.ts"],
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  outfile: target + "/recipe.cjs",
+});
+const { recipeSchema } = require(target + "/recipe.cjs");
+ajv.addSchema(recipeSchema, "recipe");
 ajv.addSchema(guideResultSchema, "guide");
 ajv.addSchema(pilotResultSchema, "pilot");
 ajv.addSchema(liveResultSchema, "review");
@@ -52,6 +61,7 @@ await writeFile(
     validateAnswer: "answer",
     validatePilot: "pilot",
     validateGuide: "guide",
+    validateRecipe: "recipe",
   }),
 );
 // Only this function is packaged. Neither the app server nor any checkout,

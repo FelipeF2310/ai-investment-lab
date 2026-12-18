@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AdaptiveReview, Arm, Pair, Measure } from "@/lib/domain/adaptive";
 import {
   change,
@@ -10,7 +10,6 @@ import {
 } from "@/lib/domain/adaptive-review";
 import { timeText, sensitivity } from "@/lib/domain/adaptive-questions";
 import { PilotDiscovery } from "./pilot-discovery";
-import { FollowUp, type ChatProps } from "./pilot-guide";
 import s from "./adaptive.module.css";
 
 function Rates({ row }: { row: Measure | null }) {
@@ -142,10 +141,17 @@ function Rows({ study, pair }: { study: AdaptiveReview; pair: Pair }) {
 }
 export function AdaptiveEvidence({
   study,
-  ...chat
-}: { study: AdaptiveReview } & ChatProps) {
+  view,
+  changeView,
+  select,
+}: {
+  study: AdaptiveReview;
+  view: number;
+  changeView: (index: number) => void;
+  select?: Pair;
+}) {
   const { overall, primary, alternatives, timeline, data, criteria } = study;
-  const view = chat.thread.view;
+
   const [source, open] = useState(overall);
   const panel = useRef<HTMLDetailsElement>(null);
   function show(row: Pair) {
@@ -156,6 +162,9 @@ export function AdaptiveEvidence({
       panel.current.scrollIntoView({ block: "start" });
     }
   }
+  useLayoutEffect(() => {
+    if (select) show(select);
+  }, [select]);
   const options = [
     primary,
     ...alternatives,
@@ -176,12 +185,7 @@ export function AdaptiveEvidence({
         {study.mapping.baseline} · Pilot is {study.mapping.candidate}. Quality
         uses observed outcomes. Coverage uses all eligible cases.
       </p>
-      <button
-        type="button"
-        onClick={() => document.getElementById("pilot-follow-up")?.focus()}
-      >
-        Ask a follow-up
-      </button>
+
       <PilotDiscovery study={study} inspect={show} />
       <div className={s.explore}>
         <div className="field">
@@ -190,7 +194,7 @@ export function AdaptiveEvidence({
             id="grouping"
             value={view}
             onChange={(e) => {
-              chat.update({ ...chat.thread, view: Number(e.target.value) });
+              changeView(Number(e.target.value));
               open(overall);
               if (panel.current) panel.current.open = false;
             }}
@@ -292,13 +296,7 @@ export function AdaptiveEvidence({
           </p>
         </section>
       )}
-      <FollowUp
-        key={view}
-        study={study}
-        groups={groups}
-        inspect={show}
-        chat={chat}
-      />
+
       <section className={s.section}>
         <h2>Reported staff time</h2>
         <p>

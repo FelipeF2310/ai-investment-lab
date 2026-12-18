@@ -13,6 +13,13 @@ import {
   scenarioIssue,
 } from "@/lib/domain/pilot-review";
 import { assessment, count, type Study } from "@/lib/domain/adaptive-review";
+import type { Pair } from "@/lib/domain/adaptive";
+import { OutcomeTracker } from "./pilot-outcomes";
+import { basisFor, matches, type Book } from "@/lib/domain/pilot-outcomes";
+import { ResultChat } from "./result-chat";
+import { RecipeDownload } from "./pilot-recipe";
+import type { RecipeScenario } from "@/lib/domain/pilot-recipe";
+import { Readiness, Sensitivity } from "./pilot-insights";
 import { BusinessValue } from "./business-value";
 import { blankValue, valueIssue } from "@/lib/domain/business-value";
 import type { GuideThread } from "@/lib/domain/guide-evidence";
@@ -193,7 +200,9 @@ function PilotSession({
   const reviewing = study && !editing;
   const [intakeDirty, setIntakeDirty] = useState(false);
   const [exhausted, setExhausted] = useState(false);
-  const hasWork = !!study || intakeDirty;
+  const [book, setBook] = useState<Book>();
+  const [entryDirty, setEntryDirty] = useState(false);
+  const hasWork = !!study || intakeDirty || !!book || entryDirty;
   useEffect(() => onDirtyChange(hasWork), [hasWork, onDirtyChange]);
   useEffect(() => {
     // A requested download can be cancelled. Only clearing removes the tab copy.
@@ -204,6 +213,8 @@ function PilotSession({
   }, [hasWork]);
   const [fields, setFields] = useState(blankScenario);
   const [valueDraft, setValueDraft] = useState(blankValue);
+  const basis = study ? basisFor(study, fields, valueDraft) : undefined;
+  const [source, setSource] = useState<Pair>();
   const [thread, setThread] = useState<GuideThread>({
     turns: [],
     text: "",
@@ -214,14 +225,16 @@ function PilotSession({
   const heading = useRef<HTMLElement>(null);
   useEffect(() => {
     if (active) {
+      if (stage === 0 && source) return;
       heading.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
   }, [stage, active, editing]);
   function navigate(next: number) {
+    setSource(undefined);
     if (reviewing || next === -1) setStage(next);
   }
-  function acceptReview(next: Study) {
+  function acceptReview(next: Study, recipe?: RecipeScenario) {
     if (study && next.input_sha256 !== study.input_sha256) {
       if (
         !window.confirm(
@@ -236,6 +249,19 @@ function PilotSession({
       setFields(blankScenario);
       setAnalysis(null);
     }
+    if (recipe) {
+      if (
+        study &&
+        next.input_sha256 === study.input_sha256 &&
+        !window.confirm(
+          "Replace the scenario with the recipe assumptions? Your decision text stays here. Recheck it against the new scenario.",
+        )
+      )
+        return;
+      setFields(recipe.fields);
+      setValueDraft(recipe.valueDraft);
+    }
+    setSource(undefined);
     setStudy(next);
     setEditing(false);
     setStage(0);
@@ -243,7 +269,7 @@ function PilotSession({
   function clear() {
     if (
       window.confirm(
-        "Clear this initiative, CSV, assumptions and decision from the tab? This cannot be undone." +
+        "Clear this initiative, CSV, assumptions, decision, chat and outcome tracker from the tab? This cannot be undone." +
           (analysisEnabled
             ? " Any AI analysis in this tab will also be cleared. Data already sent cannot be recalled."
             : ""),
@@ -311,6 +337,28 @@ function PilotSession({
                   ? "CSV review · AI analysis available"
                   : "CSV review · AI optional"}
             </span>
+            {reviewing && (
+              <ResultChat
+                key={study.input_sha256}
+                review={study}
+                openRows={
+                  "data" in study
+                    ? (pair) => {
+                        setStage(0);
+                        setSource({ ...pair });
+                      }
+                    : undefined
+                }
+                chat={{
+                  analysisEnabled,
+                  analysis,
+                  exhausted,
+                  onExhausted: () => setExhausted(true),
+                  thread,
+                  update: setThread,
+                }}
+              />
+            )}
           </header>
         )}
         <main className={`shell ${styles.content}`}>
@@ -358,6 +406,14 @@ function PilotSession({
                 </header>
                 {stage === -1 && (
                   <>
+                    <Readiness study={study} />
+                    {"data" in study && (
+                      <RecipeDownload
+                        study={study}
+                        fields={fields}
+                        valueDraft={valueDraft}
+                      />
+                    )}
                     <h2>Review inputs</h2>
                     <p>
                       <strong>Success means</strong> {study.initiative.success}
@@ -395,6 +451,7 @@ function PilotSession({
                 )}
                 {stage === 0 && (
                   <div className="journey-evidence">
+                    <Readiness study={study} />
                     <PilotAnalysis
                       key={study.input_sha256}
                       enabled={analysisEnabled}
@@ -408,12 +465,12 @@ function PilotSession({
                     {"data" in study ? (
                       <AdaptiveEvidence
                         study={study}
-                        analysisEnabled={analysisEnabled}
-                        exhausted={exhausted}
-                        onExhausted={() => setExhausted(true)}
-                        thread={thread}
-                        update={setThread}
-                        analysis={analysis}
+                        select={source}
+                        view={thread.view}
+                        changeView={(view) => {
+                          setSource(undefined);
+                          setThread({ ...thread, view });
+                        }}
                       />
                     ) : (
                       <PilotEvidence study={study} />
@@ -436,6 +493,13 @@ function PilotSession({
                       review={study}
                     />
                   ))}
+                {(stage === 1 || stage === 2) && (
+                  <Sensitivity
+                    study={study}
+                    fields={fields}
+                    valueDraft={valueDraft}
+                  />
+                )}
               </>
             )}
             {study && (
@@ -446,9 +510,30 @@ function PilotSession({
                 analysis={analysis}
                 fields={fields}
                 valueDraft={"data" in study ? valueDraft : undefined}
+                book={
+                  basis && book && matches(book.basis, basis) ? book : undefined
+                }
+                entryDirty={entryDirty}
                 onScenario={() => navigate(1)}
               />
             )}
+            {active && reviewing && stage === 2 && "data" in study && (
+              <RecipeDownload
+                study={study}
+                fields={fields}
+                valueDraft={valueDraft}
+              />
+            )}
+            <OutcomeTracker
+              stage={stage}
+              active={
+                active && !editing && (!study || stage === 2 || stage === 1)
+              }
+              basis={basis}
+              book={book}
+              update={setBook}
+              onDirty={setEntryDirty}
+            />
           </section>
           {active && reviewing && stage < 2 && (
             <div className="action-bar">

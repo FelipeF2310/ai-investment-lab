@@ -85,3 +85,7 @@ Keep the entire review usable locally. Felipe also selected an optional explanat
 ### Follow-up questions on unfamiliar data
 
 A pilot owner needs to understand why a result changes under regrouping and whether it justifies investment under their business assumptions. Keep the template and authored journeys. Support individual records and disjoint totals with confirmed roles and targets. Combine local discovery and row inspection with a short follow-up conversation in Evidence and an explicit model choice in Value scenario. Permit separate, optional sharing of a limited column profile or selected comparisons and question context. Keep the original counts-only analysis separate. See the [current acceptance and evaluation boundary](05_build_backlog.md#guided-pilot-review).
+
+### Decision tools and result chat
+
+A pilot owner needs to judge data readiness, see what would change a decision, repeat an analysis on a later file, compare reported outcomes with the original projection and share a readable executive report. Keep those actions inside the four working views. Felipe chose a compact Chat button with a persistent conversation across results screens and optional sourced AI replies. Keep a local option for offline or exhausted AI access. Verify changed columns, missing outcomes, stale responses, repeated imports, changed assumptions and narrow-screen reporting. See the [delivery record](../tasks/THURSDAY_DELIVERY_2026_12_03.md#decision-tools-and-result-chat).

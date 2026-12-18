@@ -233,6 +233,8 @@ test("invalid and superseded reads cannot reuse an earlier CSV or override the r
   await page.evaluate(() =>
     (window as Window & { finishFile?: () => void }).finishFile?.(),
   );
+  await expect(page.getByLabel("Were the baseline")).toHaveValue("unknown");
+  await page.getByLabel("Were the baseline").selectOption("true");
   await button(page, "Review my evidence").click();
   await expect(page.getByText(/meet the illustrative criteria/)).toBeVisible();
   await button(page, "Decision brief").click();
@@ -347,6 +349,8 @@ test("edits preserve a decision on cancel or unchanged inputs and isolate a conf
   await button(page, "Overview").click();
   await button(page, "Edit inputs").click();
   await file(page, clean);
+  await expect(page.getByLabel("Were the baseline")).toHaveValue("unknown");
+  await page.getByLabel("Were the baseline").selectOption("true");
   page.once("dialog", (d) => d.accept());
   await button(page, "Review my evidence").click();
   await expect(page.getByText(/meet the illustrative criteria/)).toBeVisible();

@@ -115,6 +115,7 @@ test("map custom records, inspect a second grouping and export only the confirme
   await review(page);
   await expect(page.getByText(/Hold expansion/).first()).toBeVisible();
   await page.getByLabel("Explore by").selectOption({ label: "Channel" });
+  await button(page, "Chat about results").click();
   await button(page, "Where are outcomes missing?").click();
   await expect(
     page.getByText(/Web has the most missing outcomes/),
@@ -129,6 +130,7 @@ test("map custom records, inspect a second grouping and export only the confirme
   const source = page.getByRole("region", { name: "Source records" });
   await expect(source.getByRole("rowheader")).toHaveText("9");
   await expect(source).toContainText("ROW-ONLY H");
+  await button(page, "Chat about results").click();
   await page
     .getByLabel("Question about these measures")
     .fill("How much revenue did this generate?");
@@ -137,6 +139,7 @@ test("map custom records, inspect a second grouping and export only the confirme
     page.getByText(/can’t establish that from these measures/),
   ).toBeVisible();
   await expect(button(page, "Inspect Web evidence")).toHaveCount(0);
+  await button(page, "Close chat").click();
   await button(page, "Continue to value scenario").click();
   await page.getByLabel("Monthly cases").fill("30000");
   await button(page, "Continue to decision brief").click();

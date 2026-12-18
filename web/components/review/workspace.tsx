@@ -25,6 +25,10 @@ import {
 import { liveTransition, type LiveState } from "@/lib/domain/live-state";
 import { parseLiveResult } from "@/lib/domain/live-response";
 import { LiveControls } from "./live-controls";
+import { ExecutiveReport } from "../journey/executive-report";
+import { Readiness, Sensitivity } from "../journey/pilot-insights";
+import { ResultChat } from "../journey/result-chat";
+import type { GuideThread } from "@/lib/domain/guide-evidence";
 import { PublicEvidence } from "./public-evidence";
 import { DocumentSearch } from "./document-search";
 import { DocumentRecord } from "./document-record";
@@ -162,6 +166,16 @@ export function Workspace({
     ? "Met for the requested scope"
     : "Unmet · expansion unavailable";
   const [stage, setStage] = useState<-1 | 0 | 1 | 2>(connected ? -1 : 0);
+  const [thread, setThread] = useState<GuideThread>({
+    view: 0,
+    text: "",
+    turns: [],
+  });
+  const [reportOpen, openReport] = useState(false);
+  useEffect(() => {
+    openReport(false);
+  }, [active, stage, inputIdentity]);
+  const [chatExhausted, setChatExhausted] = useState(false);
   const [reference, setReference] = useState<SourceRef | null>(null);
   const [fields, setFields] = useState<ScenarioFields>(() =>
     initialScenario(packet.economics),
@@ -312,6 +326,7 @@ export function Workspace({
   useEffect(() => {
     if (previousIdentity.current === inputIdentity) return;
     previousIdentity.current = inputIdentity;
+    setThread({ view: 0, text: "", turns: [] });
     setAdoptConfirm(false);
     setUndoAdoption(null);
     setUndoRestore(null);
@@ -751,6 +766,21 @@ export function Workspace({
                 ? "Live review mode · synthetic data"
                 : "Authored example · synthetic data"}
             </span>
+            {connected && inputsCurrent && (
+              <ResultChat
+                key={inputIdentity}
+                review={authored}
+                openSource={setReference}
+                chat={{
+                  analysisEnabled: visitorReviews,
+                  analysis: null,
+                  exhausted: chatExhausted,
+                  onExhausted: () => setChatExhausted(true),
+                  thread,
+                  update: setThread,
+                }}
+              />
+            )}
           </div>
         </header>
         <main className="shell">
@@ -849,6 +879,7 @@ export function Workspace({
                 liveNotice={liveNotice}
               />
             )}
+            {connected && stage === 0 && <Readiness study={data} />}
             {connected && publicDemo && stage === 0 && (
               <EvidenceHighlights data={data} />
             )}
@@ -1007,6 +1038,9 @@ export function Workspace({
                   />
                 )}
               </>
+            )}
+            {connected && (stage === 1 || stage === 2) && (
+              <Sensitivity study={data} fields={fields} />
             )}
             {stage === 2 && (
               <div className={connected ? "decision-layout" : "review-layout"}>
@@ -1195,6 +1229,29 @@ export function Workspace({
                       >
                         Export JSON record
                       </button>
+                      {connected && (
+                        <button
+                          type="button"
+                          disabled={
+                            !saved || !reviewAvailable || rationalePending
+                          }
+                          onClick={() => openReport(true)}
+                        >
+                          Preview executive report
+                        </button>
+                      )}
+                      {reportOpen &&
+                        saved &&
+                        reviewAvailable &&
+                        !rationalePending && (
+                          <ExecutiveReport
+                            study={data}
+                            fields={saved.scenario_fields}
+                            decision={saved.decision}
+                            date={saved.recorded_at}
+                            close={() => openReport(false)}
+                          />
+                        )}
                     </div>
                     <p role="status" className="save-status">
                       {status}

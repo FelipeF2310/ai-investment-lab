@@ -475,3 +475,20 @@ Following [Karpathy’s data inspection guidance](https://karpathy.github.io/201
 - No paid dispatch or deployment. The last recorded visitor checkpoint remains 14/60 requests and $0.98 reserved with zero pending. Recheck the canonical store before a future live test. Keep the independent evaluation campaign at its existing 82 requests and retain all prior evidence and pending human work.
 
 **Next evaluation.** Only after the actual build is authorized for the production-only visitor boundary, freeze an unused synthetic format and expected facts before seeing results. Record baseline and pilot counts by group, missing periods, model assumptions and a question the evidence cannot answer. Inspect suggested roles before applying, verify a supported follow-up against its cited rows, then try the unsupported question. Observe the global cooldown and check the journal before each step. Stop on unresolved accounting, limits or a consequential mismatch. Record attempts, tokens, reservations, cited claims, omissions, refusals and failures. Any case used for repair becomes development evidence. Separately observe whether a new reviewer understands the sharing preview, handles unknowns and can export an independent decision.
+
+### Decision tools and result chat
+
+December 17, 2026 · Development candidate on `codex/pilot-decision-tools`, based on #17 at `c889472`. Keep the prior campaign and release records intact.
+
+| Work and owner | Acceptance evidence |
+| --- | --- |
+| Readiness and sensitivity · decision_insights | Check coverage, mix, identifiers, time and group limits. Preserve unknowns. The known ticket study needs 9,500 complex successes and reaches at most 9,480. Include failing groups even outside the first three. |
+| Reusable setup · recipe | Download and preview a local recipe. Reordered columns map by name, changed labels need review and missing required headers block reuse. Require a fresh mapping and case mix. |
+| Outcome tracking · coordinator | Compare reported gross benefit and cost with a fixed projection, correct a month, reopen JSON without a CSV, reject malformed data and exclude mismatched months. |
+| Executive report · coordinator | Bind the print preview to a valid brief and selected scenario, enforce rationale affirmation, identify sources and exclude chat. A synthetic Chromium PDF contained three readable pages covering the decision, evidence and assumptions. |
+| Result chat · coordinator | Open from each working view and keep up to six exchanges per study in this tab. Test source inspection, consent reset, case isolation, cancellation and stale or insufficient answers. |
+| Independent review · decision_tools_review | Corrected stale comparability, source selection after clearing chat, late tracker reads, report snapshots and provenance, cent rounding, hidden failed groups and oversized padded amounts. |
+
+The coordinator integrated the shared study projection and visitor validation, then ran the known 200,000-row challenge and three alternative inputs against independent counts. The ticket example retained the concentration of all 2,000 unresolved outcomes in the last seven days and the −$750 scenario. All four downloads matched their inputs. Visitor bundle checks and 22 intercepted journeys passed, including recipe reuse with the hosted content security policy. The first recipe test expected Unknown, while the implemented reset correctly prompts for a new choice. The regression now checks that prompt explicitly.
+
+Local browser captures and logs are under `.artifacts/decision-tools/`. Use the clean full harness result under `.artifacts/verification/` and the draft PR for final revision evidence. These are development observations. No provider dispatch, campaign change, deployment, new model assessment or human walkthrough. The next evaluation under Guided pilot review remains pending.

@@ -10,6 +10,10 @@ The three-case authored application is implemented in `web/`, including shared c
 4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
+### Decision tools and result chat
+
+The [five decision tools and chat](../tasks/THURSDAY_DELIVERY_2026_12_03.md#decision-tools-and-result-chat) build on draft #17. Keep the release and assessment gates independent. The next evidence needed is a first-time reviewer trying the workflow and, on an authorized visitor release, the reserved unseen-file evaluation described under Guided pilot review. The ticket challenge and controlled provider replies are development checks.
+
 ### Guided pilot review
 
 [Mapped follow-ups and business value](../tasks/THURSDAY_DELIVERY_2026_12_03.md#guided-pilot-review) build on draft #16. The development challenge now covers raw tickets, alternate summaries, source inspection, an unfamiliar invoice format and exports. Provider behavior on these new paths remains unmeasured. Next, after authorized rollout and a journal check, evaluate column advice, a supported follow-up and a missing-evidence question on untouched synthetic formats. Observe a first-time reviewer separately. Preserve the evaluation pause.

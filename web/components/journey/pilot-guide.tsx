@@ -1,10 +1,6 @@
+import type { GuideStudy } from "@/lib/domain/guide-study";
 import { useLayoutEffect, useRef, useState } from "react";
-import type {
-  Dataset,
-  Mapping,
-  AdaptiveReview,
-  Pair,
-} from "@/lib/domain/adaptive";
+import type { Dataset, Mapping, Pair } from "@/lib/domain/adaptive";
 import type { PilotResult } from "@/lib/domain/pilot-analysis";
 import {
   guideRequest,
@@ -300,7 +296,7 @@ function Exchange({
   inspect,
 }: {
   turn: Turn;
-  study: AdaptiveReview;
+  study: GuideStudy;
   inspect: (p: Pair) => void;
 }) {
   const all = pairs(study);
@@ -345,7 +341,7 @@ export function FollowUp({
   inspect,
   chat,
 }: {
-  study: AdaptiveReview;
+  study: GuideStudy;
   groups: Pair[];
   inspect: (p: Pair) => void;
   chat: ChatProps;
@@ -355,6 +351,10 @@ export function FollowUp({
   const [preview, show] = useState(false),
     [sharing, share] = useState(privateDefaults);
   const previous = turns.at(-1);
+  const promptPreview = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (preview) promptPreview.current?.scrollIntoView({ block: "nearest" });
+  }, [preview]);
   const last = previous?.view === view ? previous : undefined;
   const context = preview
     ? questionContext(study, groups, text, sharing, last, analysis?.analysis)
@@ -413,7 +413,10 @@ export function FollowUp({
         autoComplete="off"
         onSubmit={(e) => {
           e.preventDefault();
-          local(text);
+          if (chat.analysisEnabled && !chat.exhausted) {
+            show(true);
+            promptPreview.current?.scrollIntoView({ block: "nearest" });
+          } else local(text);
         }}
       >
         <label htmlFor="pilot-follow-up">
@@ -436,28 +439,37 @@ export function FollowUp({
               share(privateDefaults);
             }}
           />
-          <button type="submit" disabled={!text.trim()}>
-            Ask
+          <button className="primary" type="submit" disabled={!text.trim()}>
+            {chat.analysisEnabled && !chat.exhausted ? "Review for AI" : "Ask"}
           </button>
         </div>
         <div className={css.actions}>
-          <small>Ask runs locally</small>
-          <button
-            type="button"
-            aria-expanded={preview}
-            className={css.link}
-            disabled={!text.trim()}
-            onClick={() => {
-              show(!preview);
-              share(privateDefaults);
-            }}
-          >
-            {preview
-              ? "Close AI preview"
-              : chat.analysisEnabled
-                ? "Ask AI instead"
-                : "Preview AI follow-up"}
-          </button>
+          {chat.analysisEnabled && !chat.exhausted ? (
+            <button
+              type="button"
+              className={css.link}
+              disabled={!text.trim()}
+              onClick={() => local(text)}
+            >
+              Ask locally
+            </button>
+          ) : (
+            <small>Ask runs locally</small>
+          )}
+          {(!chat.analysisEnabled || preview) && (
+            <button
+              type="button"
+              aria-expanded={preview}
+              className={css.link}
+              disabled={!text.trim()}
+              onClick={() => {
+                show(!preview);
+                share(privateDefaults);
+              }}
+            >
+              {preview ? "Close AI preview" : "Preview AI follow-up"}
+            </button>
+          )}
           {turns.length > 0 && (
             <button type="button" className={css.link} onClick={reset}>
               Clear chat
@@ -466,7 +478,7 @@ export function FollowUp({
         </div>
       </form>
       {context && (
-        <div className={css.preview}>
+        <div ref={promptPreview} className={css.preview}>
           <strong>Choose optional context</strong>
           {(
             [
@@ -513,6 +525,7 @@ export function FollowUp({
         </div>
       )}
       <div className={css.hints}>
+        <small>Try a local question</small>
         {suggestedQuestions.map((q, i) =>
           i === 2 && !study.timeline.length ? null : (
             <button

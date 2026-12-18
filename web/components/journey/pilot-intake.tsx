@@ -14,6 +14,8 @@ import { type Study, prepareStudy, count } from "@/lib/domain/adaptive-review";
 import { AdaptiveSetup } from "./adaptive-setup";
 import { ColumnAdvice } from "./pilot-guide";
 import { applyColumns } from "@/lib/domain/guide-evidence";
+import { RecipeImport } from "./pilot-recipe";
+import type { RecipeScenario } from "@/lib/domain/pilot-recipe";
 import a from "./adaptive.module.css";
 
 type Ready = {
@@ -22,6 +24,8 @@ type Ready = {
   data?: Dataset;
   csv?: PilotCsv;
   mapping?: Mapping;
+  recipe?: RecipeScenario;
+  mixPending?: boolean;
 };
 function restore(study: Study): Ready {
   if ("data" in study)
@@ -48,7 +52,7 @@ export function PilotIntake({
   analysisEnabled: boolean;
   exhausted: boolean;
   onExhausted: () => void;
-  onReview: (study: Study) => void;
+  onReview: (study: Study, recipe?: RecipeScenario) => void;
   initialReview?: Study;
   onCancel?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -119,6 +123,7 @@ export function PilotIntake({
     !form.proposal.trim() && "decision requested",
     !form.success.trim() && "definition of success",
     file.kind !== "ready" && "a valid CSV",
+    file.kind === "ready" && file.mixPending && "a case mix answer",
     file.kind === "ready" &&
       file.mapping &&
       !confirmed &&
@@ -159,7 +164,12 @@ export function PilotIntake({
         PILOT_HEADERS.join(",")
           ? parsePilotCsv(templateText)
           : undefined;
-      if (id === sequence.current)
+      if (id === sequence.current) {
+        if (
+          previous &&
+          (previous.recipe || previous.data?.sha256 !== data.sha256)
+        )
+          setForm((current) => ({ ...current, comparable: null }));
         setFile({
           kind: "ready",
           data,
@@ -167,6 +177,7 @@ export function PilotIntake({
           filename: upload.name,
           mapping: csv ? undefined : suggestMapping(data),
         });
+      }
     } catch (e) {
       if (id === sequence.current)
         setFile({
@@ -198,7 +209,7 @@ export function PilotIntake({
           : await reviewPilot(form, file.csv!);
       if (id === sequence.current) {
         setProcessing(false);
-        onReview(result);
+        onReview(result, file.recipe);
       }
     } catch (e) {
       if (id === sequence.current) {
@@ -357,6 +368,27 @@ export function PilotIntake({
             </details>
           </div>
         </div>
+        {file.kind === "ready" && file.data && !processing && (
+          <RecipeImport
+            key={file.data.sha256}
+            data={file.data}
+            apply={({ mapping, criteria, initiative, scenario }) => {
+              setFile({
+                ...file,
+                mapping: {
+                  ...(file.mapping ?? suggestMapping(file.data!)),
+                  ...mapping,
+                },
+                recipe: scenario,
+                mixPending: true,
+              });
+              setTargets(criteria);
+              setForm(initiative);
+              confirm(false);
+              setError("");
+            }}
+          />
+        )}
         {file.kind === "ready" && file.csv && !file.mapping && (
           <p className={styles.notice}>
             Template detected. The standard review checks routine and complex
@@ -465,20 +497,29 @@ export function PilotIntake({
                   id="pilot-mix"
                   aria-describedby="pilot-mix-help"
                   value={
-                    form.comparable === null
-                      ? "unknown"
-                      : String(form.comparable)
+                    file.kind === "ready" && file.mixPending
+                      ? ""
+                      : form.comparable === null
+                        ? "unknown"
+                        : String(form.comparable)
                   }
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    if (file.kind === "ready" && file.mixPending)
+                      setFile({ ...file, mixPending: false });
                     setForm({
                       ...form,
                       comparable:
                         e.target.value === "unknown"
                           ? null
                           : e.target.value === "true",
-                    })
-                  }
+                    });
+                  }}
                 >
+                  {file.kind === "ready" && file.mixPending && (
+                    <option value="" disabled>
+                      Choose for this CSV
+                    </option>
+                  )}
                   <option value="unknown">Unknown</option>
                   <option value="true">Yes</option>
                   <option value="false">No</option>

@@ -1,11 +1,6 @@
+import type { GuideStudy } from "@/lib/domain/guide-study";
 import { suggestArms, suggestOutcomes } from "./adaptive-import";
-import type {
-  Dataset,
-  Mapping,
-  AdaptiveReview,
-  Pair,
-  Measure,
-} from "./adaptive";
+import type { Dataset, Mapping, Pair, Measure } from "./adaptive";
 import { answerQuestion, missing, sensitivity } from "./adaptive-questions";
 import { change } from "./adaptive-review";
 import type { GuideContext, GuideResult } from "./pilot-guide";
@@ -30,7 +25,7 @@ export const privateDefaults: Sharing = {
   time: false,
 };
 
-export function pairs(study: AdaptiveReview) {
+export function pairs(study: GuideStudy) {
   return [
     study.overall,
     ...study.primary.groups,
@@ -38,7 +33,7 @@ export function pairs(study: AdaptiveReview) {
     ...study.timeline,
   ];
 }
-export function labelFor(study: AdaptiveReview, g: Pair) {
+export function labelFor(study: GuideStudy, g: Pair) {
   if (g === study.overall) return "Overall";
   if (study.timeline.includes(g)) return g.label;
   const dim = [study.primary, ...study.alternatives].find((v) =>
@@ -104,7 +99,7 @@ function named(groups: Pair[], q: string) {
   return groups.filter((p) => norm.includes(" " + p.label.toLowerCase() + " "));
 }
 export function localReply(
-  study: AdaptiveReview,
+  study: GuideStudy,
   groups: Pair[],
   question: string,
   previous?: Turn,
@@ -175,7 +170,7 @@ function numbers(m: Measure | null, share: boolean) {
 // Always include overall counts and the referenced groups. Prefer explicit
 // matches, missing intervals and large changes to arbitrary source order.
 export function questionContext(
-  study: AdaptiveReview,
+  study: GuideStudy,
   groups: Pair[],
   raw: string,
   sharing: Sharing,

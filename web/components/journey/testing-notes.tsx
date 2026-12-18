@@ -10,7 +10,7 @@ export function TestingNotes({ visitorReviews }: { visitorReviews: boolean }) {
       <div className="journey-tests-body">
         <p>
           {visitorReviews
-            ? "Search runs on this device. Ask the evidence sends your question and case passages to OpenAI. Live review uses the full original example. For your own pilot, optional AI analysis uses outcome counts and your case mix selection. Each requires your request and shares the site’s allowance."
+            ? "Search runs on this device. Ask the evidence sends your question and case passages to OpenAI. Live review uses the full original example. For your own pilot, optional AI analysis uses outcome counts and your case mix selection. Column advice and Chat send only the details you preview and approve. All AI requests share the site’s allowance."
             : "Explore three prewritten examples or check your own pilot CSV. Search and CSV calculations run on this device. The hosted examples below are from earlier runs."}
         </p>
         <section>

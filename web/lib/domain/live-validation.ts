@@ -24,3 +24,9 @@ export function validateGuide(value: unknown, schema: object) {
   guide ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
   return guide(value);
 }
+
+let recipe: ValidateFunction | undefined;
+export function validateRecipe(value: unknown, schema: object) {
+  recipe ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
+  return recipe(value);
+}

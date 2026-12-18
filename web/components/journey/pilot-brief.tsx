@@ -39,6 +39,8 @@ import {
   investmentContext,
   type Study,
 } from "@/lib/domain/adaptive-review";
+import { ExecutiveReport } from "./executive-report";
+import type { Book } from "@/lib/domain/pilot-outcomes";
 import { money } from "../review/review-format";
 import styles from "./pilot.module.css";
 
@@ -102,7 +104,11 @@ export function PilotBrief({
   fields,
   valueDraft = blankValue,
   onScenario,
+  book,
+  entryDirty,
 }: {
+  book?: Book;
+  entryDirty: boolean;
   active: boolean;
   analysis: PilotResult | null;
   study: Study;
@@ -115,18 +121,20 @@ export function PilotBrief({
     RationaleAffirmation | BusinessAffirmation | null
   >(null);
   const [error, setError] = useState("");
+  const [report, showReport] = useState<{ date: string; book?: Book }>();
   const [requested, setRequested] = useState(false);
   const [issue, setIssue] = useState<DecisionIssue>();
   const feedback = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     setRequested(false);
+    showReport(undefined);
     setError("");
     setIssue(undefined);
   }, [active, fields, valueDraft]);
   useEffect(() => {
     if (requested || error)
-      feedback.current?.scrollIntoView({ block: "nearest" });
+      feedback.current?.scrollIntoView({ block: "center" });
   }, [requested, error]);
   useEffect(() => {
     if (issue)
@@ -205,6 +213,13 @@ export function PilotBrief({
               value,
             )
           : pilotRecord(study, fields, decision, timeAffirmation, analysis);
+      if (
+        (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+        "report"
+      ) {
+        if (!entryDirty) showReport({ date: record.exported_at, book });
+        return;
+      }
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(record, null, 2)], {
           type: "application/json",
@@ -412,6 +427,36 @@ export function PilotBrief({
           </button>
         </section>
       </div>
+      <div className={styles.notice}>
+        <strong>Executive report</strong>
+        <p>
+          Preview the decision, evidence, scenario and limitations before
+          printing or saving a PDF.{" "}
+          {book?.months.length
+            ? "Includes recorded outcomes for this scenario. "
+            : ""}
+          {entryDirty && "Record or cancel the unfinished outcome entry first."}
+        </p>
+        <button
+          type="submit"
+          value="report"
+          disabled={pending || !!invalid || entryDirty}
+        >
+          Preview executive report
+        </button>
+      </div>
+      {report && !pending && !invalid && (
+        <ExecutiveReport
+          study={study}
+          fields={fields}
+          decision={decision}
+          value={value}
+          book={report.book}
+          analysis={analysis}
+          date={report.date}
+          close={() => showReport(undefined)}
+        />
+      )}
       <div className="action-bar">
         <p className="fine" id="pilot-disclosure">
           {"data" in study
