@@ -68,6 +68,11 @@ test("narrow evidence has both directions within reach, with scenario edits reta
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/demo");
+  const selector = page.getByLabel("Example case", { exact: true });
+  await expect(selector).toBeVisible();
+  expect(
+    await selector.evaluate((el) => el.getBoundingClientRect().height),
+  ).toBeGreaterThanOrEqual(44);
   const open = page.getByRole("button", { name: "Review this proposal" });
   await expect(open).toBeInViewport({ ratio: 1 });
   await open.click();

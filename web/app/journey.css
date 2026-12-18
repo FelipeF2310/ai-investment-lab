@@ -173,6 +173,10 @@
   background: var(--color-surface);
   border-radius: var(--radius-control);
 }
+/* Native WebKit menus can ignore min-height and render at 22px. */
+.connected-journey select:where(:not([multiple], [size])) {
+  height: max(44px, 3.125rem);
+}
 .connected-journey input {
   font-variant-numeric: tabular-nums;
 }
@@ -272,6 +276,7 @@
   font-weight: 600;
 }
 .connected-journey .case-navigation select {
+  height: max(44px, 2.75rem);
   width: 100%;
   padding: 10px;
   background: var(--rail-selected);
@@ -462,7 +467,7 @@
   }
 }
 .connected-journey .journey-overview .journey-opening h1 {
-  max-width: 23ch;
+  max-width: 20ch;
 }
 @media (min-width: 1181px) {
   .connected-journey .journey-overview .journey-opening h1 {
