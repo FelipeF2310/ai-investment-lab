@@ -247,9 +247,9 @@ export function EvidenceAnswer({
           <div>
             <h3>Want a cited answer?</h3>
             <p id={note} className={styles.note}>
-              Only “Ask the evidence” sends this question and public case
-              evidence to OpenAI. Leave out personal information. Questions and
-              live reviews share one request per minute across the site.
+              “Ask the evidence” sends your question and public evidence to
+              OpenAI. Omit personal data. All visitors share one AI request per
+              minute.
             </p>
           </div>
           {state.mode === "pending" ? (

@@ -80,6 +80,8 @@ type Props = {
   study: LocalReview;
   active: boolean;
   enabled: boolean;
+  exhausted: boolean;
+  onExhausted: () => void;
   result: PilotResult | null;
   onResult: (result: PilotResult) => void;
 };
@@ -88,6 +90,8 @@ export function PilotAnalysis({
   study,
   active,
   enabled,
+  exhausted,
+  onExhausted,
   result,
   onResult,
 }: Props) {
@@ -119,6 +123,8 @@ export function PilotAnalysis({
       <RequestAnalysis
         key={study.input_sha256}
         study={study}
+        exhausted={exhausted}
+        onExhausted={onExhausted}
         onResult={(answer, focusResult) => {
           justReceived.current = focusResult;
           onResult(answer);
@@ -186,8 +192,9 @@ type RequestState =
 function RequestAnalysis({
   study,
   onResult,
-}: {
-  study: LocalReview;
+  exhausted,
+  onExhausted,
+}: Pick<Props, "study" | "exhausted" | "onExhausted"> & {
   onResult: (result: PilotResult, focusResult: boolean) => void;
 }) {
   const [consent, setConsent] = useState(false);
@@ -215,7 +222,8 @@ function RequestAnalysis({
   }
 
   async function send() {
-    if (!consent || !disclosure.current?.open || pending.current) return;
+    if (exhausted || !consent || !disclosure.current?.open || pending.current)
+      return;
     const ctrl = new AbortController();
     pending.current = ctrl;
     setConsent(false);
@@ -248,6 +256,11 @@ function RequestAnalysis({
       if (!disclosure.current?.open) return cancel();
       if (!response.ok) {
         const code = json?.error;
+        if (code === "exhausted") {
+          onExhausted();
+          setState({ kind: "idle" });
+          return;
+        }
         setState({
           kind: "error",
           message:
@@ -298,22 +311,37 @@ function RequestAnalysis({
         identify people or the data is sensitive.
       </p>
       <p className={styles.note}>
-        All visitors share one AI request per minute. There are no automatic
-        retries. Closing this panel or leaving Evidence stops waiting but cannot
-        recall data already sent.
+        All visitors share a limited allowance and one request per minute. Each
+        retry needs your consent. Closing this panel or leaving Evidence stops
+        waiting but cannot recall data already sent.
       </p>
+      <div role="status" className={styles.note}>
+        {busy && "Waiting for AI analysis…"}
+        {state.kind === "cancelled" &&
+          "Request cancelled. Data already sent cannot be recalled."}
+      </div>
+      {(exhausted || state.kind === "error") && (
+        <p role="alert" className={styles.error}>
+          {state.kind === "error" ? state.message : failures.exhausted} You can
+          continue to the value scenario without AI.
+        </p>
+      )}
       <label className={styles.consent}>
         <input
           type="checkbox"
           checked={consent}
-          disabled={busy}
+          disabled={busy || exhausted}
           aria-describedby={notice}
           onChange={(event) => setConsent(event.currentTarget.checked)}
         />
         I agree to share these counts and case mix with OpenAI.
       </label>
       <div className={styles.actions}>
-        <button type="button" disabled={!consent || busy} onClick={send}>
+        <button
+          type="button"
+          disabled={!consent || busy || exhausted}
+          onClick={send}
+        >
           Send for AI analysis
         </button>
         {busy && (
@@ -322,16 +350,6 @@ function RequestAnalysis({
           </button>
         )}
       </div>
-      <div role="status" className={styles.note}>
-        {busy && "Waiting for AI analysis…"}
-        {state.kind === "cancelled" &&
-          "Request cancelled. Data already sent cannot be recalled."}
-      </div>
-      {state.kind === "error" && (
-        <p role="alert" className={styles.error}>
-          {state.message} Your local review is still available.
-        </p>
-      )}
     </details>
   );
 }

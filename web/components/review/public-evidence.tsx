@@ -85,9 +85,12 @@ function CaseSearch({
   const heading = useId();
   const help = useId();
   const input = useRef<HTMLInputElement>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+  const searchPosition = useRef<number | null>(null);
   const pending = useRef<AbortController | null>(null);
   const sequence = useRef(0);
   const [query, setQuery] = useState("");
+  const [resultsFirst, setResultsFirst] = useState(false);
   const [state, setState] = useState<SearchState>({ status: "idle" });
   // Keep one previous completed question in this case only. Nothing goes
   // into browser storage, a decision export, or the next model request.
@@ -100,6 +103,7 @@ function CaseSearch({
     pending.current?.abort();
     if (state.status === "ready" && state.answer) rememberAnswer();
     else setPrevious(null);
+    searchPosition.current = window.scrollY;
     setQuery(saved.question);
     setState(saved);
   }
@@ -113,11 +117,39 @@ function CaseSearch({
     return () => pending.current?.abort();
   }, [active]);
 
+  function revealFeedback() {
+    const focused = document.activeElement;
+    const block = feedback.current;
+    if (!block) return;
+    block.scrollIntoView({ block: "nearest" });
+    // On short screens, keep the active search field or suggestion in view.
+    if (
+      focused &&
+      block.parentElement?.contains(focused) &&
+      focused.getBoundingClientRect().top < 0
+    )
+      focused.scrollIntoView({ block: "nearest" });
+  }
+
+  // Reveal the result and optional send action above the sticky Continue bar.
+  // Never move focus, follow a user who scrolled away, or jump on view restore.
+  useLayoutEffect(() => {
+    if (active && state.status === "loading") return;
+    if (
+      active &&
+      (state.status === "ready" || state.status === "error") &&
+      searchPosition.current === window.scrollY
+    )
+      revealFeedback();
+    searchPosition.current = null;
+  }, [active, state]);
+
   function edit(value: string) {
     pending.current?.abort();
     if (value) rememberAnswer();
     else setPrevious(null);
     setQuery(value);
+    if (!value) setResultsFirst(false);
     setState({ status: "idle" });
   }
 
@@ -129,8 +161,10 @@ function CaseSearch({
         state.status === "ready" &&
         state.question === question &&
         state.answer
-      )
+      ) {
+        revealFeedback();
         return;
+      }
       if (previous?.question === question) return restoreAnswer(previous);
     }
     rememberAnswer();
@@ -138,6 +172,7 @@ function CaseSearch({
     const controller = new AbortController();
     const request = ++sequence.current;
     pending.current = controller;
+    searchPosition.current = window.scrollY;
     setQuery(question);
     setState({ status: "loading" });
     try {
@@ -184,48 +219,8 @@ function CaseSearch({
       : []),
   ];
 
-  return (
-    <section
-      id="case-document-search"
-      tabIndex={-1}
-      className={styles.search}
-      aria-labelledby={heading}
-    >
-      <h2 id={heading}>Search case documents</h2>
-      <p id={help} className={styles.help}>
-        Search original passages in this synthetic case. Search runs in your
-        browser and downloads an 8 MB model on first use.
-        {visitor &&
-          " For a cited AI answer, search first, then choose Ask the evidence."}
-      </p>
-      <form
-        className={styles.controls}
-        onSubmit={(event) => {
-          event.preventDefault();
-          void search(query);
-        }}
-      >
-        <input
-          ref={input}
-          type="text"
-          inputMode="search"
-          enterKeyHint="search"
-          aria-label="Search documents"
-          aria-describedby={help}
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="Ask a question or enter keywords"
-          maxLength={200}
-          value={query}
-          onChange={(event) => edit(event.target.value)}
-        />
-        <button
-          type="submit"
-          disabled={!query.trim() || state.status === "loading"}
-        >
-          Search
-        </button>
-      </form>
+  const suggestions = (
+    <>
       <div className={styles.examples}>
         {examples.map((question) => (
           <button
@@ -259,64 +254,116 @@ function CaseSearch({
           Return to previous answer · {previous.question}
         </button>
       )}
-      <p role="status" aria-label="Search status" className={styles.status}>
-        {state.status === "loading" && "Loading the on-device search model…"}
-        {ready && (
-          <>
-            {ready.result.issue ? (
-              <>
-                <strong>Keyword search only.</strong>{" "}
-                {fallback[ready.result.issue]}
-              </>
-            ) : (
-              <strong>On-device AI and keywords.</strong>
-            )}{" "}
-            {count
-              ? `${count === 5 ? "Top 5 passages" : count === 1 ? "1 matching passage" : count + " matching passages"}. Inspect the source to check what it supports.`
-              : "No matching passages. Try a different keyword."}
-          </>
-        )}
+    </>
+  );
+
+  return (
+    <section
+      id="case-document-search"
+      tabIndex={-1}
+      className={styles.search}
+      aria-labelledby={heading}
+    >
+      <h2 id={heading}>Search case documents</h2>
+      <p id={help} className={styles.help}>
+        Search original passages in this synthetic case. Search runs in your
+        browser and downloads an 8 MB model on first use.
+        {visitor &&
+          " For a cited AI answer, search first, then choose Ask the evidence."}
       </p>
-      {state.status === "loading" && (
-        <DownloadProgress progress={state.progress} />
-      )}
-      {ready?.result.issue && (
-        <button
-          type="button"
-          className="source-link"
-          onClick={() => {
-            input.current?.focus();
-            void search(ready.question, true);
-          }}
-        >
-          Retry model download
-        </button>
-      )}
-      {state.status === "error" && (
-        <p role="alert" className={styles.error}>
-          Search couldn’t load this case’s sources. Try Search again or inspect
-          the sources in the comparison below.
-        </p>
-      )}
-      {ready && visitor?.liveBinding && (
-        <EvidenceAnswer
-          key={ready.request}
-          binding={visitor.liveBinding}
-          policy={visitor.policy}
-          packet={packet}
-          question={ready.question}
-          references={ready.references}
-          onSource={onSource}
-          answer={ready.answer}
-          onAnswer={(answer) =>
-            setState((prev) =>
-              prev.status === "ready" && prev.request === ready.request
-                ? { ...prev, answer }
-                : prev,
-            )
-          }
+      <form
+        className={styles.controls}
+        onSubmit={(event) => {
+          event.preventDefault();
+          // On short screens keep typed questions next to the result and consent.
+          // Preserve the suggestion order when the visitor uses a shortcut.
+          setResultsFirst(window.matchMedia("(max-height: 700px)").matches);
+          void search(query);
+        }}
+      >
+        <input
+          ref={input}
+          type="text"
+          inputMode="search"
+          enterKeyHint="search"
+          aria-label="Search documents"
+          aria-describedby={help}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Ask a question or enter keywords"
+          maxLength={200}
+          value={query}
+          onChange={(event) => edit(event.target.value)}
         />
-      )}
+        <button
+          type="submit"
+          disabled={!query.trim() || state.status === "loading"}
+        >
+          Search
+        </button>
+      </form>
+      {!resultsFirst && suggestions}
+      <div ref={feedback}>
+        <p role="status" aria-label="Search status" className={styles.status}>
+          {state.status === "loading" && "Loading the on-device search model…"}
+          {ready && (
+            <>
+              {ready.result.issue ? (
+                <>
+                  <strong>Keyword search only.</strong>{" "}
+                  {fallback[ready.result.issue]}
+                </>
+              ) : (
+                <strong>On-device AI and keywords.</strong>
+              )}{" "}
+              {count
+                ? `${count === 5 ? "Top 5 passages" : count === 1 ? "1 matching passage" : count + " matching passages"}. Check each source.`
+                : "No matching passages. Try a different keyword."}
+            </>
+          )}
+        </p>
+        {state.status === "loading" && (
+          <DownloadProgress progress={state.progress} />
+        )}
+        {ready?.result.issue && (
+          <button
+            type="button"
+            className="source-link"
+            onClick={() => {
+              input.current?.focus();
+              void search(ready.question, true);
+            }}
+          >
+            Retry model download
+          </button>
+        )}
+        {state.status === "error" && (
+          <p role="alert" className={styles.error}>
+            Search couldn’t load this case’s sources. Try Search again or
+            inspect the sources in the comparison below.
+          </p>
+        )}
+        {ready && visitor?.liveBinding && (
+          <EvidenceAnswer
+            key={ready.request}
+            binding={visitor.liveBinding}
+            policy={visitor.policy}
+            packet={packet}
+            question={ready.question}
+            references={ready.references}
+            onSource={onSource}
+            answer={ready.answer}
+            onAnswer={(answer) =>
+              setState((prev) =>
+                prev.status === "ready" && prev.request === ready.request
+                  ? { ...prev, answer }
+                  : prev,
+              )
+            }
+          />
+        )}
+      </div>
+      {resultsFirst && suggestions}
       {ready && count > 0 && (
         <>
           <ol
@@ -393,7 +440,7 @@ function CaseSearch({
             2026. The model reviewed the supplied evidence separately from this
             search. Your decision stays yours.{" "}
             <a
-              href="https://github.com/FelipeF2310/ai-investment-lab/blob/codex/evidence-portfolio/tasks/B04-B05_live_review.md#subsequent-actual-acceptance-december-2-2026"
+              href="https://github.com/FelipeF2310/ai-investment-lab/blob/0f988349e1a973c4a49b8841516fb1f0da1830b2/tasks/B04-B05_live_review.md#subsequent-actual-acceptance-december-2-2026"
               target="_blank"
               rel="noopener noreferrer"
             >

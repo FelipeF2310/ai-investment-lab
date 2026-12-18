@@ -1,6 +1,7 @@
 // These are historical checks on named synthetic cases, never the current run.
-const notes =
-  "https://github.com/FelipeF2310/ai-investment-lab/blob/codex/evidence-portfolio/tasks/THURSDAY_DELIVERY_2026_12_03.md";
+const release =
+  "https://github.com/FelipeF2310/ai-investment-lab/blob/0f988349e1a973c4a49b8841516fb1f0da1830b2";
+const notes = release + "/tasks/THURSDAY_DELIVERY_2026_12_03.md";
 
 export function TestingNotes({ visitorReviews }: { visitorReviews: boolean }) {
   return (
@@ -9,8 +10,8 @@ export function TestingNotes({ visitorReviews }: { visitorReviews: boolean }) {
       <div className="journey-tests-body">
         <p>
           {visitorReviews
-            ? "Search runs on this device. Ask the evidence sends one question and relevant passages to OpenAI. A live review examines the entire original case. Both require your request and share a limited allowance."
-            : "Search runs on this device. This version has three prewritten assessments. The hosted examples below are from earlier runs."}
+            ? "Search runs on this device. Ask the evidence sends your question and case passages to OpenAI. Live review uses the full original example. For your own pilot, optional AI analysis uses outcome counts and your case mix selection. Each requires your request and shares the site’s allowance."
+            : "Explore three prewritten examples or check your own pilot CSV. Search and CSV calculations run on this device. The hosted examples below are from earlier runs."}
         </p>
         <section>
           <h3>Software checks</h3>
@@ -55,6 +56,18 @@ export function TestingNotes({ visitorReviews }: { visitorReviews: boolean }) {
           >
             Inspect the review and question results ↗
           </a>
+          <p>
+            In a separate synthetic pilot CSV, the model flagged a 16-point
+            decline for complex cases despite a 0.2-point overall gain. We
+            checked all four cited rows against the CSV.
+          </p>
+          <a
+            href={notes + "#hosted-pilot-analysis"}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Inspect the CSV analysis results ↗
+          </a>
         </section>
         <section>
           <h3>A failure we fixed</h3>
@@ -82,7 +95,7 @@ export function TestingNotes({ visitorReviews }: { visitorReviews: boolean }) {
             pending.
           </p>
           <a
-            href="https://github.com/FelipeF2310/ai-investment-lab/blob/codex/evidence-portfolio/docs/06_demo_and_interview.md"
+            href={release + "/docs/06_demo_and_interview.md"}
             target="_blank"
             rel="noopener noreferrer"
           >

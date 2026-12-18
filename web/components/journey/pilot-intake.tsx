@@ -239,8 +239,8 @@ export function PilotIntake({
                 <option value="false">No</option>
               </select>
               <p className="fine" id="pilot-mix-help">
-                Consider whether both processes handled similar types of cases
-                at similar levels of difficulty.
+                Compare the types and difficulty of cases. You can continue with
+                No or Unknown, but expansion requires a comparable mix.
               </p>
             </div>
           </fieldset>
@@ -250,9 +250,10 @@ export function PilotIntake({
           >
             <h2 id="pilot-upload-title">Add your pilot results</h2>
             <p>
-              Enter three counts in each template row. Staff minutes are
-              optional. Leave unknown minutes blank. Use 0 only if you measured
-              zero.
+              Enter three counts in each row. You can review results without
+              staff minutes, but expansion requires all four time columns for
+              every group. Leave unknown minutes blank. Use 0 only if you
+              measured zero.
             </p>
             <details className={styles.guide}>
               <summary>How to fill in the template</summary>
@@ -356,8 +357,8 @@ export function PilotIntake({
         {initialReview && (
           <p className={styles.notice}>
             <strong>Changing inputs starts a new assessment.</strong> You will
-            be asked before replacing your assumptions and decision. Cancel
-            edits to keep your existing review.
+            be asked before clearing your assumptions, decision and any AI
+            analysis. Cancel edits to keep your existing review.
           </p>
         )}
         <div className="action-bar">

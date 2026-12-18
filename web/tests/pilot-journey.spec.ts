@@ -355,3 +355,45 @@ test("edits preserve a decision on cancel or unchanged inputs and isolate a conf
   await button(page, "Value scenario").click();
   await expect(page.getByLabel("Monthly cases")).toHaveValue("");
 });
+
+test("a narrow review explains missing time, focuses a blank rationale and reveals export feedback", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo");
+  await enter(page);
+  await expect(
+    page.getByText(/expansion requires all four time columns/),
+  ).toBeVisible();
+  await openReview(page, clean.replace("650,80,10,0", "650,,10,0"));
+  await expect(page.getByText(/Complete the staff time records/)).toBeVisible();
+  await button(page, "Decision brief").click();
+  const action = page.getByLabel("Next step", { exact: true });
+  await expect(action.locator('option[value="expand"]')).toBeDisabled();
+  await action.selectOption("retain");
+  const reason = page.getByLabel("Rationale", { exact: true });
+  await reason.fill("   ");
+  await page
+    .getByLabel("What would change your decision?")
+    .fill("Verify staff time.");
+  await page.getByLabel("Next review owner role").fill("Operations");
+  await page.getByLabel("Next review date").fill("2027-01-20");
+  await button(page, "Export JSON record").focus();
+  await page.keyboard.press("Enter");
+  await expect(reason).toBeFocused();
+  await expect(reason).toHaveAccessibleDescription(
+    "Add a rationale for your action.",
+  );
+  await reason.fill("Missing review minutes.");
+  const record = await download(page);
+  expect(record.decision.rationale).toBe("Missing review minutes.");
+  // The browser may still cancel a requested download.
+  expect(
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event("beforeunload", { cancelable: true })),
+    ),
+  ).toBe(false);
+  await expect(page.getByText(/Download requested/)).toBeInViewport({
+    ratio: 1,
+  });
+});

@@ -230,3 +230,39 @@ test("cancel, timeout and switching to examples discard a delayed CSV analysis",
   await expect(send(page)).toBeDisabled();
   expect(posts).toHaveLength(3);
 });
+
+test("an exhausted allowance leaves a visible route past AI on mobile", async ({
+  page,
+  posts,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  await consent(page).check();
+  // Reproduce sending just above the sticky Continue bar.
+  await send(page).evaluate((el) => el.scrollIntoView({ block: "end" }));
+  await page.evaluate(() => window.scrollBy(0, 96));
+  await send(page).click();
+  await expect.poll(() => posts.length).toBe(1);
+  await posts[0].fulfill({ status: 429, json: { error: "exhausted" } });
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toContainText("shared AI allowance is used up");
+  await expect(alert).toContainText(
+    "continue to the value scenario without AI",
+  );
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  const next = button(page, "Continue to value scenario");
+  const message = (await alert.boundingBox())!;
+  expect(message.y + message.height).toBeLessThanOrEqual(
+    (await next.boundingBox())!.y,
+  );
+  await expect(consent(page)).toBeDisabled();
+  await expect(send(page)).toBeDisabled();
+  await next.click();
+  await expect(page.getByLabel("Monthly cases", { exact: true })).toBeVisible();
+  await button(page, "Back to evidence").click();
+  await panel(page).click();
+  await expect(alert).toContainText("shared AI allowance is used up");
+  await expect(consent(page)).toBeDisabled();
+  await expect(send(page)).toBeDisabled();
+  expect(posts).toHaveLength(1);
+});

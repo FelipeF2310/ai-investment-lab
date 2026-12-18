@@ -76,8 +76,8 @@ section.panel {
   margin-top: 8px;
 }
 
-.actions + .note:not(:empty) {
-  margin-top: 12px;
+.panel [role="status"]:not(:empty) {
+  margin-bottom: 12px;
 }
 
 .error {

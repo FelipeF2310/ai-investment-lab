@@ -24,7 +24,7 @@ export function CaseNavigator({
   const [local, setLocal] = useState(false);
   const [hasLocalWork, setHasLocalWork] = useState(false);
   const selector = useRef<HTMLSelectElement>(null);
-  const previousSelection = useRef(selected);
+  const previousSelection = useRef<string | null>(selected);
   const previousInitial = useRef(initialPacketId);
 
   useEffect(() => {
@@ -35,8 +35,8 @@ export function CaseNavigator({
   }, [initialPacketId]);
 
   useEffect(() => {
-    const onHistory = () => {
-      setLocal(false);
+    const onHistory = (event: PopStateEvent) => {
+      setLocal(connected && event.state?.ailPilot === true);
       const query = new URL(window.location.href).searchParams;
       const id = query.get("packet") ?? "quality-regression";
       const version = query.get("packet_version");
@@ -51,14 +51,19 @@ export function CaseNavigator({
     };
     window.addEventListener("popstate", onHistory);
     return () => window.removeEventListener("popstate", onHistory);
-  }, [workspaces]);
+  }, [connected, workspaces]);
 
   useEffect(() => {
-    if (previousSelection.current === selected) return;
-    previousSelection.current = selected;
-    // The prior case renders no DOM; retain keyboard context at its replacement.
-    selector.current?.focus();
-  }, [selected]);
+    const visible = local ? null : selected;
+    if (previousSelection.current === visible) return;
+    previousSelection.current = visible;
+    if (local) return;
+    // The previous page can be much longer. Reset after native scroll restoration.
+    selector.current?.focus({ preventScroll: connected });
+    if (!connected) return;
+    const frame = requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => cancelAnimationFrame(frame);
+  }, [connected, local, selected]);
 
   const choose = (id: string) => {
     if (id === selected) return;
@@ -71,12 +76,17 @@ export function CaseNavigator({
     setSelected(id);
   };
 
+  function openPilot() {
+    // Back returns to this example. Never put the visitor's inputs in history.
+    // A reload can retain the current entry after clearing the in-memory view.
+    if (window.history.state?.ailPilot !== true)
+      window.history.pushState({ ailPilot: true }, "");
+    setLocal(true);
+  }
+
   function returnToCases() {
-    setLocal(false);
-    requestAnimationFrame(() => {
-      selector.current?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
-    });
+    if (window.history.state?.ailPilot === true) window.history.back();
+    else setLocal(false);
   }
 
   const navigation = (
@@ -98,21 +108,22 @@ export function CaseNavigator({
         </select>
       </div>
       {connected && (
-        <button
-          className="pilot-entry"
-          type="button"
-          onClick={() => setLocal(true)}
-        >
+        <button className="pilot-entry" type="button" onClick={openPilot}>
           {hasLocalWork ? "Resume local review" : "Use your own CSV"}
         </button>
       )}
       {presentation || connected ? (
         <details className="design-draft-help">
-          <summary>Drafts stay in this tab</summary>
+          <summary>How to keep your work</summary>
           <p id="case-navigation-help">
-            Switching cases keeps your work in this tab. Save example drafts
-            manually. For your own CSV, export the decision before reloading or
-            closing the tab.
+            Switching cases keeps your work in this tab. In Decision brief, use
+            “Save local draft” for a prewritten example and “Restore stored
+            draft” after reloading.{" "}
+            {publicDemo &&
+              workspaces.some((data) => !!data.liveBinding) &&
+              "Export live decisions before leaving the current run. "}
+            {connected &&
+              "CSV drafts stay in memory only. Export your decision before reloading or closing the tab."}
           </p>
         </details>
       ) : (

@@ -10,6 +10,10 @@ The three-case authored application is implemented in `web/`, including shared c
 4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
+### Visitor journey audit
+
+The [December 17 audit](../tasks/THURSDAY_DELIVERY_2026_12_03.md#visitor-journey-audit) covers example navigation, local data entry, optional AI consent, failure recovery and export. Check the candidate separately from the hosted release below. Next, observe whether a first-time reviewer can tell what leaves the device, recover from unavailable AI and keep a copy of a decision without prompting. Agent inspection and automated journeys do not answer that question.
+
 ### Optional AI analysis of pilot quality
 
 The [consent and quality comparison slice](../tasks/THURSDAY_DELIVERY_2026_12_03.md#optional-pilot-analysis) builds on the verified local CSV review at `7ff1d49` in draft #13. Preview the four groups and case mix before sharing. Keep provider execution inside the existing visitor allowance, with separate disclosure, citations and export. Withholding, cancellation, mismatches and retry passed under controlled responses. The [hosted pilot check](../tasks/THURSDAY_DELIVERY_2026_12_03.md#hosted-pilot-analysis) at `15a3bd8` confirmed a single live analysis and four cited rows. Next, observe a first-time reviewer interpreting the consent boundary, checking the subgroup change and exporting a decision. Broader model quality remains unmeasured.

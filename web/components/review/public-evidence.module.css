@@ -29,6 +29,11 @@
   min-width: 0;
 }
 
+.controls input,
+.search button {
+  scroll-margin-top: 4px;
+}
+
 .progress {
   display: flex;
   align-items: center;

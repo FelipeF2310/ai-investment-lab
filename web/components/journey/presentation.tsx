@@ -41,7 +41,7 @@ function assessment(data: ReviewWorkspace, liveNotice?: string) {
       tone: "live",
       title: liveNotice ?? actionLabels[data.review.proposed_action as Action],
       reason: liveNotice
-        ? "You can still inspect the sources and edit your brief. Manage the review in Evidence."
+        ? "You can keep editing. To save or export, finish the live review in Evidence or switch back to Authored example."
         : data.review.action_rationale,
       question: data.packet.decision.question,
       entry: liveNotice ? "Go to review controls" : "Inspect the live findings",
@@ -139,8 +139,7 @@ export function JourneyOverview({
         </p>
         <h1>From AI pilot results to a decision you can defend.</h1>
         <p className="journey-lead">
-          You’re deciding how far to roll out an AI assistant. Check the pilot
-          results, change a cost assumption and write your own decision brief.
+          Check the pilot results, test costs and write your decision brief.
         </p>
         <div className="journey-shortcuts">
           <button
@@ -158,22 +157,26 @@ export function JourneyOverview({
                 className="source-link"
                 onClick={() => onNavigate(0, "#case-document-search")}
               >
-                Ask the evidence
+                Search this case
               </button>
-              <button
-                type="button"
-                className="source-link"
-                onClick={() =>
-                  onNavigate(
-                    0,
-                    data.liveRun ? "#ai-review-details" : "#review-mode-title",
-                  )
-                }
-              >
-                {data.liveRun
-                  ? "Inspect AI review details"
-                  : "Explore live AI review"}
-              </button>
+              {!liveNotice && (
+                <button
+                  type="button"
+                  className="source-link"
+                  onClick={() =>
+                    onNavigate(
+                      0,
+                      data.liveRun
+                        ? "#ai-review-details"
+                        : "#review-mode-title",
+                    )
+                  }
+                >
+                  {data.liveRun
+                    ? "Inspect AI review details"
+                    : "Explore live AI review"}
+                </button>
+              )}
             </>
           )}
         </div>

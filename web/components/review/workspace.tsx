@@ -272,6 +272,13 @@ export function Workspace({
       } else if (target) {
         target.tabIndex = -1;
         target.focus();
+        // Native centering can crop the assessment label above the verdict.
+        if (
+          connected &&
+          stage > 0 &&
+          window.matchMedia("(max-height: 700px)").matches
+        )
+          target.closest(".section-intro")?.scrollIntoView({ block: "start" });
       }
     }
   }, [stage]);
@@ -702,7 +709,11 @@ export function Workspace({
           <a
             className="brand"
             href="#review-stage"
-            onClick={() => navigate(-1)}
+            onClick={(event) => {
+              event.preventDefault();
+              navigate(-1);
+              window.scrollTo(0, 0);
+            }}
           >
             AI Investment Lab<small>Evidence to decision</small>
           </a>
@@ -713,7 +724,7 @@ export function Workspace({
             <br />
             {publicDemo ? (
               <a
-                href="https://github.com/FelipeF2310/ai-investment-lab/tree/codex/evidence-portfolio"
+                href="https://github.com/FelipeF2310/ai-investment-lab/tree/0f988349e1a973c4a49b8841516fb1f0da1830b2"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -1275,7 +1286,25 @@ export function Workspace({
             )}
           </section>
           {stage >= 0 && (
-            <div className="action-bar">
+            <div
+              className={
+                connected && stage < 2
+                  ? "action-bar journey-transition"
+                  : "action-bar"
+              }
+            >
+              {connected && stage < 2 && (
+                <button
+                  type="button"
+                  onClick={() => navigate(stage - 1)}
+                  aria-label={
+                    stage === 0 ? "Back to overview" : "Back to evidence"
+                  }
+                >
+                  Back
+                  <span>{stage === 0 ? " to overview" : " to evidence"}</span>
+                </button>
+              )}
               <span className="fine">
                 {stage === 0
                   ? "Inspect the evidence before testing the investment assumptions."

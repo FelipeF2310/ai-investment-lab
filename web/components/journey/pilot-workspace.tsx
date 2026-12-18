@@ -181,6 +181,17 @@ function PilotSession({
   const [stage, setStage] = useState(-1);
   const [editing, setEditing] = useState(false);
   const reviewing = study && !editing;
+  const [intakeDirty, setIntakeDirty] = useState(false);
+  const [exhausted, setExhausted] = useState(false);
+  const hasWork = !!study || intakeDirty;
+  useEffect(() => onDirtyChange(hasWork), [hasWork, onDirtyChange]);
+  useEffect(() => {
+    // A requested download can be cancelled. Only clearing removes the tab copy.
+    if (!hasWork) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasWork]);
   const [fields, setFields] = useState(blankScenario);
   const heading = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -196,7 +207,9 @@ function PilotSession({
     if (study && next.input_sha256 !== study.input_sha256) {
       if (
         !window.confirm(
-          "Start a new review with these inputs? This clears the previous assumptions and decision. Cancel to keep editing or return to the existing review.",
+          "Start a new review with these inputs? This clears the previous assumptions and decision" +
+            (analysis ? " and the AI analysis in this tab" : "") +
+            ". Cancel to keep editing or return to the existing review.",
         )
       )
         return;
@@ -205,13 +218,15 @@ function PilotSession({
     }
     setStudy(next);
     setEditing(false);
-    onDirtyChange(true);
     setStage(0);
   }
   function clear() {
     if (
       window.confirm(
-        "Clear this initiative, CSV, assumptions and decision from the tab? This cannot be undone.",
+        "Clear this initiative, CSV, assumptions and decision from the tab? This cannot be undone." +
+          (analysisEnabled
+            ? " Any AI analysis in this tab will also be cleared. Data already sent cannot be recalled."
+            : ""),
       )
     )
       onClear();
@@ -291,7 +306,7 @@ function PilotSession({
                 analysisEnabled={analysisEnabled}
                 initialReview={study}
                 onReview={acceptReview}
-                onDirtyChange={onDirtyChange}
+                onDirtyChange={setIntakeDirty}
                 onCancel={editing ? () => setEditing(false) : undefined}
               />
             )}
@@ -347,6 +362,8 @@ function PilotSession({
                       active={active}
                       result={analysis}
                       onResult={setAnalysis}
+                      exhausted={exhausted}
+                      onExhausted={() => setExhausted(true)}
                     />
                     <PilotEvidence study={study} />
                   </div>

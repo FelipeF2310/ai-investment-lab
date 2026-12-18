@@ -578,8 +578,15 @@ test("live shortcuts focus the right controls and explain execution without impl
   await page.getByRole("link", { name: "Try live AI review" }).click();
   const title = page.getByRole("heading", { name: "Review this case" });
   await expect(title).toBeFocused();
+  await view(page, "Overview");
+  const explore = page.getByRole("button", { name: "Explore live AI review" });
+  await explore.click();
+  await expect(title).toBeFocused();
+  await expect(page.getByText(/Selecting a mode sends nothing/)).toBeVisible();
   await live(page).check();
   await view(page, "Overview");
+  await expect(explore).toHaveCount(0);
+  expect(posts).toHaveLength(0);
   await page.getByRole("button", { name: "Go to review controls" }).click();
   await expect(title).toBeFocused();
   const input = await request(page, posts, "Request live review");
@@ -710,8 +717,13 @@ test("the two portfolio questions separate citations from context and can be rev
     page.getByRole("heading", { name: "A failure we fixed" }),
   ).toBeVisible();
   await expect(page.getByText(/Structured walkthroughs/)).toBeVisible();
-  await askButton(page).click();
+  await expect(
+    page.getByRole("link", { name: /Inspect the CSV analysis results/ }),
+  ).toHaveAttribute("href", /#hosted-pilot-analysis$/);
+  await expect(askButton(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Search this case" }).click();
   await expect(page.locator("#case-document-search")).toBeFocused();
+  await expect(askButton(page)).toHaveCount(0);
   const question = "Why shouldn’t we expand if overall quality improved?";
   const revenue = "How much revenue did this generate?";
   const previous = page.getByRole("button", {
@@ -720,7 +732,13 @@ test("the two portfolio questions separate citations from context and can be rev
   const choose = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await choose(question);
-  await expect(askButton(page)).toBeVisible();
+  await expect(askButton(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: question })).toBeFocused();
+  const ask = await askButton(page).boundingBox();
+  const next = await page
+    .getByRole("button", { name: "Continue to value scenario" })
+    .boundingBox();
+  expect(ask!.y + ask!.height).toBeLessThan(next!.y);
   expect(posts).toHaveLength(0);
   await askButton(page).click();
   await expect.poll(() => posts.length).toBe(1);
@@ -788,4 +806,48 @@ test("the two portfolio questions separate citations from context and can be rev
   await expect(previous).toHaveCount(0);
   await expect(page.getByText("What the AI used")).toHaveCount(0);
   expect(posts).toHaveLength(2);
+});
+
+test("a missing startup script leaves a working retry for the same case", async ({
+  page,
+  posts,
+}) => {
+  const scripts = "**/_next/static/chunks/*.js";
+  await page.route(scripts, (route) => route.abort("connectionreset"));
+  await page.goto("/?packet=missing-evidence");
+  const retry = page.getByRole("link", { name: "reload this page" });
+  await expect(retry).toBeVisible();
+  await page.unroute(scripts);
+  await retry.click();
+  await expect(page.getByLabel("Example case", { exact: true })).toHaveValue(
+    "missing-evidence",
+  );
+  expect(posts).toHaveLength(0);
+});
+
+test("a short screen keeps the typed search and optional send visible during keyword fallback", async ({
+  page,
+  posts,
+}) => {
+  await page.route("**/models/potion-8m-v1.bin", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search this case" }).click();
+  const input = page.getByLabel("Search documents", { exact: true });
+  await input.fill("What costs are included?");
+  await input.press("Enter");
+  await expect(askButton(page)).toBeInViewport({ ratio: 1 });
+  await expect(input).toBeFocused();
+  await expect(input).toBeInViewport({ ratio: 1 });
+  const ask = (await askButton(page).boundingBox())!;
+  const next = (await page
+    .getByRole("button", { name: "Continue to value scenario" })
+    .boundingBox())!;
+  expect(ask.y + ask.height).toBeLessThanOrEqual(next.y);
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(askButton(page)).toHaveCount(0);
+  await expect(input).toBeFocused();
+  expect(posts).toHaveLength(0);
 });

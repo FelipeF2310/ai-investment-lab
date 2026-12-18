@@ -1143,6 +1143,9 @@ html:has(.connected-journey .journey-evidence) {
 .connected-journey .shell > .action-bar button {
   flex-shrink: 0;
 }
+.connected-journey .journey-transition .fine {
+  text-align: center;
+}
 .connected-journey form .action-bar {
   flex-wrap: wrap;
   justify-content: start;
@@ -1330,8 +1333,21 @@ html:has(.connected-journey .journey-evidence) {
   .connected-journey .journey-quality-charts figcaption {
     margin-bottom: 0;
   }
-  .connected-journey #review-stage:has(.journey-evidence) + .action-bar .fine {
+  .connected-journey #review-stage:has(.journey-evidence) + .action-bar .fine,
+  .connected-journey .journey-transition > button span {
     display: none;
+  }
+  .connected-journey .journey-transition {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  .connected-journey .journey-transition > button {
+    padding-inline: 8px;
+  }
+  .connected-journey .journey-transition .fine {
+    grid-area: 1 / 1 / 2 / -1;
+    max-width: none;
   }
   .connected-journey #review-stage:has(.journey-evidence) + .action-bar button {
     width: 100%;
@@ -1667,6 +1683,38 @@ html:has(.connected-journey .journey-evidence) {
   .connected-journey footer span {
     display: block;
     margin-bottom: 8px;
+  }
+}
+@media (max-height: 700px) {
+  .connected-journey .section-intro {
+    scroll-margin-top: 12px;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  /* Overview already identifies the active step and the synthetic data. */
+  .connected-journey .journey-main:has(.journey-opening) .topbar-inner .brand,
+  .connected-journey .journey-opening > .eyebrow {
+    display: none;
+  }
+  .connected-journey:has(.journey-opening) .journey-rail {
+    padding-block: 8px;
+  }
+  .connected-journey:has(.journey-opening) .case-navigation {
+    margin-block: 6px;
+  }
+  .connected-journey .journey-main:has(.journey-opening) .journey-topbar {
+    min-height: 36px;
+    padding-block: 6px;
+  }
+  .connected-journey .shell:has(.journey-opening) {
+    padding-block-start: 12px;
+  }
+  .connected-journey .journey-opening h1 {
+    margin: 0 0 8px;
+    font-size: 1.625rem;
+  }
+  .connected-journey .journey-shortcuts {
+    margin-top: 12px;
   }
 }
 @media (max-width: 350px) {

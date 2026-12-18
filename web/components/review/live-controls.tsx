@@ -62,7 +62,18 @@ export function LiveControls({
           Review this case
         </h2>
       )}
-      <fieldset className="review-mode-options">
+      {visitor && state.mode === "example" && (
+        <p id="review-mode-help" className="fine">
+          Authored example uses a prewritten assessment. Choose Live AI review
+          to see what you can send. Selecting a mode sends nothing.
+        </p>
+      )}
+      <fieldset
+        className="review-mode-options"
+        aria-describedby={
+          visitor && state.mode === "example" ? "review-mode-help" : undefined
+        }
+      >
         <legend className={visitor ? "sr-only" : undefined}>Review mode</legend>
         <label>
           <input
@@ -89,9 +100,9 @@ export function LiveControls({
             <p className="fine">
               Requesting a review sends this synthetic case and its original
               assumptions to OpenAI. Your draft and scenario edits stay local.
-              The demo owner pays. Questions and reviews share one request per
-              minute across the site. Cancellation may still incur a charge. If
-              unavailable, choose Authored example to continue.
+              The demo owner pays. All visitors share one AI request per minute.
+              Cancellation may still incur a charge. If unavailable, choose
+              Authored example to continue.
             </p>
           ) : (
             <p className="fine">

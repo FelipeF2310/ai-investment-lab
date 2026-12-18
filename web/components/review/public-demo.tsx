@@ -28,6 +28,10 @@ export function PublicDemo({ workspaces }: { workspaces: ReviewWorkspace[] }) {
       <main className="shell">
         <h1>AI Investment Lab</h1>
         <p role="status">Opening the synthetic cases…</p>
+        <p>
+          If the cases don’t appear, check your connection and{" "}
+          <a href="">reload this page</a>.
+        </p>
         <noscript>Turn on JavaScript to use the interactive review.</noscript>
       </main>
     );
