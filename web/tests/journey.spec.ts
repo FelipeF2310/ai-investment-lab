@@ -133,7 +133,11 @@ for (const { packet, review, entry, assessment } of cases) {
     await expect(
       page.getByRole("heading", { name: assessment, exact: true }),
     ).toBeVisible();
-    await expect(page.getByText(/authored|prewritten/i).first()).toBeVisible();
+    await expect(
+      page
+        .getByRole("banner")
+        .getByText("Authored example · synthetic data", { exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Live AI review", exact: true }),
     ).toHaveCount(0);
