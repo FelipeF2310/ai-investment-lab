@@ -1717,6 +1717,25 @@ html:has(.connected-journey .journey-evidence) {
     margin-top: 12px;
   }
 }
+@media (max-width: 520px) {
+  /* Keep the review mode and the chat action side by side on small screens. */
+  .connected-journey .journey-topbar:has(> button[aria-haspopup="dialog"]),
+  .connected-journey
+    .journey-topbar
+    .topbar-inner:has(> button[aria-haspopup="dialog"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 10px;
+  }
+  .connected-journey .journey-topbar > button[aria-haspopup="dialog"],
+  .connected-journey
+    .journey-topbar
+    .topbar-inner
+    > button[aria-haspopup="dialog"] {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
 @media (max-width: 350px) {
   .connected-journey .journey-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
