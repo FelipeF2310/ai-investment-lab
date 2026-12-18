@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { PilotResult } from "@/lib/domain/pilot-analysis";
 import { computeEconomics } from "@/lib/domain";
 import {
   actionLabels,
@@ -31,11 +32,13 @@ const monthly = (fields: ScenarioFields) =>
 
 export function PilotBrief({
   active,
+  analysis,
   study,
   fields,
   onScenario,
 }: {
   active: boolean;
+  analysis: PilotResult | null;
   study: LocalReview;
   fields: ScenarioFields;
   onScenario: () => void;
@@ -72,7 +75,13 @@ export function PilotBrief({
     setRequested(false);
     setError("");
     try {
-      const record = pilotRecord(study, fields, decision, affirmation);
+      const record = pilotRecord(
+        study,
+        fields,
+        decision,
+        affirmation,
+        analysis,
+      );
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(record, null, 2)], {
           type: "application/json",
@@ -104,6 +113,19 @@ export function PilotBrief({
         fields are required. The preview updates as you type. Export to keep a
         copy before closing this tab.
       </p>
+      {analysis && (
+        <details>
+          <summary>AI analysis of outcome counts · included in export</summary>
+          <p>{analysis.analysis}</p>
+          <p>
+            <strong>Suggested check</strong> · {analysis.next_check}
+          </p>
+          <p className="fine">
+            Check these claims against the rows in Evidence. The model did not
+            see your scenario or decision.
+          </p>
+        </details>
+      )}
       {invalid && (
         <p role="alert" className={styles.error}>
           Correct the value scenario before exporting. {invalid}{" "}
@@ -261,8 +283,9 @@ export function PilotBrief({
       <div className="action-bar">
         <p className="fine" id="pilot-disclosure">
           Download a JSON file with your decision, original CSV rows, checks and
-          assumptions. Open it in a text editor to read it. The app can’t reopen
-          it as a draft.
+          assumptions. {analysis && "The AI analysis is included separately. "}
+          Open it in a text editor to read it. The app can’t reopen it as a
+          draft.
         </p>
         <button
           className="primary"

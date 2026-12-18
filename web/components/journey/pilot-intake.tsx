@@ -13,12 +13,14 @@ type Import =
 
 export function PilotIntake({
   active,
+  analysisEnabled,
   onReview,
   initialReview,
   onCancel,
   onDirtyChange,
 }: {
   active: boolean;
+  analysisEnabled: boolean;
   onReview: (study: LocalReview) => void;
   initialReview?: LocalReview;
   onCancel?: () => void;
@@ -153,9 +155,20 @@ export function PilotIntake({
         </a>
       </header>
       <p className={styles.notice}>
-        <strong>Only in this tab.</strong> Use non-sensitive group totals.
-        Nothing is uploaded, sent to AI or saved automatically. Switching to
-        examples keeps your work. Reloading clears it.
+        {analysisEnabled ? (
+          <>
+            <strong>Your file stays in this tab.</strong> Use non-sensitive
+            group totals. In Evidence, you can choose to share outcome counts
+            and case mix with OpenAI after previewing them. Nothing is sent or
+            saved automatically.
+          </>
+        ) : (
+          <>
+            <strong>Only in this tab.</strong> Use non-sensitive group totals.
+            Nothing is uploaded, sent to AI or saved automatically.
+          </>
+        )}{" "}
+        Switching to examples keeps your work. Reloading clears it.
       </p>
       <form onSubmit={start} autoComplete="off" spellCheck={false}>
         <div className={styles.columns}>

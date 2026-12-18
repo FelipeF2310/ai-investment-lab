@@ -21,7 +21,15 @@ On this development branch, run the [local application](#run-locally) and choose
 
 Define the requested decision and what counts as success. Inspect the original rows, test your assumptions and export your decision as JSON. The export includes all imported rows and your written responses. Clear your work with **Clear my data** or reload the page. Switching to an example preserves your work in memory. Choose **Resume local review** to return. **Overview → Edit inputs** lets you correct the setup or replace the file. Confirming a changed input starts a new review and clears earlier assumptions and decisions. Cancel to keep your work. The exported JSON is a readable record and cannot be reopened as a draft.
 
-Custom review uses fixed illustrative criteria in the browser. It has no model access, external file transfer or automatic saving. The hosted demo link above still points to the earlier three-example release.
+The rules-based assessment, staff-time calculation and decision work without AI. The [hosted demo](https://ai-investment-lab-felipe.vercel.app/) still serves the earlier three-example release.
+
+### Optional AI analysis of your counts
+
+On this branch, open **Evidence → Preview AI inputs** in the local or static build to inspect the exact group counts and case-mix answer. These builds cannot send them.
+
+In an enabled visitor release, open **Evidence → Optional AI analysis**. Review the four groups, check the consent box and select **Send for AI analysis**. Skip this step if small groups could identify people or if the data is sensitive. The server sends eligible, observed and successful counts by group, the case-mix answer and derived quality checks to OpenAI for token counting and analysis. The original file, staff time, written inputs, scenario and decision stay in your tab. Cancelling cannot recall submitted data.
+
+Read the comparison and suggested next check, then open **Inspect cited CSV rows** to verify the claims. The model has no access to your definition of success or the business context. It cannot approve the proposal or change the assessment. A completed analysis appears separately in the exported JSON. Retrying requires fresh consent and uses the same shared visitor allowance. [How the server checks requests and results](docs/03_system_design.md#optional-visitor-reviewer).
 
 ## What the AI does
 

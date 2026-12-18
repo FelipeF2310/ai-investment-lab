@@ -62,3 +62,7 @@ Preserve authored record v1, its original content digest and the same packet sto
 The synthetic packet contract cannot truthfully describe a visitor's measurements. Keep the original server allowlist and provider contracts unchanged. Accept a limited, validated measurement set in the browser and reuse the domain aggregations and demonstration gates. Staff work is part of every custom comparison. The large supported counts exposed two threshold tolerances that could permit expansion just below a required floor or just beyond a decline limit. Use the unrounded quality rate and compare whole percentage-point limits by cross-multiplying integer counts. The cited historical observations and their revision bindings are unchanged.
 
 Use in-memory state and deliberate JSON export. The cost is loss of custom work on reload. This avoids placing a visitor's files in a shared service or silently storing them on the device. Any later external inference requires a separate data-handling decision.
+
+### Optional pilot analysis
+
+Use the existing visitor function and spending journal for a single opt-in quality comparison. A projection limited to counts and case mix makes consent concrete and keeps the private study out of the model context. It also prevents interpretation of the business objective, staff work or realized return. Keep these with the human reviewer. The approved example allowlist remains unchanged. The server rebuilds its own quality metrics and checks the four citations. Inspect claim support separately.

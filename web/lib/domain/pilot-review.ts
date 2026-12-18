@@ -9,6 +9,12 @@ import {
   type RationaleAffirmation,
   type ScenarioFields,
 } from "./decision";
+import {
+  pilotEvidence,
+  pilotDigest,
+  analysisForEvidence,
+  type PilotResult,
+} from "./pilot-analysis";
 import type { Initiative, PilotCsv, PilotStudy } from "./pilot-contract";
 
 export const blankScenario: ScenarioFields = {
@@ -35,7 +41,8 @@ export async function reviewPilot(initiative: Initiative, csv: PilotCsv) {
     true,
     policy,
   ) as unknown as Pick<PilotStudy, "quality" | "work" | "checks">;
-  return { ...input, input_sha256, quality, work, checks };
+  const quality_sha256 = await pilotDigest(pilotEvidence(input));
+  return { ...input, input_sha256, quality_sha256, quality, work, checks };
 }
 export type LocalReview = Awaited<ReturnType<typeof reviewPilot>>;
 
@@ -109,14 +116,16 @@ export function pilotRecord(
   fields: ScenarioFields,
   decision: Decision,
   affirmation: RationaleAffirmation | null,
+  analysis: PilotResult | null = null,
 ) {
   const error =
     scenarioError(fields) ||
     decisionIssues(decision, fields, study, affirmation)[0]?.message;
   if (error) throw new Error(error);
   const assumptions = parseScenario(fields);
+  const shared = analysis && pilotEvidence(study);
   return {
-    schema: "local-pilot-decision/1",
+    schema: analysis ? "local-pilot-decision/2" : "local-pilot-decision/1",
     exported_at: new Date().toISOString(),
     provenance: {
       mode: "browser_rules",
@@ -136,6 +145,16 @@ export function pilotRecord(
       staff_work: study.work,
       checks: study.checks,
     },
+    ...(shared
+      ? {
+          ai_analysis: {
+            scope: "outcome_quality_only",
+            semantic_support: "not_evaluated",
+            shared_evidence: shared,
+            result: analysisForEvidence(analysis, shared, study.quality_sha256),
+          },
+        }
+      : {}),
     scenario: {
       currency: "USD",
       assumptions,

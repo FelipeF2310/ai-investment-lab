@@ -12,3 +12,9 @@ export function validateAnswer(value: unknown, schema: object) {
   answer ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
   return answer(value);
 }
+
+let pilot: ValidateFunction | undefined;
+export function validatePilot(value: unknown, schema: object) {
+  pilot ??= new Ajv2020({ strict: true, allErrors: true }).compile(schema);
+  return pilot(value);
+}

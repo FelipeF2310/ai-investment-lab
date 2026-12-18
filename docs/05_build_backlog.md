@@ -10,9 +10,13 @@ The three-case authored application is implemented in `web/`, including shared c
 4. Continue [Thursday delivery](../tasks/THURSDAY_DELIVERY_2026_12_03.md). Felipe accepted and closed B11A on December 2. Preserve the connected UI and address concrete defects only; native supervision, retrieval, evaluation and delivery proceed under that fixed task contract.
 5. Finish the selected task with observed acceptance evidence, unresolved limits and a focused change. Later tickets remain queued until included in the user's task.
 
+### Optional AI analysis of pilot quality
+
+The [consent and quality comparison slice](../tasks/THURSDAY_DELIVERY_2026_12_03.md#optional-pilot-analysis) builds on the verified local CSV review at `7ff1d49` in draft #13. Preview the four groups and case mix before sharing. Keep provider execution inside the existing visitor allowance, with separate disclosure, citations and export. Verify withholding, cancellation, mismatches and retry under controlled responses. The public release, live model inspection on a non-sensitive sample and real first-time use remain separate.
+
 ### Local CSV review
 
-[Implemented locally for review](../tasks/THURSDAY_DELIVERY_2026_12_03.md#local-initiative-review--december-17) on the portfolio branch. Accept aggregate pilot results, validate before use, compare quality and staff effort, test economic assumptions and export a human decision without transmitting or storing imported data. Scope, ownership and acceptance are in the task. Pre-audit software verification passed at `a8ce13a`. The usability follow-up adds input correction, recovery, resume, clearer result hierarchy and export feedback. Verify the integrated candidate in the draft PR and observe first-time use separately. Keep the hosted cases and evaluation stops separate. Subsequent document ingestion and optional live assessment need explicit data-handling, consent and spending controls before any external processing.
+[Implemented locally for review](../tasks/THURSDAY_DELIVERY_2026_12_03.md#local-initiative-review--december-17) on the portfolio branch. Accept aggregate pilot results, validate before use, compare quality and staff effort, test economic assumptions and export a human decision without transmitting or storing imported data. Scope, ownership and acceptance are in the task. Pre-audit software verification passed at `a8ce13a`. The usability follow-up adds input correction, recovery, resume, clearer result hierarchy and export feedback. Draft #13 passed the full harness and both GitHub runs. First-time use remains open. Document ingestion remains outside this scope.
 
 ### Public portfolio
 

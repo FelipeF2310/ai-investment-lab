@@ -1,3 +1,4 @@
+import { analyzePilot } from "./pilot-analysis";
 import { answerQuestion } from "./visitor-answer";
 import { handleLiveReview } from "./live-endpoint";
 import { visitorOrigin, visitorConfig } from "./visitor-config";
@@ -31,6 +32,18 @@ export default {
       requests: Number(env.AIL_VISITOR_REQUEST_LIMIT),
       micros: Number(env.AIL_VISITOR_BUDGET_MICROUSD),
     });
+    const pilot = request.headers.get("X-Pilot-Analysis");
+    if (pilot !== null) {
+      if (pilot !== "1" || request.headers.has("X-Evidence-Question")) {
+        return Response.json(
+          { error: "invalid_request" },
+          { status: 400, headers: { "cache-control": "no-store" } },
+        );
+      }
+      return handleLiveReview(request, { provider, config }, (body, signal) =>
+        analyzePilot(body, signal, config, provider),
+      );
+    }
     return handleLiveReview(
       request,
       { provider, config },

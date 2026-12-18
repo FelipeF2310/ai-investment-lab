@@ -25,11 +25,24 @@ await build({
   outfile: target + "/question.cjs",
 });
 const { answerResultSchema } = require(target + "/question.cjs");
+await build({
+  entryPoints: ["web/lib/domain/pilot-analysis.ts"],
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  outfile: target + "/pilot.cjs",
+});
+const { pilotResultSchema } = require(target + "/pilot.cjs");
+ajv.addSchema(pilotResultSchema, "pilot");
 ajv.addSchema(liveResultSchema, "review");
 ajv.addSchema(answerResultSchema, "answer");
 await writeFile(
   target + "/validator.cjs",
-  standalone(ajv, { validateResult: "review", validateAnswer: "answer" }),
+  standalone(ajv, {
+    validateResult: "review",
+    validateAnswer: "answer",
+    validatePilot: "pilot",
+  }),
 );
 // Only this function is packaged. Neither the app server nor any checkout,
 // evaluator, credential file or storage initializer is a deployment input.

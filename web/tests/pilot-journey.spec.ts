@@ -71,6 +71,9 @@ test("public review stays local from template to an independent, scenario-bound 
   const skeleton = await readFile(await (await template).path(), "utf8");
   expect(skeleton).toContain(header + "\r\nbaseline,routine,,,,,,,");
   await openReview(page, regression);
+  await page.getByText("Preview AI inputs", { exact: true }).click();
+  await expect(page.getByText(/Sending is unavailable here/)).toBeVisible();
+  await expect(button(page, "Send for AI analysis")).toHaveCount(0);
   await expect(page.getByText(/Hold expansion/)).toContainText("complex");
   const disclosure = page
     .getByText("Inspect CSV rows", { exact: false })

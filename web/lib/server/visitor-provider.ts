@@ -7,7 +7,7 @@ import {
   VisitorLimit,
   type ProviderOutput,
   openAIProvider,
-  type ReviewProvider,
+  type CountedProvider,
 } from "./live-provider";
 import { LIVE_MAX_OUTPUT_TOKENS, LIVE_TIMEOUT_MS } from "../domain/live-review";
 
@@ -106,10 +106,14 @@ export function visitorProvider(
   store: VisitorStore,
   limits: Allocation,
   transport: typeof fetch = fetch,
-): ReviewProvider {
+): CountedProvider {
   let initial: string | undefined;
   return async (input) => {
-    const { config, approved, signal, requestId } = input;
+    const { config, signal, requestId } = input;
+    const evidenceDigest =
+      "evidenceDigest" in input
+        ? input.evidenceDigest
+        : input.approved.evidenceDigest;
     requireGate(
       requestId &&
         !input.documentContext &&
@@ -171,7 +175,7 @@ export function visitorProvider(
         initial &&
           last?.payload === initial &&
           last.request === request &&
-          last.packet === approved.evidenceDigest &&
+          last.packet === evidenceDigest &&
           last.kind === "initial",
       );
     } else {
@@ -182,7 +186,7 @@ export function visitorProvider(
     }
     const entry: Entry = {
       request,
-      packet: approved.evidenceDigest,
+      packet: evidenceDigest,
       payload: prepared.payloadDigest,
       at: Date.now(),
       kind: input.correction ? "correction" : "initial",

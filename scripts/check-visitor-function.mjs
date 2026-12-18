@@ -26,13 +26,24 @@ const model = "gpt-6.2-sol";
 const ledger = {
   version: 1,
   model,
-  allocation: { micros: 280000, requests: 4 },
+  allocation: { micros: 420000, requests: 6 },
   entries: [],
 };
 let revision = 1;
 let events = [];
 let counted;
 let questionMode = false;
+let pilotMode = false;
+const pilotDraft = {
+  analysis: "Controlled comparison of the four groups.",
+  next_check: "Inspect complex outcomes.",
+  citations: [
+    "baseline-routine",
+    "baseline-complex",
+    "candidate-routine",
+    "candidate-complex",
+  ],
+};
 // A larger journal can arrive compressed with a weak ETag. The Blob API
 // accepts only the original strong revision for the conditional write.
 let forceWeak = false;
@@ -106,9 +117,27 @@ globalThis.fetch = async (target, options) => {
     assert.equal(payload.store, false);
     assert.equal(
       payload.text.format.name,
-      questionMode ? "case_answer" : "evidence_review_draft",
+      pilotMode
+        ? "pilot_quality"
+        : questionMode
+          ? "case_answer"
+          : "evidence_review_draft",
     );
-    if (questionMode) {
+    if (pilotMode) {
+      const context = JSON.parse(payload.input[0].content[0].text);
+      assert.deepEqual(Object.keys(context).sort(), [
+        "comparable",
+        "illustrative_policy",
+        "quality",
+        "quality_gates",
+      ]);
+      assert.equal(context.quality.rows[3].unresolved, 2);
+      assert.equal(
+        context.quality_gates.find((g) => g.id === "coverage:complex").status,
+        "fail",
+      );
+      assert.equal(context.comparable, null);
+    } else if (questionMode) {
       const selection = JSON.parse(payload.input[0].content[0].text);
       assert.deepEqual(Object.keys(selection).sort(), [
         "demonstration_policy",
@@ -135,13 +164,15 @@ globalThis.fetch = async (target, options) => {
             {
               type: "output_text",
               text: JSON.stringify(
-                questionMode
-                  ? {
-                      status: "answered",
-                      answer: "Controlled comparison.",
-                      citations: ["pilot-data/m2", "pilot-data/m4"],
-                    }
-                  : draft,
+                pilotMode
+                  ? pilotDraft
+                  : questionMode
+                    ? {
+                        status: "answered",
+                        answer: "Controlled comparison.",
+                        citations: ["pilot-data/m2", "pilot-data/m4"],
+                      }
+                    : draft,
               ),
             },
           ],
@@ -187,8 +218,8 @@ Object.assign(process.env, {
   AIL_VISITOR_REVIEW_KEY: "controlled-fake",
   AIL_VISITOR_LIVE_ENABLED: "true",
   AIL_VISITOR_BLOB_TOKEN: "vercel_blob_rw_test_controlled",
-  AIL_VISITOR_REQUEST_LIMIT: "4",
-  AIL_VISITOR_BUDGET_MICROUSD: "280000",
+  AIL_VISITOR_REQUEST_LIMIT: "6",
+  AIL_VISITOR_BUDGET_MICROUSD: "420000",
 });
 assert.equal((await send("https://example.invalid")).status, 403);
 const resp = await send();
@@ -220,6 +251,69 @@ assert.equal(answered.status, "answered");
 assert.deepEqual(answered.citations, ["pilot-data/m2", "pilot-data/m4"]);
 assert.equal(ledger.entries.length, 2);
 assert.equal(revision, 7);
+// A CSV analysis uses the same reservation and cooldown. The public client
+// projection is reconstructed here from entirely synthetic group counts.
+pilotMode = true;
+const { pilotRequest } = require("../web/showcase/.visitor/pilot.cjs");
+const comparison = await pilotRequest({
+  comparable: null,
+  rows: pilotDraft.citations.map((id, i) => {
+    const [variant, slice] = id.split("-");
+    return {
+      variant,
+      slice,
+      eligible: 20,
+      observed: i === 3 ? 18 : 20,
+      successful: i === 3 ? 16 : 20,
+    };
+  }),
+});
+function pilot(body = comparison, headers = {}) {
+  return entry.fetch(
+    new Request(url + "/api/review", {
+      method: "POST",
+      headers: {
+        host: new URL(url).host,
+        origin: url,
+        "content-type": "application/json",
+        "X-Review-Request": "1",
+        "X-Pilot-Analysis": "1",
+        ...headers,
+      },
+      body: JSON.stringify(body),
+    }),
+  );
+}
+const checkpoint = events.length;
+assert.equal((await pilot({ ...comparison, consent: false })).status, 400);
+assert.equal(
+  (await pilot({ ...comparison, initiative: "private text" })).status,
+  400,
+);
+assert.equal(
+  (await pilot(comparison, { "X-Evidence-Question": "1" })).status,
+  400,
+);
+assert.equal(
+  (await pilot(comparison, { origin: "https://example.invalid" })).status,
+  403,
+);
+assert.equal(events.length, checkpoint);
+assert.deepEqual(await (await pilot()).json(), { error: "cooldown" });
+ledger.entries[1].at -= 61_000;
+const compared = await pilot();
+assert.equal(compared.status, 200);
+const analysis = await compared.json();
+assert.equal(analysis.evidence_sha256, comparison.evidence_sha256);
+assert.equal(analysis.request_id, comparison.request_id);
+assert.deepEqual(analysis.citations, pilotDraft.citations);
+assert.equal(ledger.entries.length, 3);
+assert.equal(ledger.entries.at(-1).packet, comparison.evidence_sha256);
+assert.doesNotMatch(
+  JSON.stringify(ledger),
+  /successful|eligible|Controlled comparison|private text/,
+);
+assert.deepEqual(await (await pilot()).json(), { error: "exhausted" });
 const second = await send();
 const failure = await second.json();
 assert.match(failure.error.message, /allowance/);
@@ -238,6 +332,14 @@ assert.deepEqual(events, [
   "write:generation_reserved",
   "controlled-generation",
   "write:observed",
+  "read",
+  "read",
+  "write:count_reserved",
+  "controlled-count",
+  "write:generation_reserved",
+  "controlled-generation",
+  "write:observed",
+  "read",
   "read",
 ]);
 await agent.close();

@@ -130,6 +130,9 @@ export function CaseNavigator({
       {connected && (
         <PilotWorkspace
           active={local}
+          analysisEnabled={
+            publicDemo && workspaces.some((data) => !!data.liveBinding)
+          }
           onBack={returnToCases}
           onDirtyChange={setHasLocalWork}
         />

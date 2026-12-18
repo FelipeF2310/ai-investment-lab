@@ -1,5 +1,5 @@
 import { digest } from "./approved-packet";
-import { providerPayload, type ProviderInput } from "./live-provider";
+import { providerPayload, type CountableInput } from "./live-provider";
 import {
   boundedProviderText,
   providerDiagnostic,
@@ -72,7 +72,7 @@ function project(payload: GenerationPayload): CountPayload {
   };
 }
 
-export function buildCountedRequest(input: ProviderInput): PreparedRequest {
+export function buildCountedRequest(input: CountableInput): PreparedRequest {
   // Clone first: freezing must never mutate shared schema or caller state.
   const payload = freeze(structuredClone(providerPayload(input)));
   return freeze({

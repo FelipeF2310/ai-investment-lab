@@ -17,6 +17,8 @@ import { money, num, pct } from "../review/review-format";
 import { JourneyNav } from "./presentation";
 import { PilotIntake } from "./pilot-intake";
 import { PilotEvidence } from "./pilot-evidence";
+import { PilotAnalysis } from "./pilot-analysis";
+import type { PilotResult } from "@/lib/domain/pilot-analysis";
 import { PilotBrief } from "./pilot-brief";
 import styles from "./pilot.module.css";
 
@@ -150,6 +152,7 @@ function PilotScenario({
 
 type Props = {
   active: boolean;
+  analysisEnabled: boolean;
   onBack: () => void;
   onDirtyChange: (dirty: boolean) => void;
 };
@@ -168,11 +171,13 @@ export function PilotWorkspace(props: Props) {
 
 function PilotSession({
   active,
+  analysisEnabled,
   onBack,
   onDirtyChange,
   onClear,
 }: Props & { onClear: () => void }) {
   const [study, setStudy] = useState<LocalReview>();
+  const [analysis, setAnalysis] = useState<PilotResult | null>(null);
   const [stage, setStage] = useState(-1);
   const [editing, setEditing] = useState(false);
   const reviewing = study && !editing;
@@ -196,6 +201,7 @@ function PilotSession({
       )
         return;
       setFields(blankScenario);
+      setAnalysis(null);
     }
     setStudy(next);
     setEditing(false);
@@ -212,7 +218,8 @@ function PilotSession({
   }
 
   // Keep only controlled React state when an example takes the screen.
-  // The custom path has no provider, retrieval, router or draft-store binding.
+  // The optional request component unmounts on leaving Evidence. Only a
+  // validated result survives navigation, never consent or a pending request.
   return (
     <div className="connected-journey" hidden={!active}>
       {active && (
@@ -262,7 +269,13 @@ function PilotSession({
         {active && (
           <header className="journey-topbar">
             <strong>{names[stage + 1]}</strong>
-            <span>Local review · No AI requests</span>
+            <span>
+              {!analysisEnabled
+                ? "Local review · No AI requests"
+                : analysis
+                  ? "CSV review · AI analysis available"
+                  : "CSV review · AI optional"}
+            </span>
           </header>
         )}
         <main className={`shell ${styles.content}`}>
@@ -275,6 +288,7 @@ function PilotSession({
             {!reviewing && (
               <PilotIntake
                 active={active}
+                analysisEnabled={analysisEnabled}
                 initialReview={study}
                 onReview={acceptReview}
                 onDirtyChange={onDirtyChange}
@@ -326,6 +340,14 @@ function PilotSession({
                 )}
                 {stage === 0 && (
                   <div className="journey-evidence">
+                    <PilotAnalysis
+                      key={study.input_sha256}
+                      enabled={analysisEnabled}
+                      study={study}
+                      active={active}
+                      result={analysis}
+                      onResult={setAnalysis}
+                    />
                     <PilotEvidence study={study} />
                   </div>
                 )}
@@ -343,6 +365,7 @@ function PilotSession({
                 key={study.input_sha256}
                 active={active && !editing && stage === 2}
                 study={study}
+                analysis={analysis}
                 fields={fields}
                 onScenario={() => navigate(1)}
               />
